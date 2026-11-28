@@ -46,6 +46,8 @@
   .hero .wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; }
   @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } }
   .eyebrow { color: var(--brass); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; font-weight: 600; }
+  .eyebrow .maker { text-transform: none; letter-spacing: .04em; font-style: italic; font-weight: 400; font-size: 13px; opacity: .75; white-space: nowrap; }
+  @media (max-width: 600px) { .eyebrow .maker { display: block; margin-top: 4px; } .eyebrow .maker-dot { display: none; } }
   h1 { font: 700 clamp(36px, 6vw, 56px)/1.08 var(--serif); margin: 10px 0 14px; color: var(--brass-hi); }
   .lead { font-size: 18px; color: var(--text); max-width: 34em; }
   .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 10px; }
@@ -119,7 +121,7 @@
 <div class="hero">
   <div class="wrap">
     <div>
-      <div class="eyebrow">The Gentleman's Room &middot; Est. 2026</div>
+      <div class="eyebrow">The Gentleman's Studio &middot; Est. 2026 <span class="maker"><span class="maker-dot">&middot; </span>Engineered by Atsushi Alex Nishimori</span></div>
       <h1>A mastering studio between YouTube and your speakers.</h1>
       <p class="lead">Mastering Lounge is a free browser extension for Chrome and Edge. It puts music on YouTube in a real-sounding room,
         fixes what is clearly off, adds woofer-style bass to small speakers, and lets you car-test any song, all with a true-peak safety limiter at the end.</p>
@@ -399,7 +401,7 @@
 
 <footer>
   <div class="wrap">
-    <span>&copy; 2026 Atsushi Alex Nishimori. All rights reserved. &middot; Mastering Lounge &middot; The Gentleman's Room</span>
+    <span>&copy; 2026 Atsushi Alex Nishimori. All rights reserved. &middot; Mastering Lounge &middot; The Gentleman's Studio</span>
     <span><a href="https://github.com/anishimori123/Mastering-Lounge">Source on GitHub</a> &middot; <a href="https://github.com/anishimori123/Mastering-Lounge/blob/main/CHANGELOG.md">Changelog</a> &middot; <a href="https://github.com/anishimori123/Mastering-Lounge/blob/main/docs/USER-GUIDE.md">User Guide</a> &middot; <a href="https://github.com/anishimori123/Mastering-Lounge/blob/main/LICENSE">License</a></span>
   </div>
 </footer>
