@@ -56,7 +56,7 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge-main` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.4.1) with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.5.0) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?
@@ -107,14 +107,28 @@ To remove it: on `chrome://extensions`, click **Remove** on the Mastering Lounge
 
 ## For developers
 
-Files:
+The code is organised like a plug-in maker's: **one folder per effect**, so each effect can be
+upgraded on its own. Each effect folder has its own README, CHANGELOG and test.
 
-- `manifest.json` - the extension's ID card for Chrome (Manifest V3).
-- `src/engine.js` - all the audio processing (Web Audio API). No Chrome-only code, so it is easy to test.
-- `src/content.js` - runs on YouTube, connects the video to the engine, and draws the floating window.
-- `src/background.js` - connects YouTube tabs that were already open when you install or update.
-- `popup/` - the plug-in window (used both as the toolbar pop-up and inside the floating window).
-- `tests/run-engine-tests.js` - automatic checks of the audio engine.
+```
+manifest.json            the extension's ID card for Chrome (Manifest V3); also lists the files to load, in order
+src/
+  core/                  shared helpers: dB math, filters, settings, room presets, meters
+  effects/               one folder per effect (see src/effects/README.md for the list and the rules)
+    eq/                  tone-eq (room colour), user-eq (your 4 faders)
+    dynamics/            compressor, punch, limiter, multiband
+    reverb/              room-reverb
+    bass/                bass-enhancer ("woofer without a woofer")
+    spatial/             stereo (width, mono)
+    saturation/          exciter
+    chains/              car-enhancer (the Car room's "wow")
+    monitor/             car-check
+  engine.js              the patch bay: connects the effects, runs Loudness Match and Respect the Master
+  content.js             runs on YouTube, connects the video to the engine, draws the floating window
+  background.js          connects YouTube tabs that were already open when you install or update
+popup/                   the plug-in window (toolbar pop-up and floating window)
+tests/                   test runner, shared helpers and engine tests
+```
 
 The final safety ceiling is -1 dBFS (a little headroom for compressed audio and cheap converters).
 
@@ -123,9 +137,13 @@ Run the tests (needs [Node.js](https://nodejs.org), free):
 ```
 npm install playwright
 npx playwright install chromium
-node tests/run-engine-tests.js
+node tests/run-tests.js
 ```
 
-Success looks like `All tests passed` at the end.
+Success looks like `All 21 tests passed` at the end. To test one effect only, add its name,
+for example `node tests/run-tests.js limiter`.
 
-See [CHANGELOG.md](CHANGELOG.md) for the history of changes, and [docs/REFERENCES.md](docs/REFERENCES.md) for the projects we use as sound-quality references (mainly EffeTune).
+Changelogs: the master [CHANGELOG.md](CHANGELOG.md) lists every release. Each effect folder also keeps
+its own `CHANGELOG.md`, and the master entry links to the effects it changed.
+
+See [docs/REFERENCES.md](docs/REFERENCES.md) for the projects we use as sound-quality references (mainly EffeTune).

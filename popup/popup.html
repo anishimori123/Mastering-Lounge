@@ -130,7 +130,12 @@
 
     <footer id="status" class="status">Connecting&hellip;</footer>
   </div>
-  <script src="../src/engine.js"></script>
+  <!-- The popup only needs the settings, the room names and the EQ bands, not the audio engine. -->
+  <script src="../src/core/namespace.js"></script>
+  <script src="../src/core/dsp.js"></script>
+  <script src="../src/core/settings.js"></script>
+  <script src="../src/core/presets.js"></script>
+  <script src="../src/effects/eq/user-eq/user-eq.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
