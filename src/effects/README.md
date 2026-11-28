@@ -9,7 +9,7 @@ and a CHANGELOG (its own history).
 | Mastering | [auto-match](mastering/auto-match/) | Listens to the song, then gently fixes tone, dynamics and level |
 | EQ | [tone-eq](eq/tone-eq/) | The room's colour |
 | EQ | [user-eq](eq/user-eq/) | Your 4 faders: Bass, Warmth, Presence, Air |
-| Dynamics | [compressor](dynamics/compressor/) | The basic compressor the others are built from |
+| Dynamics | [compressor](dynamics/compressor/) | Pro compressor (smooth knee, bass-safe sidechain) the others are built from |
 | Dynamics | [punch](dynamics/punch/) | Parallel ("New York") compression |
 | Dynamics | [limiter](dynamics/limiter/) | Pro true-peak limiter at the end (-1 dBTP), basic one as fallback |
 | Dynamics | [multiband](dynamics/multiband/) | 3-band compressor (Car room) |

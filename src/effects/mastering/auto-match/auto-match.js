@@ -100,7 +100,7 @@
       presence: biquad(ctx, 'peaking', 3000, 0.8, 0),
       air: biquad(ctx, 'highshelf', 9000, 0.7, 0)
     };
-    const comp = ML.effects.compressor.create(ctx, { threshold: 0, ratio: 1, attack: 0.02, release: 0.25, knee: 8 });
+    const comp = ML.effects.compressor.create(ctx, { threshold: 0, ratio: 1, attack: 0.02, release: 0.25, knee: 8, detector: 'rms', scHpf: 60, autoRelease: true });
     input.connect(filters.low).connect(filters.mud).connect(filters.presence).connect(filters.air).connect(comp.input);
     comp.output.connect(onG).connect(output);
     const level = gain(ctx, 1);

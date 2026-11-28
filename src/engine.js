@@ -77,7 +77,8 @@
 
       // --- wet path: Tone EQ -> Glue Comp -> (straight | Car Enhancer) ---
       this.toneEq = E.toneEq.create(ctx);
-      this.glue = E.compressor.create(ctx);
+      // Bus "glue": smooth RMS detector, and deep bass doesn't make it pump.
+      this.glue = E.compressor.create(ctx, { detector: 'rms', scHpf: 90, autoRelease: true });
       source.connect(this.toneEq.input);
       this.toneEq.output.connect(this.glue.input);
 
@@ -148,7 +149,7 @@
       this.applyCarCheck(true);
 
       // Resolves when every effect that loads extra code (the Pro Limiter) is ready, or fell back.
-      this.ready = Promise.all([this.limiter.ready, this.bass.ready, this.carEnhancer.ready]);
+      this.ready = Promise.all([this.limiter.ready, this.bass.ready, this.carEnhancer.ready, E.compressor.ready(ctx)]);
     }
 
     applyCarCheck(instant) {
@@ -310,6 +311,7 @@
         limiterGr: fin(this.limiter.reduction),
         limiterMode: this.limiter.mode, // 'pro', 'basic' or 'loading'
         bassMode: this.bass.mode,
+        compMode: this.glue.mode,
         autoMatch: this.autoMatch.report(),
         effectiveMix: Math.round(this.effectiveMix * 100),
         punchGr: fin(this.punch.reduction),

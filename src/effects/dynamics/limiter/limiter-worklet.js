@@ -3,8 +3,8 @@
  *
  * A true-peak, look-ahead brickwall limiter, written from scratch in the style of mastering limiters:
  *
- *   1. True-peak detection: the input is up-sampled 4x (48-tap polyphase filter, like the
- *      ITU-R BS.1770 true-peak meter), so peaks BETWEEN samples are found too. Those are
+ *   1. True-peak detection: the input is up-sampled 8x (256-tap polyphase filter, flat to about 18 kHz; the ITU-R BS.1770
+ *      meter uses 4x, which can under-read bright peaks by up to 0.7 dB), so peaks BETWEEN samples are found too. Those are
  *      the ones that turn into distortion in MP3/AAC files, cheap converters and car stereos.
  *   2. Look-ahead (1.5 ms): the audio is delayed, so the gain is already down when the peak arrives.
  *      No overshoot, no clipping.
@@ -22,14 +22,14 @@
  */
 /* global sampleRate, registerProcessor, AudioWorkletProcessor */
 
-const OS = 4;            // oversampling factor for peak detection
-const TAPS_PER_PHASE = 12;
-const FIR_DELAY = 6;     // the detector's own delay, in samples (half its length)
-const LOOKAHEAD_S = 0.0015;
+const OS = 8;            // oversampling factor for peak detection (8x: catches even very bright peaks)
+const TAPS_PER_PHASE = 32;
+const FIR_DELAY = 16;    // the detector's own delay, in samples (half its length)
+const LOOKAHEAD_S = 0.003;
 const HOLD_S = 0.02;      // keep the gain still this long before releasing (longer than half a 25 Hz wave)
 const RELEASE_FAST_S = 0.06;
 const RELEASE_SLOW_S = 0.5;
-const SAFETY_DB = 0.1;   // aim a hair under the ceiling, the detector is very good but not perfect
+const SAFETY_DB = 0.3;   // aim a little under the ceiling: very heavy, fast limiting can still add tiny peaks between samples
 
 // Windowed-sinc interpolation filter, split into 4 phases.
 // Phase p estimates the signal at (n - FIR_DELAY + p/4).
@@ -43,8 +43,8 @@ function makePhases() {
       const i = p + OS * j;
       const x = (i - c) / OS;
       const sinc = x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x);
-      // Blackman-Harris window
-      const w = (k) => 0.35875 - 0.48829 * Math.cos(2 * Math.PI * k / n) + 0.14128 * Math.cos(4 * Math.PI * k / n) - 0.01168 * Math.cos(6 * Math.PI * k / n);
+      // Hann window over a long (256-tap) filter: flat up to about 18 kHz, so bright peaks are not under-read
+      const w = (k) => 0.5 - 0.5 * Math.cos(2 * Math.PI * k / n);
       h[j] = sinc * w(i);
       sum += h[j];
     }
