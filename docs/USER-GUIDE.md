@@ -144,6 +144,7 @@ wider for small moves and more focused for big moves, like a studio mixing desk.
 |---|---|
 | **Punch** slider | How much squeezed copy is added on top of the original. More = drums hit harder. Start at 20 to 40%. |
 | **COMP IN** | Turns Punch on or off. |
+| **GR** bar | The fast meter above the needle: it jumps with every drum hit, so you can see each punch. The white line holds the biggest squeeze for a second. |
 | **GR** needle meter | A backlit needle meter, like on a vintage studio compressor. The needle rests at **0** on the right and swings left when the squeezed copy is being squeezed. The number beside it shows the same in dB. The red part (10 to 20) means very hard squeezing. |
 | **Threshold** | Above this level the squeezing starts. Lower = more squeezing. |
 | **Ratio** | How hard it squeezes. 2:1 is gentle, 8:1 is strong. |
@@ -221,6 +222,9 @@ Click **SAVE** and keep the same name to update it (the button says **REPLACE**)
 | **Import presets from a file…** | Loads presets from a backup file. A preset with the same name is replaced. Broken or edited files are checked, so they can never set a crazy value. |
 
 Presets are kept by your browser. If you are signed in to Chrome or Edge with sync on, they follow you to your other computers.
+
+**Updating the extension keeps your presets**, as long as you don't click **Remove** on the extension card (Remove deletes them).
+To update: paste the new files into your existing folder and click the reload ↻ arrow on the card. Exporting a backup first is a good habit.
 
 ---
 

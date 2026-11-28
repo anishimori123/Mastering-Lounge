@@ -48,7 +48,7 @@ YouTube video ─┬─ Bypass (untouched original) ─────────�
 | **Analyzer** | Live picture of the sound. Grey line = before (original). Teal area = after (what you hear), the same colour as the IN/OUT meters. Blue line = your EQ. |
 | **EQ** (4 bands) | Bass (100 Hz), Warmth (400 Hz), Presence (2.5 kHz), Air (8 kHz). Drag a fader up to boost, down to cut (up to 12 dB). Double-click a fader to reset it. **FLAT** resets all. **EQ IN** turns it on/off. |
 | **BASS** (tab) | "Woofer sound without a woofer". It adds the overtones of deep bass notes, so your ear hears the bass even on small speakers that can't play it (car doors, Bluetooth, laptop). Click **BASS IN**, set **Sub** (how much), and pick your **Speakers**: TINY (phone, laptop), SMALL (car doors, Bluetooth), MEDIUM (bookshelf, PC speakers) or LARGE (with a woofer or subwoofer). Start with Sub low (20-40%). Works in every room. |
-| **Punch** | A parallel ("New York") compressor: it adds a squeezed copy on top of the original, so drums hit harder. Start with the **Punch** slider. Pro Tools style controls are under it: Threshold, Ratio, Attack, Release, Makeup, with a vintage backlit **GR needle meter** (gain reduction: the needle rests at 0 and swings left when it squeezes; 0 to 20 dB). **COMP IN** turns it on/off. |
+| **Punch** | A parallel ("New York") compressor: it adds a squeezed copy on top of the original, so drums hit harder. Start with the **Punch** slider. Pro Tools style controls are under it: Threshold, Ratio, Attack, Release, Makeup, with a fast **GR bar** (with a peak line) and a vintage backlit **GR needle meter** (gain reduction: the needle rests at 0 and swings left when it squeezes; 0 to 20 dB). **COMP IN** turns it on/off. |
 | **Your presets** (top bar) | Save the setup you liked under a name, and get it back with one click. Press **SAVE**, type a name (for example *Car night drive*), press **SAVE** again. Pick it from the list to load it. If you change something after loading, the list shows **(changed)**: press SAVE to keep it. The **⋯** button has Rename, Delete (click twice to be sure), Export (a backup .json file in your Downloads) and Import. A preset keeps every sound setting except Bypass. Presets follow you to other computers where you are signed in to Chrome/Edge. |
 | **FLOAT** | Opens the plug-in as a window on the YouTube page. Drag it by its top bar. **–** shrinks it, **✕** closes it (the sound keeps working). It remembers where you put it. |
 | **Loudness Match** | Keeps the volume the same with the effect on or off, so you judge the *sound*, not "louder = better". |
@@ -72,7 +72,7 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.17.1) with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.17.2) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?
@@ -85,10 +85,17 @@ Same steps, with two small differences:
 
 ### Updating to a new version
 
-1. Download the ZIP again and extract it (steps 1 to 3).
-2. On `chrome://extensions` (or `edge://extensions`), click **Remove** on the old Mastering Lounge card.
-3. Click **Load unpacked** and pick the new folder (steps 6 and 7).
-4. Your YouTube tabs connect by themselves. If the window says to reload, click its **Reload YouTube tab** button.
+Your saved presets and settings stay. Just follow these steps:
+
+1. *(Optional backup)* In the plug-in window click **⋯** → **Export all presets to a file**.
+2. Download the new ZIP and extract it.
+3. Open the new folder, select everything inside it (Ctrl+A), copy it (Ctrl+C), then paste it (Ctrl+V) into your **existing** Mastering Lounge folder. When Windows asks, choose **Replace the files in the destination**.
+4. On `chrome://extensions` (or `edge://extensions`), click the round **reload ↻** arrow on the Mastering Lounge card.
+5. Your YouTube tabs connect by themselves. If the window says to reload, click its **Reload YouTube tab** button.
+
+> **Never click Remove** on the Mastering Lounge card to update. Remove deletes the extension's saved presets and settings.
+> From version 0.17.2 the extension has a fixed ID, so even loading it from a different folder keeps your settings, as long as you don't click Remove.
+> If something is ever missing, use **⋯** → **Import presets from a file** with your backup.
 
 ## Use it
 
