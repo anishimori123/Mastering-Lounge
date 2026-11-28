@@ -233,3 +233,4 @@ body.in-panel .plugin { border: 0; }
 .pt-btn.car[aria-pressed="true"] { background: linear-gradient(#e46a4f, #a83a26); color: #fff; }
 #roadNoise[disabled] { opacity: .4; cursor: default; }
 .room { font-size: 12.5px; }
+#version { font-style: normal; color: var(--brass); }

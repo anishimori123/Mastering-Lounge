@@ -4,6 +4,8 @@
   const ML = window.MasteringLounge;
   const $ = (id) => document.getElementById(id);
   let settings = Object.assign({}, ML.DEFAULT_SETTINGS);
+  // Version number comes straight from manifest.json, so it updates by itself.
+  $('version').textContent = 'v' + chrome.runtime.getManifest().version;
   const IN_PANEL = new URLSearchParams(location.search).has('panel');
   if (IN_PANEL) {
     document.body.classList.add('in-panel');
