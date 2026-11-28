@@ -1,7 +1,10 @@
 # Sound-quality references
 
-Projects we learn from when improving Mastering Lounge. We read them for ideas;
-we only copy code if its license allows it and we credit it here.
+Projects we learn from when improving Mastering Lounge.
+
+**How we use them:** we study how they work and write our own code in the same way, built
+for this extension. We don't copy their code line by line. If a small piece ever is
+copied, its license must allow it and we credit it here.
 
 ## Main reference: EffeTune
 
