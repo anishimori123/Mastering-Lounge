@@ -9,17 +9,17 @@ This is the master log. Each effect in `src/effects/` also keeps its own CHANGEL
 ```mermaid
 xychart-beta
     title "Automatic tests passing"
-    x-axis ["0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1"]
+    x-axis ["0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0"]
     y-axis "Tests" 0 --> 70
-    line [21, 26, 32, 41, 46, 51, 55, 60]
+    line [21, 26, 32, 41, 46, 51, 55, 60, 63]
 ```
 
 ```mermaid
 xychart-beta
     title "Total hours worked"
-    x-axis ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1"]
+    x-axis ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0"]
     y-axis "Hours" 0 --> 10
-    line [1.0, 2.5, 3.2, 3.8, 3.8, 4.6, 5.6, 6.4, 7.2, 8.2, 8.7, 9.0, 9.4]
+    line [1.0, 2.5, 3.2, 3.8, 3.8, 4.6, 5.6, 6.4, 7.2, 8.2, 8.7, 9.0, 9.4, 9.7]
 ```
 
 Top: how many automatic sound checks pass (they were first counted in 0.5.0, when each effect got its own tests).
@@ -29,6 +29,7 @@ Bottom: total working time so far, adding up the "Time spent" column. Both chart
 
 | Version | Date | Time spent | What changed | Why |
 |---|---|---|---|---|
+| 0.12.0 | 2026-11-28 | ~15 min (built with Claude) | **Pro Exciter** (the sparkle in the Car room): 4x oversampled, so loud highs no longer make harsh "folded back" whistles (-18 dB before, -100 dB now), and a warmer curve that adds a soft 2x overtone. Tests: 63 (3 new). Effects touched: [exciter](src/effects/saturation/exciter/CHANGELOG.md). | Step 7 of the "Waves level" plan: clean, sweet highs instead of buzzy ones. |
 | 0.11.1 | 2026-11-28 | ~25 min (built with Claude) | **BASS fix: no more overdrive.** Sub 30% used to make bass peaks 3-5 dB louder (up to 8 dB at the default 50%). Now the overtones are scaled to the bass, the **Sub** knob has fine steps at the low end, and the bass the speaker can't play is turned down a little to make room. At Sub 30% peaks no longer grow. New **LARGE** speaker size (55 Hz, for speakers with a woofer). **Limiter GR** meter holds each catch for a moment so it is easier to see. Tests: 60 (5 new). Effects touched: [bass-enhancer](src/effects/bass/bass-enhancer/CHANGELOG.md), [car-enhancer](src/effects/chains/car-enhancer/CHANGELOG.md) (same sound), [limiter](src/effects/dynamics/limiter/CHANGELOG.md). | Reported in testing: on Bose PC speakers a little Sub already sounded overdriven, and the GR meter seemed not to move. |
 | 0.11.0 | 2026-11-28 | ~20 min (built with Claude) | **Pro EQ:** the Warmth and Presence faders use "proportional Q", like console EQs: small moves are broad and smooth, big moves are focused. The Analyzer curve shows it. Tests: 55 (4 new). Effects touched: [user-eq](src/effects/eq/user-eq/CHANGELOG.md). | Step 6 of the "Waves level" plan. |
 | 0.10.0 | 2026-11-28 | ~30 min (built with Claude) | **Pro Room Reverb:** every room's tail is now made in 4 frequency bands that each fade at their own speed, like a real room (Hall: 2.6 s in the bass, 1.6 s in the highs; before, almost the same everywhere). The tail builds up naturally and no longer gets cut short by a long fade. Tests: 51 (5 new). Effects touched: [room-reverb](src/effects/reverb/room-reverb/CHANGELOG.md). | Step 5 of the "Waves level" plan: rooms that sound warm and natural instead of metallic. |
