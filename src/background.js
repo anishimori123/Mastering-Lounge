@@ -13,7 +13,8 @@ chrome.runtime.onInstalled.addListener(async () => {
     try {
       await chrome.scripting.executeScript({
         target: { tabId: tab.id },
-        files: ['src/engine.js', 'src/content.js']
+        // Same files, same order, as the content script list in manifest.json.
+        files: chrome.runtime.getManifest().content_scripts[0].js
       });
     } catch (err) {
       // Some tabs (for example ones that are still loading or discarded) cannot be reached. That's fine.
