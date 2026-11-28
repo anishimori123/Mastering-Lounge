@@ -158,17 +158,17 @@
         <div class="section-head">
           <span>PARALLEL COMP</span>
           <span class="eq-btns">
-            <button id="compReset" class="pt-btn small" title="Back to the starting settings">RESET</button>
-            <button id="punchOn" class="pt-btn lamp small" aria-pressed="true" title="Turn Punch on or off">COMP IN</button>
+            <button id="compReset" class="pt-btn small" title="RESET: back to the start (Punch 30%, -24 dB, 4:1, 25 ms, 150 ms, 0 dB).">RESET</button>
+            <button id="punchOn" class="pt-btn lamp small" aria-pressed="true" title="COMP IN: turns Punch on or off. Flip it while listening: drums should feel bigger, not just louder.">COMP IN</button>
           </span>
         </div>
         <div class="punch-main">
-          <label for="punch">Punch</label>
-          <input id="punch" type="range" min="0" max="100" step="1">
+          <label for="punch" title="Punch: how much of the squeezed copy you hear, mixed under the original. More = harder drums.&#10;Detail: the parallel (wet) level. 20 to 40% is the sweet spot; above about 60% you hear pumping. Double-click to reset.">Punch</label>
+          <input id="punch" type="range" min="0" max="100" step="1" title="Punch: how much of the squeezed copy you hear, mixed under the original. More = harder drums.&#10;Detail: the parallel (wet) level. 20 to 40% is the sweet spot; above about 60% you hear pumping. Double-click to reset.">
           <b id="punchVal">30%</b>
         </div>
-        <div class="punch-bar" title="Gain reduction, fast: the bar jumps with every hit. The white line holds the biggest squeeze for a moment."><span>GR</span><div class="gr"><div id="mPunchGr" class="gr-fill"></div><i id="pPunchGr" class="gr-peak"></i></div><em>20 dB</em></div>
-        <div class="punch-gr" title="Gain reduction: how hard the squeezed copy is being squeezed right now. The needle rests at 0 and swings left when it squeezes."><canvas id="punchVu" class="vu" width="440" height="160" aria-label="Gain reduction needle meter"></canvas><div class="vu-read"><span>GAIN REDUCTION</span><b id="rPunchGr">0.0 dB</b></div></div>
+        <div class="punch-bar" title="Gain reduction, fast: the bar jumps with every hit. The white line holds the biggest squeeze for a moment.&#10;Heavy GR is normal for Punch at 20 to 40%. It gets too much when GR is heavy AND Punch is high (pumping, flat, tiring). Check with COMP IN and Loudness Match on."><span>GR</span><div class="gr"><div id="mPunchGr" class="gr-fill"></div><i id="pPunchGr" class="gr-peak"></i></div><em>20 dB</em></div>
+        <div class="punch-gr" title="GR needle (slow): the average squeeze your ears feel, like a classic VU meter. It rests at 0 and swings left when it squeezes. The bar above shows each single hit.&#10;A quick flash into the red on big hits is OK. Staying in the red is too much: raise Threshold, lower Ratio, then lower Punch."><canvas id="punchVu" class="vu" width="440" height="160" aria-label="Gain reduction needle meter"></canvas><div class="vu-read"><span>GAIN REDUCTION</span><b id="rPunchGr">0.0 dB</b></div></div>
         <div id="compControls" class="comp-controls"></div>
         <p class="hint">Punch adds a squeezed copy on top of the original, so drums hit harder without losing the original's dynamics.</p>
       </section>

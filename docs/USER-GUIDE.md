@@ -140,18 +140,140 @@ wider for small moves and more focused for big moves, like a studio mixing desk.
 
 ![PUNCH tab](images/tab-punch.png)
 
-| What you see | What it does |
-|---|---|
-| **Punch** slider | How much squeezed copy is added on top of the original. More = drums hit harder. Start at 20 to 40%. |
-| **COMP IN** | Turns Punch on or off. |
-| **GR** bar | The fast meter above the needle: it jumps with every drum hit, so you can see each punch. The white line holds the biggest squeeze for a second. |
-| **GR** needle meter | A backlit needle meter, like on a vintage studio compressor. The needle rests at **0** on the right and swings left when the squeezed copy is being squeezed. The number beside it shows the same in dB. The red part (10 to 20) means very hard squeezing. |
-| **Threshold** | Above this level the squeezing starts. Lower = more squeezing. |
-| **Ratio** | How hard it squeezes. 2:1 is gentle, 8:1 is strong. |
-| **Attack** | How fast it grabs a hit. Slower lets more of the drum "snap" through. |
-| **Release** | How fast it lets go. |
-| **Makeup** | Turns the squeezed copy up or down. |
-| **RESET** | Back to the starting settings. |
+**The idea in one sentence:** Punch makes a copy of the song, squeezes the copy hard, and mixes it *under* the original.
+The original keeps its sharp hits, and the squeezed copy fills in the body, so drums feel bigger and hit harder.
+
+**Like you're 10:** imagine two friends singing the same song. One sings normally. The other sings loud parts softer and soft parts louder, so they are always "medium".
+Together, the song sounds fuller and stronger, but you still hear the first friend's big moments.
+
+```
+song ─┬──────────────── original (untouched) ──────────────┬─► out
+      └─ squeeze it (compressor) ─ Makeup ─ Punch amount ──┘
+```
+
+Each control below has two explanations: **Simple** (for anyone) and **Detailed** (for engineers).
+
+| Control | Simple | Detailed |
+|---|---|---|
+| **COMP IN** | The on/off switch for Punch. | Bypasses the whole parallel path. The dry signal keeps its 6 ms alignment delay either way, so switching gives a clean A/B with no timing jump. |
+| **Punch** (0 to 100%, start 30%) | How much of the squeezed copy you hear. More = harder drums. | The wet (parallel) level, mixed under the untouched dry signal. Because the dry path stays, transients are kept. Typical: **20 to 40%**. Above about 60% you start to hear the squeeze itself (pumping, flatter drums). Double-click resets it. |
+| **GR bar** | Jumps every time a drum hit gets squeezed. The white line remembers the biggest squeeze for a second. | Gain reduction of the compressor, shown instantly (about 20 updates a second, 0 to 20 dB scale) with a 1 s peak hold. Use it to set Threshold: you want it to **move with the beat**, not sit still. |
+| **GR needle meter** | A smooth needle, like an old studio compressor. It rests at 0 and swings left when it squeezes. Red = squeezing very hard. | The same gain reduction with meter ballistics (about 0.1 s attack, 0.35 s release) and a VU-style spread scale, so small amounts are easy to read. The average swing shows how hard the compressor works overall. The bar shows each hit. |
+| **Threshold** (-48 to 0 dB, start -24) | The "line" the sound must cross before squeezing starts. Lower line = squeezes more often. | Level above which compression starts (peak detection, hard knee). Lower it until the GR bar shows about **6 to 15 dB** on drum hits. In parallel compression the copy is meant to be squeezed hard, because the original carries the peaks. |
+| **Ratio** (1:1 to 20:1, start 4:1) | How hard it squeezes once over the line. 2:1 = a gentle hug, 10:1 = a strong squeeze. | Gain change above threshold: at 4:1, 8 dB over becomes 2 dB over (6 dB GR). Parallel use: **4:1 to 10:1**. Higher ratios make the copy denser and more "smashed". 1:1 does nothing. |
+| **Attack** (1 to 100 ms, start 25) | How fast it grabs a hit. **More ms = slower grab** (the drum's "click" gets through first, so it sounds punchier). **Fewer ms = faster grab** (the hit gets flattened, so it sounds smoother and thicker). | Time to reach full GR after the threshold is crossed. **10 to 30 ms** lets the transient of kick and snare through, then squeezes the tail, which is the classic punch. Under about 5 ms the copy loses its attack and sounds smoother and thicker. |
+| **Release** (30 to 1000 ms, start 150) | How long it keeps squeezing after a hit. **More ms = holds on longer** (smooth and even, but if it's too long it never lets go). **Fewer ms = lets go sooner** (bouncy and lively, but if it's too short it can wobble or distort the bass). | Time to recover from GR. Set it so GR falls back **just before the next hit** (at 120 BPM a beat is 500 ms, so 100 to 250 ms works). Too fast can distort bass. Too slow means it never lets go, and the copy just gets quieter. |
+| **Makeup** (-6 to +12 dB, start 0) | A volume knob for the squeezed copy only. **+dB = louder copy, -dB = quieter copy, 0 = no change.** Squeezing makes the copy quieter, and Makeup gives that loudness back. | Gain on the wet path after the compressor, so it acts together with Punch. Use it to win back level lost to heavy GR without pushing Punch to the top. **Loudness Match** keeps the overall A/B fair, and the **Pro Limiter** catches any overs. |
+| **RESET** | Puts every Punch control back to the start. | Restores the defaults: Punch 30%, -24 dB, 4:1, 25 ms, 150 ms, 0 dB. |
+
+Built in, with no knob:
+- A **60 Hz high-pass on the detector** (sidechain), so deep sub bass doesn't trigger the squeeze. Kick and snare drive it, not the 808 rumble.
+- **Peak detection with a hard knee**, so it reacts to drum hits, not the average level.
+- A **6 ms look-ahead**: the compressor sees hits a moment early, and the original is delayed the same amount so both stay in time.
+
+**Why two GR displays: the bar and the needle**
+
+They show the same squeeze, but at two different speeds, because your eyes need both.
+
+Simple: the **bar** is like a camera flash: it shows every single drum hit right away. The **needle** is like a thermometer: it moves slowly and shows how hard it is squeezing *overall*, the way your ears feel it over a few seconds.
+
+| | GR bar (fast) | GR needle (slow) |
+|---|---|---|
+| **Shows** | Each hit: how much that one kick or snare got squeezed | The average squeeze over time, what your ears feel |
+| **Speed** | Instant, about 20 updates a second. The white line holds the biggest hit for 1 s | Meter ballistics: about 0.1 s to swing up and 0.35 s to fall back, like a classic VU meter |
+| **Use it to set** | **Threshold** and **Release**: the bar should jump on each hit and fall back before the next one | **Ratio** and overall amount: how "squeezed" the whole song feels |
+| **Danger sign** | It never falls back to near 0 between hits, so it's always squeezing | The needle **stays** in the red (10 to 20) instead of only visiting it |
+
+**How to read them together**
+- **Bar jumps and falls, needle swings gently around 3 to 8:** a healthy punch.
+- **Bar jumps high on big hits, needle only flicks into the red now and then:** fine. A quick red flash on a big hit is OK.
+- **Needle sits in the red and barely moves, and the bar never drops:** too much. Fix it in this order: **raise Threshold** (less often), **lower Ratio** (softer), **shorten Release** a little (lets go between hits), then **lower Punch**.
+- **Bar barely moves, needle near 0:** almost no squeeze. Lower Threshold if you want more punch.
+
+Not the same red: the **OUT** meter on the left turning red means the *final output* is near the top, not the compressor.
+If OUT stays red, lower **Makeup**, **Punch** or the BASS **Sub**. The Pro Limiter stops real clipping either way, but constant red means it's working hard.
+
+**What "ms" means on Attack and Release**
+
+ms = milliseconds. 1000 ms is 1 second, so 25 ms is very fast, faster than a blink, which takes about 100 to 150 ms.
+
+| | Fewer ms (turn left) | More ms (turn right) | Good range for Punch |
+|---|---|---|---|
+| **Attack** | Grabs **faster**. The drum's first "click" gets squashed: smoother, thicker, less snap. | Grabs **slower**. The click gets through before the squeeze: more snap and punch. | **10 to 30 ms** (1 to 5 ms for a thick, glued sound) |
+| **Release** | Lets go **sooner**. Bouncy and lively, and the volume moves a lot. Too short (under about 50 ms) can make bass wobble or crackle. | Holds on **longer**. Smooth and steady. Too long (over about 500 ms) and it never recovers between hits, so the punch fades. | **100 to 250 ms** (about half a beat) |
+
+Easy rule: **watch the GR bar.** With the right Release it drops back to near 0 just before the next drum hit, then jumps again, so it "dances" with the beat.
+Quick math: at 120 BPM one beat is 500 ms, so a release of 150 to 250 ms recovers in time. For faster songs (140 to 170 BPM), use less, 80 to 150 ms.
+
+**What "dB" means on Makeup (and Threshold)**
+
+dB (decibel) is a step of loudness. It goes up and down, and 0 dB means "no change".
+
+| Makeup | What happens to the squeezed copy | How it sounds |
+|---|---|---|
+| **-6 dB** | About half the signal | Clearly quieter, so Punch gets more subtle |
+| **0 dB** (start) | No change | |
+| **+3 dB** | About 1.4 times the signal | A little louder, easy to notice in A/B |
+| **+6 dB** | About **twice** the signal | Noticeably louder, so Punch gets much stronger |
+| **+12 dB** | About 4 times the signal | Much louder, so Punch gets very strong |
+
+(Your ears need about **+10 dB** to feel "twice as loud", so +6 dB is clearly louder but not double to the ear.)
+
+Easy rule: **set Makeup to about the number the GR needle usually shows.** If the needle swings to around 6 dB on the drums, try about +6 dB Makeup.
+The copy then comes back to about the same loudness it had before it was squeezed, and **Punch** decides how much of it you hear.
+
+Simple: squeezing makes the copy quieter, and Makeup turns it back up. Detailed: Makeup is post-compressor gain on the parallel (wet) path only. It never changes the original.
+With Punch it sets the wet level: Punch 30% with +6 dB Makeup is about the same level as Punch 60% with 0 dB, but keeping Punch lower leaves room to adjust.
+If the overall sound gets louder, **Loudness Match** brings the volume back for a fair A/B, and the **Pro Limiter** at the end catches anything that would go over the top, so it never clips.
+
+**Starting points**
+
+| Listening on | Punch | Threshold | Ratio | Attack | Release | Why |
+|---|---|---|---|---|---|---|
+| Laptop, phone, small Bluetooth | 35 to 45% | -28 dB | 6:1 | 20 ms | 120 ms | Small speakers lose the body of the drums. More parallel fills it back in. |
+| PC / bookshelf speakers | 25 to 35% | -24 dB | 4:1 | 25 ms | 150 ms | The default. Natural punch. |
+| Car | 20 to 30% | -24 dB | 4:1 | 30 ms | 200 ms | The cabin already adds low-end weight. A slower attack keeps the kick clear over road noise. |
+| Headphones | 15 to 25% | -22 dB | 3:1 | 30 ms | 180 ms | You hear everything up close. A little goes a long way. |
+| Already loud modern master | 10 to 20% | -18 dB | 3:1 | 30 ms | 150 ms | It's already compressed. **Respect the Master** also backs Punch off by itself. |
+
+**Downsides of overdoing it**
+
+You're mostly right, with one important detail. **Heavy GR alone does not ruin the original**, because Punch never touches the original: it only squeezes the copy.
+What ruins the sound is **a heavily squeezed copy that is also turned up loud** (high Punch % or lots of Makeup). Then the copy starts to cover the original.
+
+Simple: a little squeezed copy is like seasoning on food. A pinch makes it taste better. A whole jar covers the real taste.
+
+Detailed: the danger is the *product* of how hard the copy is squeezed (GR) and how loud it is in the mix (Punch and Makeup).
+Heavy GR on the copy (8 to 15 dB) is normal for parallel compression when Punch is 20 to 40%. The same GR at 70 to 100% Punch is where the problems start.
+
+| What goes wrong | Simple | Detailed |
+|---|---|---|
+| **Flat, lifeless song** | Loud and quiet parts end up the same, so nothing feels exciting. | Crest factor / PLR shrinks. Watch **Dynamics (PLR)**: if it drops a lot with Punch on, back off. |
+| **Pumping / breathing** | The music "breathes" in and out, and cymbals and room sound swell up after each kick. | The wet copy's gain recovers between hits, raising the tails, reverb and noise in rhythm. Worse with short Release and high Punch. |
+| **Drums lose their snap** | The hits feel softer instead of harder. | A fast Attack (under ~5 ms) on a loud copy smears transients, and the copy's dull hits mask the original's sharp ones. |
+| **Crackle or fuzz** | A rough, buzzy sound on bass and kick. | A very short Release (under ~50 ms) follows single bass waves and creates distortion. Plus more level going into the limiter. |
+| **Tired ears** | It sounds exciting at first, then tiring after a few songs. | Constant high density with no rest. Classic loudness-war fatigue. |
+| **Double squeezing** | YouTube songs are usually already squeezed when they're made. Squeezing again can be too much. | Most modern masters already have heavy bus compression and limiting. **Respect the Master** lowers Punch automatically on dense tracks. Keep Punch low on loud songs. |
+
+**Safe zones** (read the needle together with the Punch %)
+
+| GR on the needle | With Punch 20 to 40% | With Punch 60 to 100% |
+|---|---|---|
+| **1 to 3 dB** | Very subtle, a light thickening | Still fine |
+| **3 to 8 dB** | The sweet spot: clear punch, natural | Noticeable, so check with COMP IN |
+| **8 to 15 dB** (red zone starts at 10) | Normal "New York" style, strong and still natural | Risky: pumping, flat and tiring |
+| **Over 15 dB** | Very heavy, an effect sound | Usually too much |
+
+**How to judge fairly**
+1. Keep **Loudness Match** on, so louder doesn't trick your ears into thinking it's better.
+2. Flip **COMP IN** on and off (or press **BYPASS** for everything) for a few seconds each.
+3. Ask yourself: do the drums feel **bigger** and does the song still **breathe**? If it only sounds louder or flatter, lower **Punch** first.
+4. Take a break, then listen again. Overdone compression is easier to hear with fresh ears.
+
+**Tips**
+- Turn **COMP IN** on and off while listening. Drums should feel bigger, not just louder. Loudness Match keeps the volume fair.
+- If the GR bar stays still at a high number, Threshold is too low or Release too long. You want it to **dance with the beat**.
+- Vocals getting "breathy" or cymbals sounding pumped means Punch is too high. Lower Punch before you touch the other controls.
 
 ### BASS tab: woofer sound without a woofer
 
