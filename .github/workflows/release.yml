@@ -38,6 +38,17 @@ jobs:
           (cd build && zip -qr ../mastering-lounge.zip mastering-lounge)
           unzip -l mastering-lounge.zip | tail -1
 
+      # Check the finished ZIP here, so nobody has to download the release to test it
+      # (every release download counts on the "real downloads" badge).
+      - name: Check the ZIP (right version, license, no test files)
+        run: |
+          V=$(unzip -p mastering-lounge.zip mastering-lounge/manifest.json | jq -r .version)
+          test "$V" = "${{ steps.v.outputs.version }}" || { echo "ZIP says $V, expected ${{ steps.v.outputs.version }}"; exit 1; }
+          unzip -l mastering-lounge.zip | grep -q 'mastering-lounge/LICENSE$'
+          if unzip -l mastering-lounge.zip | grep -q '\.test\.js$'; then echo "Test files found in the ZIP"; exit 1; fi
+          echo "ZIP is version $V, has the LICENSE and no test files."
+          sha256sum mastering-lounge.zip
+
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
