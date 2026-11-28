@@ -13,6 +13,10 @@ Click **FLOAT** and it becomes a window you can drag anywhere on the YouTube pag
 
 ![The floating plug-in window on a YouTube page](docs/floating-window.png)
 
+**Website and download: https://anishimori123.github.io/Mastering-Lounge/**
+
+**New here? Read the [User Guide](docs/USER-GUIDE.md): every button, knob, tab and meter explained in plain words.**
+
 ## What's inside (the signal chain)
 
 ```
@@ -48,18 +52,18 @@ YouTube video ─┬─ Bypass (untouched original) ─────────�
 
 You only do this once.
 
-1. Open the project page on GitHub: https://github.com/anishimori123/mastering-lounge
-2. Click the green **Code** button, then click **Download ZIP**.
-   You should see a file like `mastering-lounge-main.zip` in your **Downloads** folder.
+1. Open the website https://anishimori123.github.io/Mastering-Lounge/ and click **Download the latest version**.
+   You should see `mastering-lounge.zip` in your **Downloads** folder.
+   (No website yet? On the GitHub page click the green **Code** button, then **Download ZIP**.)
 3. Open your **Downloads** folder. **Right-click** the ZIP file and choose **Extract All...**, then click **Extract**.
-   You should now see a normal folder called `mastering-lounge-main`.
+   You should now see a normal folder called `mastering-lounge` (or `mastering-lounge-main` from the Code button).
    Tip: move this folder somewhere it will stay (for example `Documents`). Chrome needs it to stay there.
 4. Open Chrome. Click the address bar at the top, type `chrome://extensions` and press **Enter**.
 5. In the top-right corner of that page, turn on the **Developer mode** switch.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
-7. Find the `mastering-lounge-main` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.14.0) with a gold bow tie appears on the page.
+7. Find the `mastering-lounge` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.15.0) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?
@@ -78,6 +82,8 @@ Same steps, with two small differences:
 4. Your YouTube tabs connect by themselves. If the window says to reload, click its **Reload YouTube tab** button.
 
 ## Use it
+
+Every control is explained in the [User Guide](docs/USER-GUIDE.md).
 
 1. Open any video on **youtube.com** (YouTube Music works too) and press play.
 2. Click the **gold bow tie** in your toolbar. The plug-in window opens.
