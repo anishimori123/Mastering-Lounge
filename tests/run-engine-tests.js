@@ -97,9 +97,26 @@ async function main() {
 
     // 3) Mix 0% keeps level (only the safety chain is in the way).
     {
-      const { rendered, input } = await render({ enabled: true, mix: 0, match: false, respect: false }, { gain: 0.3 }, 2);
+      const { rendered, input } = await render({ enabled: true, mix: 0, match: false, respect: false, punchOn: false }, { gain: 0.3 }, 2);
       const a = stats(input, 0.5), b = stats(rendered, 0.5);
       check('Mix 0% keeps the same level', Math.abs(a.rmsDb - b.rmsDb) < 0.3, `in ${a.rmsDb.toFixed(2)} dB, out ${b.rmsDb.toFixed(2)} dB`);
+    }
+
+    // 3b) Punch below its threshold: the compressed copy equals the original, so the sum is +6 dB.
+    //     This proves Chrome's hidden make-up gain is taken back out correctly.
+    for (const [thr, ratio] of [[-24, 4], [-12, 8], [-36, 2]]) {
+      const { rendered, input } = await render({ enabled: true, mix: 0, match: false, respect: false, punchOn: true, punch: 100,
+        compThreshold: thr, compRatio: ratio, compMakeup: 0 }, { gain: 0.004 }, 2);
+      const a = stats(input, 0.5), b = stats(rendered, 0.5);
+      const diff = b.rmsDb - a.rmsDb;
+      check(`Punch make-up correction (thr ${thr}, ${ratio}:1)`, Math.abs(diff - 6.02) < 0.5, `parallel sum ${diff.toFixed(2)} dB (expect +6.02)`);
+    }
+
+    // 3c) Punch on a loud signal really compresses (gain reduction shows up).
+    {
+      const { eng } = await render({ enabled: true, mix: 0, match: true, respect: false, punchOn: true, punch: 60 }, { gain: 0.5 }, 2);
+      const gr = eng.getMeters().punchGr;
+      check('Punch compressor reduces gain on loud audio', gr < -3, `gain reduction ${gr} dB`);
     }
 
     // 4) Limiter + clipper: a +6 dBFS signal never goes over 0 dBFS.

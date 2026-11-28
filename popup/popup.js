@@ -4,6 +4,14 @@
   const ML = window.MasteringLounge;
   const $ = (id) => document.getElementById(id);
   let settings = Object.assign({}, ML.DEFAULT_SETTINGS);
+  const IN_PANEL = new URLSearchParams(location.search).has('panel');
+  if (IN_PANEL) {
+    document.body.classList.add('in-panel');
+    // Tell the floating window how tall we are, so it fits exactly.
+    const report = () => parent.postMessage({ mlHeight: Math.ceil(document.querySelector('.plugin').getBoundingClientRect().height) }, '*');
+    new ResizeObserver(report).observe(document.querySelector(".plugin"));
+    report();
+  }
 
   // ---------- saving settings ----------
   function save(patch) {
@@ -66,8 +74,95 @@
     btn.addEventListener('click', () => save({ preset: btn.dataset.preset }));
   });
   $('bypass').addEventListener('click', () => save({ enabled: !settings.enabled }));
+  $('float').addEventListener('click', () => {
+    if (tabId === null) return;
+    chrome.tabs.sendMessage(tabId, { type: 'ml:panel', show: true }, (res) => {
+      if (!chrome.runtime.lastError && res && res.ok) window.close();
+    });
+  });
   $('match').addEventListener('click', () => save({ match: !settings.match }));
   $('respect').addEventListener('click', () => save({ respect: !settings.respect }));
+
+  // ---------- EQ faders ----------
+  const faders = {};
+  ML.EQ_BANDS.forEach((b) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'band';
+    const freq = b.freq >= 1000 ? (b.freq / 1000) + ' kHz' : b.freq + ' Hz';
+    wrap.innerHTML =
+      `<span class="band-db" id="db-${b.key}">0.0</span>` +
+      `<input type="range" min="${-ML.EQ_RANGE}" max="${ML.EQ_RANGE}" step="0.5" value="0" aria-label="${b.name} (${freq})">` +
+      `<span class="band-name">${b.name}</span><span class="band-freq">${b.label} &middot; ${freq}</span>`;
+    const input = wrap.querySelector('input');
+    input.addEventListener('input', () => save({ [b.key]: Number(input.value) }));
+    input.addEventListener('dblclick', () => save({ [b.key]: 0 }));
+    faders[b.key] = input;
+    $('eqBands').appendChild(wrap);
+  });
+  $('eqOn').addEventListener('click', () => save({ eqOn: !settings.eqOn }));
+  $('eqReset').addEventListener('click', () => {
+    const flat = {}; ML.EQ_BANDS.forEach((b) => { flat[b.key] = 0; }); save(flat);
+  });
+
+  // ---------- tabs ----------
+  function showTab(which) {
+    $('tabEq').setAttribute('aria-selected', String(which === 'eq'));
+    $('tabPunch').setAttribute('aria-selected', String(which === 'punch'));
+    document.querySelector('.eq').hidden = which !== 'eq';
+    document.querySelector('.punch').hidden = which !== 'punch';
+  }
+  $('tabEq').addEventListener('click', () => showTab('eq'));
+  $('tabPunch').addEventListener('click', () => showTab('punch'));
+
+  // ---------- Punch compressor ----------
+  $('punch').addEventListener('input', () => save({ punch: Number($('punch').value) }));
+  $('punch').addEventListener('dblclick', () => save({ punch: ML.DEFAULT_SETTINGS.punch }));
+  $('punchOn').addEventListener('click', () => save({ punchOn: !settings.punchOn }));
+  const compInputs = {};
+  Object.keys(ML.COMP_RANGES).forEach((key) => {
+    const r = ML.COMP_RANGES[key];
+    const label = document.createElement('span'); label.textContent = r.label;
+    const input = document.createElement('input');
+    Object.assign(input, { type: 'range', min: r.min, max: r.max, step: r.step });
+    input.setAttribute('aria-label', r.label);
+    const val = document.createElement('b'); val.id = 'cv-' + key;
+    input.addEventListener('input', () => save({ [key]: Number(input.value) }));
+    input.addEventListener('dblclick', () => save({ [key]: ML.DEFAULT_SETTINGS[key] }));
+    compInputs[key] = input;
+    $('compControls').append(label, input, val);
+  });
+  $('compReset').addEventListener('click', () => {
+    const d = { punch: ML.DEFAULT_SETTINGS.punch };
+    Object.keys(ML.COMP_RANGES).forEach((k) => { d[k] = ML.DEFAULT_SETTINGS[k]; });
+    save(d);
+  });
+  function fmtComp(key, v) {
+    const r = ML.COMP_RANGES[key];
+    if (r.unit === ':1') return v.toFixed(1) + ':1';
+    if (r.unit === 'dB') return (v > 0 ? '+' : '') + v.toFixed(1) + ' dB';
+    return Math.round(v) + ' ms';
+  }
+
+  // The blue EQ curve: ask Web Audio how these 4 filters respond, without playing anything.
+  const curveCtx = new OfflineAudioContext(1, 1, 48000);
+  const curveFilters = ML.EQ_BANDS.map((b) => {
+    const f = curveCtx.createBiquadFilter();
+    f.type = b.type; f.frequency.value = b.freq; f.Q.value = b.q;
+    return f;
+  });
+  const CURVE_POINTS = 140;
+  const curveFreqs = new Float32Array(CURVE_POINTS);
+  for (let i = 0; i < CURVE_POINTS; i++) curveFreqs[i] = Math.exp(Math.log(30) + (Math.log(16000) - Math.log(30)) * i / (CURVE_POINTS - 1));
+  function eqCurveDb() {
+    const total = new Float32Array(CURVE_POINTS);
+    const mag = new Float32Array(CURVE_POINTS), ph = new Float32Array(CURVE_POINTS);
+    curveFilters.forEach((f, i) => {
+      f.gain.value = settings.eqOn ? Number(settings[ML.EQ_BANDS[i].key]) || 0 : 0;
+      f.getFrequencyResponse(curveFreqs, mag, ph);
+      for (let k = 0; k < CURVE_POINTS; k++) total[k] += 20 * Math.log10(mag[k]);
+    });
+    return total;
+  }
 
   function render() {
     document.querySelectorAll('.room').forEach((btn) => {
@@ -77,8 +172,72 @@
     $('bypass').setAttribute('aria-pressed', String(!settings.enabled));
     $('match').setAttribute('aria-pressed', String(!!settings.match));
     $('respect').setAttribute('aria-pressed', String(!!settings.respect));
+    $('eqOn').setAttribute('aria-pressed', String(!!settings.eqOn));
+    document.querySelector('.eq').classList.toggle('off', !settings.eqOn);
     document.querySelector('.plugin').classList.toggle('bypassed', !settings.enabled);
+    ML.EQ_BANDS.forEach((b) => {
+      const v = Number(settings[b.key]) || 0;
+      if (document.activeElement !== faders[b.key]) faders[b.key].value = v;
+      $('db-' + b.key).textContent = (v > 0 ? '+' : '') + v.toFixed(1);
+    });
+    $('punchOn').setAttribute('aria-pressed', String(!!settings.punchOn));
+    document.querySelector('.punch').classList.toggle('off', !settings.punchOn);
+    if (document.activeElement !== $('punch')) $('punch').value = settings.punch;
+    $('punchVal').textContent = Math.round(settings.punch) + '%';
+    Object.keys(compInputs).forEach((k) => {
+      if (document.activeElement !== compInputs[k]) compInputs[k].value = settings[k];
+      $('cv-' + k).textContent = fmtComp(k, Number(settings[k]));
+    });
     drawKnob(settings.mix);
+    drawSpectrum();
+  }
+
+  // ---------- analyzer ----------
+  const canvas = $('spectrum');
+  const g = canvas.getContext('2d');
+  let lastSpectrum = null;
+  const DB_TOP = -20, DB_BOTTOM = -100;
+  function drawSpectrum() {
+    const W = canvas.width, H = canvas.height;
+    g.clearRect(0, 0, W, H);
+    // grid: frequency lines
+    g.strokeStyle = '#262320'; g.lineWidth = 1;
+    g.fillStyle = '#5d564c'; g.font = '18px Segoe UI, sans-serif';
+    const fx = (f) => (Math.log(f) - Math.log(30)) / (Math.log(16000) - Math.log(30)) * W;
+    [[100, '100'], [1000, '1k'], [10000, '10k']].forEach(([f, t]) => {
+      g.beginPath(); g.moveTo(fx(f), 0); g.lineTo(fx(f), H); g.stroke();
+      g.fillText(t, fx(f) + 4, H - 6);
+    });
+    g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
+
+    if (lastSpectrum) {
+      const n = lastSpectrum.before.length;
+      const y = (db) => H - (Math.max(DB_BOTTOM, Math.min(DB_TOP, db)) - DB_BOTTOM) / (DB_TOP - DB_BOTTOM) * H;
+      const x = (i) => (i + 0.5) / n * W;
+      // After: brass filled area (what you hear)
+      if (settings.enabled) {
+        g.beginPath(); g.moveTo(0, H);
+        lastSpectrum.after.forEach((db, i) => g.lineTo(x(i), y(db)));
+        g.lineTo(W, H); g.closePath();
+        const grad = g.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, 'rgba(232,201,135,0.85)'); grad.addColorStop(1, 'rgba(201,164,92,0.15)');
+        g.fillStyle = grad; g.fill();
+      }
+      // Before: grey line (the original)
+      g.beginPath();
+      lastSpectrum.before.forEach((db, i) => (i ? g.lineTo(x(i), y(db)) : g.moveTo(x(i), y(db))));
+      g.strokeStyle = '#a8a39b'; g.lineWidth = 2.5; g.stroke();
+    }
+
+    // Your EQ: blue curve, centre line = 0 dB, top/bottom = +/- 15 dB
+    const curve = eqCurveDb();
+    g.beginPath();
+    for (let k = 0; k < CURVE_POINTS; k++) {
+      const yy = H / 2 - (curve[k] / 15) * (H / 2);
+      const xx = fx(curveFreqs[k]);
+      k ? g.lineTo(xx, yy) : g.moveTo(xx, yy);
+    }
+    g.strokeStyle = settings.eqOn ? '#6aa6e8' : '#3b4c60'; g.lineWidth = 3; g.stroke();
   }
 
   // ---------- meters ----------
@@ -103,19 +262,54 @@
     el.textContent = text;
     el.className = 'status' + (cls ? ' ' + cls : '');
   }
+  function setLed(state, text) {
+    $('led').className = 'led' + (state ? ' ' + state : '');
+    $('ledText').textContent = text;
+    document.querySelector('.led-wrap').classList.toggle('on', state === 'on');
+  }
+  function banner(text, showReload) {
+    $('banner').hidden = !text;
+    $('bannerText').textContent = text || '';
+    $('bannerBtn').hidden = !showReload;
+  }
+  $('bannerBtn').addEventListener('click', () => {
+    if (tabId !== null) chrome.tabs.reload(tabId);
+    banner('Reloading YouTube… press play, then open the Lounge again.', false);
+  });
 
   let tabId = null;
+  let tabIsYouTube = false; // we can only see the address of YouTube tabs, which is all we need
+  let busy = false;
   function poll() {
-    if (tabId === null) return;
-    chrome.tabs.sendMessage(tabId, { type: 'ml:status' }, (res) => {
+    if (tabId === null || busy) return;
+    busy = true;
+    chrome.tabs.sendMessage(tabId, { type: 'ml:status', spectrum: true }, (res) => {
+      busy = false;
       if (chrome.runtime.lastError || !res) {
-        setStatus('Open a YouTube video in this tab to use the Lounge. (Already open? Reload the page once.)', 'warn');
+        setLed('', 'NO SIGNAL');
+        if (tabIsYouTube) banner('The Lounge is not connected to this YouTube tab yet. Click the button to reload it.', true);
+        else banner('Open a YouTube video in this tab, then click the bow tie again.', false);
+        setStatus('Not connected to this tab.', 'warn');
+        return;
+      }
+      if (res.needsReload) {
+        setLed('', 'NO SIGNAL');
+        banner('The Lounge was just updated. Reload this YouTube tab once to use the new version.', true);
+        setStatus('Needs one reload of the YouTube tab.', 'warn');
         return;
       }
       const m = res.meters;
-      if (m) {
+      if (m && !settings.enabled) {
+        // Bypassed: the plug-in is out of the signal path, so its meters stop.
+        shown.inn = 0; shown.out = 0;
+        meter('mIn', 'vIn', 'inn', null);
+        meter('mOut', 'vOut', 'out', null);
+        $('mGr').style.width = '0%'; $('rGr').textContent = '0.0 dB';
+        $('mPunchGr').style.width = '0%'; $('rPunchGr').textContent = '0.0 dB';
+        $('effMix').textContent = '';
+      } else if (m) {
         meter('mIn', 'vIn', 'inn', m.inPeakDb);
-        meter('mOut', 'vOut', 'out', settings.enabled ? m.outPeakDb : m.inPeakDb);
+        meter('mOut', 'vOut', 'out', m.outPeakDb);
         $('rLufs').textContent = fmtDb(m.lufsIn, 'LUFS');
         $('rPlr').textContent = m.plr === null ? '–' : m.plr.toFixed(1) + ' dB';
         $('rBack').textContent = settings.respect ? '-' + m.backoff + '%' : 'off';
@@ -123,23 +317,50 @@
         const gr = Math.min(0, m.limiterGr || 0);
         $('rGr').textContent = gr.toFixed(1) + ' dB';
         $('mGr').style.width = Math.min(100, (-gr / 12) * 100) + '%';
+        const pgr = Math.min(0, m.punchGr || 0);
+        $('rPunchGr').textContent = pgr.toFixed(1) + ' dB';
+        $('mPunchGr').style.width = Math.min(100, (-pgr / 20) * 100) + '%';
         $('effMix').textContent = settings.respect && m.backoff > 0 ? 'actual mix ' + m.effectiveMix + '%' : '';
+      } else {
+        meter('mIn', 'vIn', 'inn', null);
+        meter('mOut', 'vOut', 'out', null);
       }
-      if (!settings.enabled) setStatus('Bypassed: you are hearing the original sound.', '');
-      else if (!res.hasVideo) setStatus('Waiting for a video on this page…', 'warn');
-      else if (!res.attached || res.audioState !== 'running') setStatus('Press play (or click the video once) to open the Lounge.', 'warn');
-      else setStatus('In the Lounge: processing this video.', 'ok');
+      if (res.spectrum) lastSpectrum = res.spectrum;
+      drawSpectrum();
+
+      const connected = res.attached && res.audioState === 'running';
+      const signal = connected && m && m.signal;
+      if (!res.hasVideo) {
+        setLed('', 'NO SIGNAL'); banner('', false);
+        setStatus('Waiting for a video on this page…', 'warn');
+      } else if (!connected) {
+        setLed('wait', 'WAITING');
+        banner('Click once on the YouTube video (anywhere on the picture) to switch the Lounge on.', false);
+        setStatus('Waiting for one click on the YouTube page.', 'warn');
+      } else if (!signal) {
+        setLed('wait', 'NO SOUND'); banner('', false);
+        setStatus(res.playing ? 'Connected. The video is very quiet or muted.' : 'Connected. Press play on the video.', 'warn');
+      } else if (!settings.enabled) {
+        setLed('wait', 'BYPASSED'); banner('', false);
+        setStatus('Bypassed: you are hearing the original sound.', '');
+      } else {
+        setLed('on', 'IN THE LOUNGE'); banner('', false);
+        setStatus('Working: you are hearing the ' + (ML.PRESETS[settings.preset] || ML.PRESETS.studio).label + ' room. Press Bypass to compare.', 'ok');
+      }
     });
   }
 
-  chrome.storage.local.get(ML.DEFAULT_SETTINGS, (stored) => {
-    settings = Object.assign({}, ML.DEFAULT_SETTINGS, stored);
+  chrome.storage.local.get(null, (stored) => {
+    const m = ML.migrateSettings(stored);
+    settings = m.settings;
+    if (m.changed) chrome.storage.local.set(settings);
     render();
   });
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     tabId = tabs && tabs[0] ? tabs[0].id : null;
+    tabIsYouTube = !!(tabs && tabs[0] && /^https:\/\/(www|music|m)\.youtube\.com\//.test(tabs[0].url || ''));
     poll();
-    setInterval(poll, 100);
+    setInterval(poll, 50);
   });
   render();
 })();

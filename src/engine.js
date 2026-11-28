@@ -4,18 +4,18 @@
  * This file only uses the Web Audio API (no Chrome extension APIs),
  * so it can be tested on any normal web page.
  *
- * Signal chain (think of it as a Pro Tools insert):
+ * Signal chain (think of it as Pro Tools inserts):
  *
- *   input ─┬─────────────────────────────────────────────── bypass ──────────────┐
- *          ├─ dry (delay-compensated) ─────────────────┐                         │
- *          └─ EQ ─ Glue Comp ─┬─ direct ───────────────┤                         │
- *                             └─ pre-delay ─ Room ─ HPF/LPF ─ send ─┘            │
- *                                        (wet bus)    │                          │
- *                         dry + wet  = Mix bus ─ Loudness Match ─ Limiter ─ Clip ─ out ─ speakers
+ *   input ─┬──────────────────────────────────────────────────── bypass (true bypass) ──┐
+ *          ├─ dry (delay-compensated) ─────────────────────┐                            │
+ *          └─ EQ ─ Glue Comp ─┬─ direct ───────────────────┤                            │
+ *                             └─ pre-delay ─ Room ─ filters┘                            │
+ *                                    Mix bus (dry/wet)                                  │
+ *     ─ Your EQ (4 bands) ─ Punch (parallel compressor) ─ Loudness Match ─ Limiter ─ Clip ─ out
  *
- *   Meters read the input (before anything) and the mix bus, so the engine can:
+ *   Meters read the input (before anything) and the signal before Loudness Match, so the engine can:
  *     - match loudness (effect on and off sound equally loud, a fair A/B)
- *     - "Respect the Master": back the effect off on tracks that are already loud and dense.
+ *     - "Respect the Master": use less room and punch on tracks that are already loud and dense.
  */
 (function (global) {
   'use strict';
@@ -29,7 +29,7 @@
       label: 'Studio',
       blurb: 'A tight, treated room. Polish and a touch of air.',
       ir: { seconds: 0.9, preDelay: 0.008, damping: 0.35, early: 10, earlySpread: 0.035, width: 0.6 },
-      send: 0.16,
+      send: 1.5, // reverb about 8 dB under the direct sound at 100% wet
       revHighpass: 250,
       revLowpass: 9000,
       eq: { lowFreq: 110, lowGain: 1.0, midFreq: 3200, midGain: 0.8, midQ: 0.8, highFreq: 11000, highGain: 1.5 },
@@ -39,7 +39,7 @@
       label: 'Club',
       blurb: 'Warm low end, a bit of room. Late night at the bar.',
       ir: { seconds: 1.5, preDelay: 0.015, damping: 0.55, early: 14, earlySpread: 0.06, width: 0.8 },
-      send: 0.2,
+      send: 1.35, // about 7 dB under
       revHighpass: 180,
       revLowpass: 6500,
       eq: { lowFreq: 70, lowGain: 3.0, midFreq: 450, midGain: -1.2, midQ: 0.9, highFreq: 10000, highGain: 0.8 },
@@ -49,7 +49,7 @@
       label: 'Hall',
       blurb: 'A big concert hall. Long, smooth, open.',
       ir: { seconds: 3.2, preDelay: 0.028, damping: 0.4, early: 18, earlySpread: 0.09, width: 1.0 },
-      send: 0.24,
+      send: 1.15, // about 5 dB under: big and obvious
       revHighpass: 300,
       revLowpass: 7500,
       eq: { lowFreq: 120, lowGain: 0.0, midFreq: 2500, midGain: 0.5, midQ: 0.7, highFreq: 12000, highGain: 1.0 },
@@ -57,7 +57,52 @@
     }
   };
 
-  const DEFAULT_SETTINGS = { enabled: true, preset: 'studio', mix: 35, match: true, respect: true };
+  // The 4-band EQ (like Pro Tools EQ III): fixed frequencies, you set the gain.
+  const EQ_BANDS = [
+    { key: 'eqLF', label: 'LF', type: 'lowshelf', freq: 100, q: 0.7, name: 'Bass' },
+    { key: 'eqLMF', label: 'LMF', type: 'peaking', freq: 400, q: 1.0, name: 'Warmth' },
+    { key: 'eqHMF', label: 'HMF', type: 'peaking', freq: 2500, q: 1.0, name: 'Presence' },
+    { key: 'eqHF', label: 'HF', type: 'highshelf', freq: 8000, q: 0.7, name: 'Air' }
+  ];
+  const EQ_RANGE = 12; // dB, up or down
+
+  const SETTINGS_VERSION = 2;
+  const DEFAULT_SETTINGS = {
+    version: SETTINGS_VERSION,
+    enabled: true, preset: 'studio', mix: 50, match: true, respect: true,
+    eqOn: true, eqLF: 0, eqLMF: 0, eqHMF: 0, eqHF: 0,
+    // Punch: a parallel ("New York") compressor. The original stays, a squeezed copy is added on top.
+    punchOn: true, punch: 30,
+    compThreshold: -24, compRatio: 4, compAttack: 25, compRelease: 150, compMakeup: 0
+  };
+  // Ranges for the Punch compressor controls (used by the popup sliders too).
+  const COMP_RANGES = {
+    compThreshold: { min: -48, max: 0, step: 1, unit: 'dB', label: 'Threshold' },
+    compRatio: { min: 1, max: 20, step: 0.5, unit: ':1', label: 'Ratio' },
+    compAttack: { min: 1, max: 100, step: 1, unit: 'ms', label: 'Attack' },
+    compRelease: { min: 30, max: 1000, step: 10, unit: 'ms', label: 'Release' },
+    compMakeup: { min: -6, max: 12, step: 0.5, unit: 'dB', label: 'Makeup' }
+  };
+  // Chrome adds hidden "make-up gain" to every compressor: (1 / gain at 0 dBFS) ^ 0.6.
+  // This works it out (hard-knee estimate) so we can take it back out.
+  function autoMakeupDb(threshold, ratio) {
+    const t = Math.min(0, threshold);
+    return 0.6 * (-t) * (1 - 1 / Math.max(1, ratio));
+  }
+  // Back-off never takes away more than half of the effect, so the room is always audible.
+  const MAX_BACKOFF = 0.5;
+
+  /** Fill in missing settings; settings saved by v0.1 get the new, stronger default mix. */
+  function migrateSettings(stored) {
+    const out = Object.assign({}, DEFAULT_SETTINGS, stored || {});
+    let changed = false;
+    if (!stored || stored.version !== SETTINGS_VERSION) {
+      out.mix = DEFAULT_SETTINGS.mix;
+      out.version = SETTINGS_VERSION;
+      changed = true;
+    }
+    return { settings: out, changed };
+  }
 
   // ---------- small helpers ----------
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -239,6 +284,31 @@
       this.dryGain.connect(this.mixBus);
       this.wetGain.connect(this.mixBus);
 
+      // --- your EQ (on the whole sound, after the mix) ---
+      this.userEq = EQ_BANDS.map((b) => {
+        const f = ctx.createBiquadFilter();
+        f.type = b.type; f.frequency.value = b.freq; f.Q.value = b.q; f.gain.value = 0;
+        return f;
+      });
+      let eqNode = this.mixBus;
+      for (const f of this.userEq) { eqNode.connect(f); eqNode = f; }
+      this.eqOut = eqNode;
+
+      // --- Punch: parallel compressor ---
+      //   eqOut ─┬─ (6 ms delay to line up) ───────────────────────┬─ punchBus
+      //          └─ Compressor ─ undo auto-makeup ─ Makeup ─ Punch ┘
+      this.punchDryDelay = ctx.createDelay(0.05);
+      this.punchDryDelay.delayTime.value = COMPRESSOR_LOOKAHEAD;
+      this.punchComp = ctx.createDynamicsCompressor();
+      this.punchComp.knee.value = 0;
+      this.punchTrim = g(1);
+      this.punchMakeup = g(1);
+      this.punchWet = g(0);
+      this.punchBus = g(1);
+      this.eqOut.connect(this.punchDryDelay).connect(this.punchBus);
+      this.eqOut.connect(this.punchComp).connect(this.punchTrim).connect(this.punchMakeup)
+        .connect(this.punchWet).connect(this.punchBus);
+
       this.matchGain = g(1);
       this.limiter = ctx.createDynamicsCompressor();
       this.limiter.threshold.value = -1.5;
@@ -249,14 +319,14 @@
       // Chrome adds automatic "make-up gain" to every compressor: (1 / gain at 0 dBFS) ^ 0.6.
       // For this limiter that is 0.6 * (1.5 - 1.5 / 20) dB = +0.855 dB. Undo it, so the
       // limiter only ever turns things down.
-      this.limiterTrim = g(dbToGain(-0.6 * (1.5 - 1.5 / 20)));
+      this.limiterTrim = g(dbToGain(-autoMakeupDb(-1.5, 20)));
       this.clipper = ctx.createWaveShaper();
       this.clipper.curve = makeClipCurve();
       // No oversampling on purpose: its filters can overshoot past the ceiling.
       // The clipper is only a last-resort safety net, so this is the safer choice.
       this.clipper.oversample = 'none';
       this.chainOut = g(1);
-      this.mixBus.connect(this.matchGain).connect(this.limiter).connect(this.limiterTrim).connect(this.clipper)
+      this.punchBus.connect(this.matchGain).connect(this.limiter).connect(this.limiterTrim).connect(this.clipper)
         .connect(this.chainOut)
         .connect(destination);
 
@@ -264,7 +334,16 @@
       const fft = 2048;
       this.tapInK = makeStereoTap(ctx, kWeight(ctx, input), fft);    // input loudness
       this.tapIn = makeStereoTap(ctx, input, fft);                   // input peak level
-      this.tapMixK = makeStereoTap(ctx, kWeight(ctx, this.mixBus), fft); // loudness after the effect
+      this.tapMixK = makeStereoTap(ctx, kWeight(ctx, this.punchBus), fft); // loudness after effect + EQ + punch
+
+      // Spectrum analysers for the before / after visualizer
+      this.specIn = ctx.createAnalyser(); this.specIn.fftSize = 4096; this.specIn.smoothingTimeConstant = 0.8;
+      this.specOut = ctx.createAnalyser(); this.specOut.fftSize = 4096; this.specOut.smoothingTimeConstant = 0.8;
+      input.connect(this.specIn);
+      this.chainOut.connect(this.specOut);
+      this.specBufIn = new Float32Array(this.specIn.frequencyBinCount);
+      this.specBufOut = new Float32Array(this.specOut.frequencyBinCount);
+      this.volumeDb = 0; // the video's own volume slider, so we can measure the track itself
       this.tapOut = makeStereoTap(ctx, this.chainOut, fft);          // final output level
       // ~3 s of history when tick() runs every 50 ms
       this.winIn = new Window(60);
@@ -338,6 +417,31 @@
       fade(this.bypassGain.gain, s.enabled ? 0 : 1);
       fade(this.chainOut.gain, s.enabled ? 1 : 0);
       set(this.matchGain.gain, dbToGain(s.match ? this.matchDb : 0), 0.3);
+      EQ_BANDS.forEach((b, i) => {
+        const db = s.eqOn ? clamp(Number(s[b.key]) || 0, -EQ_RANGE, EQ_RANGE) : 0;
+        set(this.userEq[i].gain, db, 0.03);
+      });
+
+      // Punch compressor. "Respect the Master" also gives loud, dense tracks less punch.
+      const num = (k) => clamp(Number(s[k]), COMP_RANGES[k].min, COMP_RANGES[k].max);
+      const thr = num('compThreshold'), ratio = num('compRatio');
+      set(this.punchComp.threshold, thr, 0.03);
+      set(this.punchComp.ratio, ratio, 0.03);
+      set(this.punchComp.attack, num('compAttack') / 1000, 0.03);
+      set(this.punchComp.release, num('compRelease') / 1000, 0.03);
+      set(this.punchTrim.gain, dbToGain(-autoMakeupDb(thr, ratio)), 0.03);
+      set(this.punchMakeup.gain, dbToGain(num('compMakeup')), 0.03);
+      const p = s.punchOn ? clamp(Number(s.punch) || 0, 0, 100) / 100 * (1 - (s.respect ? this.backoff : 0)) : 0;
+      this.effectivePunch = p;
+      set(this.punchWet.gain, p, 0.06);
+    }
+
+    /**
+     * The video's volume (0..1) is applied BEFORE we get the sound. Telling the engine about it
+     * lets "Respect the Master" judge the track itself, not your volume slider.
+     */
+    setInputVolume(v) {
+      this.volumeDb = v > 0.001 ? 20 * Math.log10(v) : null;
     }
 
     setSettings(next) {
@@ -375,13 +479,14 @@
       const lufsIn = this.winIn.lufs();
       const lufsMix = this.winMix.lufs();
       const plr = this.winIn.peakDb() - lufsIn; // peak-to-loudness ratio: low = dense, squashed
+      const trackLufs = this.trackLufs();
 
-      if (isFinite(lufsIn) && lufsIn > -50) {
+      if (isFinite(lufsIn) && lufsIn > -50 && trackLufs !== null) {
         // Respect the Master: loud (> -16 LUFS) and dense (PLR < 13 dB) tracks get less effect.
-        const loud = clamp((lufsIn - -16) / (-8 - -16), 0, 1);
+        const loud = clamp((trackLufs - -16) / (-8 - -16), 0, 1);
         const dense = clamp((13 - plr) / (13 - 7), 0, 1);
         // Loudness is the gate (quiet tracks are never backed off); density decides how much.
-        const target = 0.75 * loud * (0.4 + 0.6 * dense);
+        const target = MAX_BACKOFF * loud * (0.4 + 0.6 * dense);
         const a = 1 - Math.exp(-dt / 2.0); // ~2 s smoothing, no pumping
         this.backoff += (target - this.backoff) * a;
 
@@ -394,21 +499,61 @@
       this.applyGains(false);
     }
 
+    /** Loudness of the track itself (measured loudness with the video's volume slider undone). */
+    trackLufs() {
+      const l = this.winIn.lufs();
+      if (!isFinite(l) || this.volumeDb === null) return null;
+      return l - this.volumeDb;
+    }
+
+    /**
+     * Before/after spectrum in `bands` steps from 30 Hz to 16 kHz (log spaced), in dB.
+     */
+    getSpectrum(bands) {
+      bands = bands || 48;
+      this.specIn.getFloatFrequencyData(this.specBufIn);
+      this.specOut.getFloatFrequencyData(this.specBufOut);
+      const binHz = this.ctx.sampleRate / this.specIn.fftSize;
+      const lo = Math.log(30), hi = Math.log(16000);
+      const pick = (buf) => {
+        const out = [];
+        for (let b = 0; b < bands; b++) {
+          const f1 = Math.exp(lo + (hi - lo) * (b / bands));
+          const f2 = Math.exp(lo + (hi - lo) * ((b + 1) / bands));
+          const i1 = Math.max(1, Math.floor(f1 / binHz));
+          const i2 = Math.max(i1 + 1, Math.ceil(f2 / binHz));
+          let e = 0, n = 0;
+          for (let i = i1; i < i2 && i < buf.length; i++) { e += Math.pow(10, buf[i] / 10); n++; }
+          const db = n && e > 0 ? 10 * Math.log10(e / n) : -140;
+          out.push(Math.round(Math.max(-140, db)));
+        }
+        return out;
+      };
+      return { before: pick(this.specBufIn), after: pick(this.specBufOut) };
+    }
+
     getMeters() {
       const fin = (v) => (isFinite(v) ? Math.round(v * 10) / 10 : null);
       const lufsIn = this.winIn.lufs();
+      const t = this.trackLufs();
       return {
         inPeakDb: fin(this.inPeakDb),
         outPeakDb: fin(this.outPeakDb),
-        lufsIn: fin(lufsIn),
+        lufsIn: t === null ? null : fin(t),
         plr: fin(this.winIn.peakDb() - lufsIn),
         backoff: Math.round((this.settings.respect ? this.backoff : 0) * 100),
         matchDb: fin(this.settings.match ? this.matchDb : 0),
         limiterGr: fin(this.limiter.reduction),
-        effectiveMix: Math.round(this.effectiveMix * 100)
+        effectiveMix: Math.round(this.effectiveMix * 100),
+        punchGr: fin(this.punchComp.reduction),
+        effectivePunch: Math.round((this.effectivePunch || 0) * 100),
+        signal: isFinite(this.inPeakDb) && this.inPeakDb > -60
       };
     }
   }
 
-  global.MasteringLounge = { LoungeEngine, PRESETS, DEFAULT_SETTINGS, makeImpulse, COMPRESSOR_LOOKAHEAD };
+  global.MasteringLounge = {
+    LoungeEngine, PRESETS, DEFAULT_SETTINGS, EQ_BANDS, EQ_RANGE, MAX_BACKOFF, COMP_RANGES, autoMakeupDb,
+    migrateSettings, makeImpulse, COMPRESSOR_LOOKAHEAD
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
