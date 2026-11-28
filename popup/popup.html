@@ -7,13 +7,21 @@
 </head>
 <body>
   <div class="plugin">
+    <div id="banner" class="banner" hidden>
+      <span id="bannerText"></span>
+      <button id="bannerBtn" class="pt-btn" hidden>Reload YouTube tab</button>
+    </div>
     <!-- Pro Tools style plug-in header -->
     <header class="titlebar">
       <span class="slot">INSERT A</span>
       <span class="titlebar-name">Mastering Lounge</span>
+      <span class="led-wrap" title="Lights green when sound is going through the Lounge"><span id="led" class="led"></span><span id="ledText">NO SIGNAL</span></span>
+      <button id="float" class="pt-btn" title="Open as a window you can drag around on the YouTube page">FLOAT</button>
       <button id="bypass" class="pt-btn bypass" title="Bypass: hear the original sound (A/B compare)" aria-pressed="false">BYPASS</button>
     </header>
 
+    <div class="columns">
+    <div class="col-left">
     <section class="brand">
       <svg class="bowtie" viewBox="0 0 64 32" aria-hidden="true"><path d="M2 3 L28 13 Q32 11 36 13 L62 3 Q66 16 62 29 L36 19 Q32 21 28 19 L2 29 Q-2 16 2 3Z"/></svg>
       <h1>Mastering Lounge</h1>
@@ -67,6 +75,53 @@
       <div><span>Match gain</span><b id="rMatch">&ndash;</b></div>
       <div class="gr-row"><span>Limiter GR</span><div class="gr"><div id="mGr" class="gr-fill"></div></div><b id="rGr">0.0 dB</b></div>
     </section>
+
+    </div><!-- /col-left -->
+
+    <div class="col-right">
+      <section class="viz">
+        <div class="section-head">
+          <span>ANALYZER</span>
+          <span class="legend"><i class="sw before"></i>Before <i class="sw after"></i>After <i class="sw eqc"></i>Your EQ</span>
+        </div>
+        <canvas id="spectrum" width="560" height="300"></canvas>
+      </section>
+
+      <div class="tabs" role="tablist">
+        <button id="tabEq" class="tab" role="tab" aria-selected="true">EQ</button>
+        <button id="tabPunch" class="tab" role="tab" aria-selected="false">PUNCH</button>
+      </div>
+      <section class="eq">
+        <div class="section-head">
+          <span>EQ &middot; 4-BAND</span>
+          <span class="eq-btns">
+            <button id="eqReset" class="pt-btn small" title="Put all bands back to 0 dB">FLAT</button>
+            <button id="eqOn" class="pt-btn lamp small" aria-pressed="true" title="Turn your EQ on or off">EQ IN</button>
+          </span>
+        </div>
+        <div id="eqBands" class="eq-bands"></div>
+        <p class="hint">Drag a fader up to boost, down to cut. Double-click a fader to reset it to 0.</p>
+      </section>
+
+      <section class="punch" hidden>
+        <div class="section-head">
+          <span>PARALLEL COMP</span>
+          <span class="eq-btns">
+            <button id="compReset" class="pt-btn small" title="Back to the starting settings">RESET</button>
+            <button id="punchOn" class="pt-btn lamp small" aria-pressed="true" title="Turn Punch on or off">COMP IN</button>
+          </span>
+        </div>
+        <div class="punch-main">
+          <label for="punch">Punch</label>
+          <input id="punch" type="range" min="0" max="100" step="1">
+          <b id="punchVal">30%</b>
+        </div>
+        <div class="punch-gr"><span>GR</span><div class="gr"><div id="mPunchGr" class="gr-fill"></div></div><b id="rPunchGr">0.0 dB</b></div>
+        <div id="compControls" class="comp-controls"></div>
+        <p class="hint">Punch adds a squeezed copy on top of the original, so drums hit harder without losing the original's dynamics.</p>
+      </section>
+    </div><!-- /col-right -->
+    </div><!-- /columns -->
 
     <footer id="status" class="status">Connecting&hellip;</footer>
   </div>

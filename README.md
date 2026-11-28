@@ -2,34 +2,44 @@
 
 *The Gentleman's Room for your music.*
 
-A free Chrome extension that gives YouTube audio a "room": **Studio**, **Club** or **Hall**.
+A free Chrome (and Edge) extension that gives YouTube audio a "room": **Studio**, **Club** or **Hall**,
+plus a 4-band **EQ** and a **Punch** compressor.
 It works like a plug-in on an insert in Pro Tools: pick a room, turn the **Mix** knob, and
 A/B it with **Bypass**. It is built to be polite to the original mastering.
 
 ![The Mastering Lounge plug-in window](docs/screenshot.png)
 
+Click **FLOAT** and it becomes a window you can drag anywhere on the YouTube page, like a plug-in window:
+
+![The floating plug-in window on a YouTube page](docs/floating-window.png)
+
 ## What's inside (the signal chain)
 
 ```
-YouTube video ─┬─ Bypass (untouched original) ─────────────────────────────────┐
-               ├─ Dry ──────────────────────────────────────────┐              │
-               └─ EQ ─ Glue Comp ─┬─ direct ────────────────────┤              │
-                                  └─ Pre-delay ─ Room reverb ───┘              │
-                         Mix (dry/wet) ─ Loudness Match ─ Limiter ─ Safety clip ─ speakers
+YouTube video ─┬─ Bypass (untouched original) ──────────────────────────────────────┐
+               ├─ Dry ──────────────────────────────────────────┐                   │
+               └─ Room colour ─ Glue Comp ─┬─ direct ───────────┤                   │
+                                           └─ Pre-delay ─ Room ─┘                   │
+       Mix (dry/wet) ─ Your EQ ─ Punch ─ Loudness Match ─ Limiter ─ Safety clip ─ speakers
 ```
 
 | Control | What it does |
 |---|---|
 | **Studio / Club / Hall** | Picks the room. Each one has its own EQ colour, gentle "glue" compression and reverb. The rooms are made by the extension itself (no downloaded sound files). |
 | **Mix knob** | 0% = original sound, 100% = full room sound. Drag up/down. Hold **Ctrl** while dragging for fine moves. **Alt+click** or double-click resets it to 35%. Arrow keys and mouse wheel work too. |
-| **Bypass** | Instantly hear the original, untouched sound. Click again to come back. |
+| **Bypass** | Instantly hear the original, untouched sound. Click again to come back. While bypassed, the meters stop and a blue **BYPASSED** sign covers them. |
+| **Status light** (top) | Green **IN THE LOUNGE** = the effect is working. Yellow = waiting (for a click, for sound, or bypassed). Grey = not connected. |
+| **Analyzer** | Live picture of the sound. Grey line = before (original). Gold area = after (what you hear). Blue line = your EQ. |
+| **EQ** (4 bands) | Bass (100 Hz), Warmth (400 Hz), Presence (2.5 kHz), Air (8 kHz). Drag a fader up to boost, down to cut (up to 12 dB). Double-click a fader to reset it. **FLAT** resets all. **EQ IN** turns it on/off. |
+| **Punch** | A parallel ("New York") compressor: it adds a squeezed copy on top of the original, so drums hit harder. Start with the **Punch** slider. Pro Tools style controls are under it: Threshold, Ratio, Attack, Release, Makeup, with a GR (gain reduction) meter. **COMP IN** turns it on/off. |
+| **FLOAT** | Opens the plug-in as a window on the YouTube page. Drag it by its top bar. **–** shrinks it, **✕** closes it (the sound keeps working). It remembers where you put it. |
 | **Loudness Match** | Keeps the volume the same with the effect on or off, so you judge the *sound*, not "louder = better". |
-| **Respect the Master** | Measures the track. If it is already loud and dense (a modern loud master), it uses less of the effect. You see how much as "Back-off" and "actual mix". |
+| **Respect the Master** | Measures the track. If it is already loud and dense (a modern loud master), it uses less room and less punch (at most half less). You see how much as "Back-off" and "actual mix". Turn it off for the full effect. |
 | **Limiter GR** | A safety limiter at the end stops clipping (distortion from going over 0 dB). The bar shows how hard it is working. Normally it barely moves. |
 | **IN / OUT meters** | Peak level going in and coming out. |
 | **Track loudness / PLR** | An estimate of loudness (LUFS) and dynamics (PLR = peak minus loudness; small number = squashed track). |
 
-## Install it (Windows, about 2 minutes, free)
+## Install it in Chrome (Windows, about 2 minutes, free)
 
 You only do this once.
 
@@ -44,16 +54,32 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge-main` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge 0.1.0** with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.2.0) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
+
+### Using Microsoft Edge instead?
+
+Same steps, with two small differences:
+
+- In step 4, type `edge://extensions` instead.
+- In step 5, the **Developer mode** switch is on the **left side** of the page (at the bottom of the menu).
+- To pin it: click the **puzzle piece** next to the address bar, then the **eye** icon next to Mastering Lounge.
+
+### Updating to a new version
+
+1. Download the ZIP again and extract it (steps 1 to 3).
+2. On `chrome://extensions` (or `edge://extensions`), click **Remove** on the old Mastering Lounge card.
+3. Click **Load unpacked** and pick the new folder (steps 6 and 7).
+4. Your YouTube tabs connect by themselves. If the window says to reload, click its **Reload YouTube tab** button.
 
 ## Use it
 
 1. Open any video on **youtube.com** (YouTube Music works too) and press play.
 2. Click the **gold bow tie** in your toolbar. The plug-in window opens.
-3. At the bottom it should say, in green: **In the Lounge: processing this video.**
-4. Pick **Studio**, **Club** or **Hall**, and turn the **Mix** knob.
+3. The light at the top should be green and say **IN THE LOUNGE**.
+4. Pick **Studio**, **Club** or **Hall**, and turn the **Mix** knob. **Hall** at 70% is the easiest one to hear.
 5. Click **Bypass** now and then to compare with the original.
+6. Want it to stay open while you watch? Click **FLOAT**.
 
 Your settings are remembered for next time.
 
@@ -61,8 +87,9 @@ Your settings are remembered for next time.
 
 | What you see | What to do |
 |---|---|
-| "Open a YouTube video in this tab..." | The YouTube tab was open before you installed the extension. Press **F5** on the YouTube tab to reload it once. |
-| "Press play (or click the video once)..." | Chrome only allows sound after you click on the page. Click the video once. |
+| Yellow banner "not connected to this YouTube tab" | Click the **Reload YouTube tab** button in the banner (or press **F5** on the YouTube tab). |
+| Yellow banner "Click once on the YouTube video" | The browser only allows sound effects after you click on the page. Click once on the video picture. |
+| "I can't hear much difference" | Choose **Hall**, turn **Mix** up to 70-100%, and turn **Respect the Master** off. Then try **Bypass**. Very loud pop songs get less effect on purpose while Respect the Master is on. |
 | The video has no sound at all | Reload the page (**F5**). If it still happens, turn off other audio/equalizer extensions: only one extension can take a video's sound at a time. |
 | You changed the files | On `chrome://extensions`, click the round **reload arrow** on the Mastering Lounge card, then reload the YouTube tab. |
 
@@ -71,7 +98,7 @@ To remove it: on `chrome://extensions`, click **Remove** on the Mastering Lounge
 ## Good to know
 
 - **Free.** No account, no internet calls, no tracking. Settings are stored only in your own Chrome.
-- **Permissions:** it can only run on `youtube.com` pages, and it stores your settings. That's it.
+- **Permissions:** it can only run on `youtube.com` pages, and it stores your settings. That's it. (Chrome may describe this as "read and change your data on youtube.com": that is how it reaches the video's sound.)
 - It works in Chrome (and Chrome-based browsers like Edge or Brave) on Windows, Mac and Linux.
 - The effect adds a tiny delay (a few milliseconds) to the sound. You should not notice it.
 
@@ -81,8 +108,9 @@ Files:
 
 - `manifest.json` - the extension's ID card for Chrome (Manifest V3).
 - `src/engine.js` - all the audio processing (Web Audio API). No Chrome-only code, so it is easy to test.
-- `src/content.js` - runs on YouTube, connects the video to the engine.
-- `popup/` - the plug-in window.
+- `src/content.js` - runs on YouTube, connects the video to the engine, and draws the floating window.
+- `src/background.js` - connects YouTube tabs that were already open when you install or update.
+- `popup/` - the plug-in window (used both as the toolbar pop-up and inside the floating window).
 - `tests/run-engine-tests.js` - automatic checks of the audio engine.
 
 Run the tests (needs [Node.js](https://nodejs.org), free):
