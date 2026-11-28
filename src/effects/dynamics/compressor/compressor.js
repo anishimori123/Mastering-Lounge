@@ -1,4 +1,4 @@
-/* Mastering Lounge - Copyright © 2026 Atsushi Dupuri Nishimori. All rights reserved. See LICENSE. */
+/* Mastering Lounge - Copyright © 2026 Atsushi Alex Nishimori. All rights reserved. See LICENSE. */
 /*
  * Effect: Compressor (shared by the room "glue", Punch, the Car room's bands and Auto Match)
  * Category: Dynamics

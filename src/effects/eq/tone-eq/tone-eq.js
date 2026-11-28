@@ -1,4 +1,4 @@
-/* Mastering Lounge - Copyright © 2026 Atsushi Dupuri Nishimori. All rights reserved. See LICENSE. */
+/* Mastering Lounge - Copyright © 2026 Atsushi Alex Nishimori. All rights reserved. See LICENSE. */
 /*
  * Effect: Tone EQ (the room's colour)
  * Category: EQ

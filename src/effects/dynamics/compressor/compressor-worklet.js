@@ -1,4 +1,4 @@
-/* Mastering Lounge - Copyright © 2026 Atsushi Dupuri Nishimori. All rights reserved. See LICENSE. */
+/* Mastering Lounge - Copyright © 2026 Atsushi Alex Nishimori. All rights reserved. See LICENSE. */
 /*
  * Mastering Lounge - Pro Compressor (runs on the audio thread as an AudioWorklet)
  *
