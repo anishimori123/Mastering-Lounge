@@ -45,6 +45,7 @@ YouTube video ─┬─ Bypass (untouched original) ─────────�
 | **EQ** (4 bands) | Bass (100 Hz), Warmth (400 Hz), Presence (2.5 kHz), Air (8 kHz). Drag a fader up to boost, down to cut (up to 12 dB). Double-click a fader to reset it. **FLAT** resets all. **EQ IN** turns it on/off. |
 | **BASS** (tab) | "Woofer sound without a woofer". It adds the overtones of deep bass notes, so your ear hears the bass even on small speakers that can't play it (car doors, Bluetooth, laptop). Click **BASS IN**, set **Sub** (how much), and pick your **Speakers**: TINY (phone, laptop), SMALL (car doors, Bluetooth), MEDIUM (bookshelf, PC speakers) or LARGE (with a woofer or subwoofer). Start with Sub low (20-40%). Works in every room. |
 | **Punch** | A parallel ("New York") compressor: it adds a squeezed copy on top of the original, so drums hit harder. Start with the **Punch** slider. Pro Tools style controls are under it: Threshold, Ratio, Attack, Release, Makeup, with a GR (gain reduction) meter. **COMP IN** turns it on/off. |
+| **Your presets** (top bar) | Save the setup you liked under a name, and get it back with one click. Press **SAVE**, type a name (for example *Car night drive*), press **SAVE** again. Pick it from the list to load it. If you change something after loading, the list shows **(changed)**: press SAVE to keep it. The **⋯** button has Rename, Delete (click twice to be sure), Export (a backup .json file in your Downloads) and Import. A preset keeps every sound setting except Bypass. Presets follow you to other computers where you are signed in to Chrome/Edge. |
 | **FLOAT** | Opens the plug-in as a window on the YouTube page. Drag it by its top bar. **–** shrinks it, **✕** closes it (the sound keeps working). It remembers where you put it. |
 | **Loudness Match** | Keeps the volume the same with the effect on or off, so you judge the *sound*, not "louder = better". |
 | **Respect the Master** | Measures the track. If it is already loud and dense (a modern loud master), it uses less room and less punch (at most half less). You see how much as "Back-off" and "actual mix". Turn it off for the full effect. |
@@ -67,7 +68,7 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.16.1) with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.17.0) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?

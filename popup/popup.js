@@ -5,6 +5,7 @@
   const ML = window.MasteringLounge;
   const $ = (id) => document.getElementById(id);
   let settings = Object.assign({}, ML.DEFAULT_SETTINGS);
+  let UP_READY = false; // the preset menu is set up further down
   // Version number comes straight from manifest.json, so it updates by itself.
   $('version').textContent = 'v' + chrome.runtime.getManifest().version;
   const IN_PANEL = new URLSearchParams(location.search).has('panel');
@@ -220,6 +221,7 @@
   }
 
   function render() {
+    if (typeof renderPresets === 'function' && UP_READY) renderPresets();
     document.querySelectorAll('.room').forEach((btn) => {
       btn.setAttribute('aria-checked', String(btn.dataset.preset === settings.preset));
     });
@@ -454,11 +456,143 @@
     });
   }
 
+  // ---------- your presets (save the setup you liked) ----------
+  UP_READY = true;
+  const UP = ML.core.userPresets;
+  let upList = [];        // [{name, settings}]
+  let upCurrent = '';     // name of the preset that was loaded or saved last
+  let dialogMode = null;  // 'save' or 'rename'
+
+  function upFind(name) { return upList.find((p) => p.name === name); }
+  function renderPresets() {
+    const sel = $('upSelect');
+    const cur = upFind(upCurrent);
+    const changed = cur && !UP.same(settings, cur.settings);
+    sel.textContent = '';
+    const first = document.createElement('option');
+    first.value = ''; first.textContent = upList.length ? '— Your presets —' : '— No presets yet —';
+    sel.appendChild(first);
+    for (const p of upList) {
+      const o = document.createElement('option');
+      o.value = p.name; o.textContent = p.name + (p.name === upCurrent && changed ? '  (changed)' : '');
+      sel.appendChild(o);
+    }
+    sel.value = cur ? upCurrent : '';
+    sel.title = cur ? (changed ? `"${upCurrent}" — you changed something since loading it. Press SAVE to keep the changes.` : `"${upCurrent}" is loaded.`) : 'Your saved setups: pick one to load it';
+    $('upRename').disabled = $('upDelete').disabled = !cur;
+    $('upExport').disabled = !upList.length;
+  }
+  async function refreshPresets() {
+    upList = await UP.list();
+    renderPresets();
+  }
+  function setCurrent(name) {
+    upCurrent = name || '';
+    chrome.storage.local.set({ upCurrent });
+    renderPresets();
+  }
+  function closePops() {
+    $('upMenu').hidden = true; $('upDialog').hidden = true; dialogMode = null;
+    $('upMenuBtn').setAttribute('aria-expanded', 'false');
+  }
+  function openDialog(mode) {
+    closePops();
+    dialogMode = mode;
+    $('upDialogLabel').textContent = mode === 'rename' ? `Rename "${upCurrent}" to` : 'Save this setup as';
+    $('upName').value = upCurrent || '';
+    $('upDialog').hidden = false;
+    updateDialog();
+    $('upName').focus(); $('upName').select();
+  }
+  function updateDialog() {
+    const n = UP.cleanName($('upName').value);
+    const exists = !!upFind(n) && !(dialogMode === 'rename' && n === upCurrent);
+    $('upOk').textContent = dialogMode === 'rename' ? 'RENAME' : exists ? 'REPLACE' : 'SAVE';
+    $('upDialogNote').textContent = !n ? '' : exists ? `"${n}" already exists and will be replaced.` : '';
+    $('upOk').disabled = !n;
+  }
+
+  // Load: pick a preset from the list. Bypass stays as it is.
+  $('upSelect').addEventListener('change', () => {
+    const p = upFind($('upSelect').value);
+    if (!p) { setCurrent(''); return; }
+    save(Object.assign({}, UP.sanitize(p.settings)));
+    setCurrent(p.name);
+  });
+  $('upSave').addEventListener('click', () => ($('upDialog').hidden ? openDialog('save') : closePops()));
+  $('upMenuBtn').addEventListener('click', () => {
+    const open = $('upMenu').hidden;
+    closePops();
+    $('upMenu').hidden = !open;
+    $('upMenuBtn').setAttribute('aria-expanded', String(open));
+  });
+  $('upName').addEventListener('input', updateDialog);
+  $('upCancel').addEventListener('click', closePops);
+  $('upDialog').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const n = UP.cleanName($('upName').value);
+    if (!n) return;
+    try {
+      if (dialogMode === 'rename') {
+        if (upFind(n) && n !== upCurrent) await UP.remove(n);
+        await UP.rename(upCurrent, n);
+      } else await UP.write(n, settings);
+      closePops();
+      await refreshPresets();
+      setCurrent(n);
+      setStatus(dialogMode === 'rename' ? `Renamed to "${n}".` : `Saved "${n}". Pick it from the list any time to get this sound back.`, 'ok');
+    } catch (err) { $('upDialogNote').textContent = err.message; }
+  });
+  $('upRename').addEventListener('click', () => openDialog('rename'));
+  $('upDelete').addEventListener('click', async () => {
+    const name = upCurrent; closePops();
+    if (!upFind(name)) return;
+    // Two-step delete without a browser pop-up: the menu item asks once more.
+    const btn = $('upDelete');
+    if (btn.dataset.armed !== name) {
+      btn.dataset.armed = name; btn.textContent = `Click again to delete "${name}"`;
+      $('upMenu').hidden = false; $('upMenuBtn').setAttribute('aria-expanded', 'true');
+      return;
+    }
+    delete btn.dataset.armed; btn.textContent = 'Delete this preset';
+    await UP.remove(name);
+    await refreshPresets();
+    setCurrent('');
+    setStatus(`Deleted "${name}". Your current sound did not change.`, 'ok');
+  });
+  $('upExport').addEventListener('click', () => {
+    closePops();
+    const blob = new Blob([UP.toExport(upList)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mastering-lounge-presets.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    setStatus(`Exported ${upList.length} preset${upList.length === 1 ? '' : 's'} to mastering-lounge-presets.json (in your Downloads).`, 'ok');
+  });
+  $('upImport').addEventListener('click', () => { closePops(); $('upFile').value = ''; $('upFile').click(); });
+  $('upFile').addEventListener('change', async () => {
+    const f = $('upFile').files && $('upFile').files[0];
+    if (!f) return;
+    try {
+      const list = UP.fromImport(await f.text());
+      for (const p of list) await UP.write(p.name, p.settings);
+      await refreshPresets();
+      setStatus(`Imported ${list.length} preset${list.length === 1 ? '' : 's'}. Pick one from the list to load it.`, 'ok');
+    } catch (err) { setStatus(err.message, 'warn'); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePops(); });
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.presetbar')) { closePops(); const b = $('upDelete'); delete b.dataset.armed; b.textContent = 'Delete this preset'; }
+  });
+
   chrome.storage.local.get(null, (stored) => {
     const m = ML.migrateSettings(stored);
     settings = m.settings;
     if (m.changed) chrome.storage.local.set(settings);
+    upCurrent = typeof stored.upCurrent === 'string' ? stored.upCurrent : '';
     render();
+    refreshPresets();
   });
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     tabId = tabs && tabs[0] ? tabs[0].id : null;

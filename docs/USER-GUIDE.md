@@ -50,6 +50,9 @@ Every station works together. Turning one on never switches another one off.
 | What you see | What it does |
 |---|---|
 | **Status light** | Shows if the Lounge is working. **IN THE LOUNGE** (green): you hear the effect. **WAITING** (yellow): click once on the YouTube video. **NO SOUND**: the video is paused, muted or very quiet. **BYPASSED**: you hear the original. **NO SIGNAL**: this tab is not connected (see the yellow banner). |
+| **Preset list** | Your saved setups. Pick one to load it. **(changed)** after the name means you moved something since you loaded it. |
+| **SAVE** | Saves the setup you hear now under a name. See [Your presets](#9-your-presets-save-the-setup-you-liked). |
+| **⋯** | More: Rename, Delete, Export, Import. |
 | **FLOAT** | Opens the plug-in as a small window on the YouTube page that you can drag anywhere. It remembers where you put it. |
 | **BYPASS** | Turns all effects off so you hear the original song. Press again to come back. The best way to compare. The meters freeze and dim while bypassed. |
 | **Yellow banner** | Only shows when something needs you, for example: "Reload this YouTube tab". It often has a button that does it for you. |
@@ -190,7 +193,38 @@ How it works:
 
 ---
 
-## 9. Words you may see
+## 9. Your presets: save the setup you liked
+
+![Preset menu](images/presets.png)
+
+A preset remembers **every** sound setting: the room, Mix, EQ, Punch, BASS, Auto Match, Speaker/Car and Car check.
+It does not remember Bypass.
+
+**Save a setup**
+1. Make it sound the way you like.
+2. Click **SAVE** at the top left.
+3. Type a name, for example `Car night drive`.
+4. Click **SAVE** in the little box. Success: the name now shows in the list.
+
+**Load a setup:** click the list and pick the name. Everything jumps back to how you saved it.
+
+**Changed it?** If you move anything after loading, the list shows **(changed)** after the name.
+Click **SAVE** and keep the same name to update it (the button says **REPLACE**), or type a new name to keep both.
+
+**The ⋯ button**
+
+| What you see | What it does |
+|---|---|
+| **Rename this preset…** | Gives the loaded preset a new name. |
+| **Delete this preset** | Click once, then click again on "Click again to delete" to be sure. |
+| **Export all presets to a file** | Saves a backup file called `mastering-lounge-presets.json` in your Downloads folder. |
+| **Import presets from a file…** | Loads presets from a backup file. A preset with the same name is replaced. Broken or edited files are checked, so they can never set a crazy value. |
+
+Presets are kept by your browser. If you are signed in to Chrome or Edge with sync on, they follow you to your other computers.
+
+---
+
+## 10. Words you may see
 
 | Word | Meaning in one sentence |
 |---|---|

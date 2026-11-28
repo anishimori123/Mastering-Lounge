@@ -33,7 +33,39 @@ body {
   font-size: 11px;
 }
 .slot { color: #aaa; letter-spacing: .05em; }
-.titlebar-name { flex: 1; color: #ddd; }
+/* Your presets: a plug-in style preset menu in the header */
+.presetbar { flex: 1; display: flex; align-items: center; gap: 4px; position: relative; min-width: 0; }
+.presetbar select {
+  flex: 1; min-width: 0; max-width: 190px; height: 22px;
+  font: 12px "Segoe UI", system-ui, sans-serif; color: #e8e2d6;
+  background: #161616; border: 1px solid #000; border-radius: 3px; padding: 0 4px;
+}
+.presetbar select:focus-visible { outline: 1px solid var(--brass-hi); }
+.presetbar .pt-btn { padding: 5px 7px; }
+#upMenuBtn { font-size: 13px; padding: 2px 7px 4px; }
+.up-pop {
+  position: absolute; top: 28px; left: 0; z-index: 20;
+  background: #232120; border: 1px solid #000; border-radius: 4px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.6); padding: 6px;
+}
+.up-menu { left: auto; right: 0; min-width: 230px; display: flex; flex-direction: column; }
+.up-menu[hidden], .up-dialog[hidden] { display: none; }
+.up-menu button {
+  text-align: left; background: none; border: 0; color: #e8e2d6; font: 12px "Segoe UI", system-ui, sans-serif;
+  padding: 6px 8px; border-radius: 3px; cursor: pointer;
+}
+.up-menu button:hover:not(:disabled) { background: #3a332a; color: var(--brass-hi); }
+.up-menu button:disabled { color: #6d665c; cursor: default; }
+.up-menu hr { border: 0; border-top: 1px solid #3a3530; margin: 4px 2px; }
+.up-dialog { width: 300px; display: flex; flex-direction: column; gap: 6px; }
+.up-dialog label { color: var(--muted); font-size: 11px; }
+.up-dialog input {
+  height: 26px; font: 13px "Segoe UI", system-ui, sans-serif; color: #f2ece0;
+  background: #111; border: 1px solid #000; border-radius: 3px; padding: 0 6px;
+}
+.up-dialog input:focus { outline: 1px solid var(--brass-hi); }
+.up-row { display: flex; align-items: center; gap: 6px; }
+.up-note { flex: 1; font-size: 10.5px; color: var(--amber); }
 .pt-btn {
   font: 600 10px/1 "Segoe UI", system-ui, sans-serif;
   letter-spacing: .06em;
