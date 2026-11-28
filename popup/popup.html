@@ -37,7 +37,7 @@
         </form>
         <input id="upFile" type="file" accept=".json,application/json" hidden>
       </div>
-      <span class="led-wrap" title="Lights green when sound is going through the Lounge"><span id="led" class="led"></span><span id="ledText">NO SIGNAL</span></span>
+      <span class="led-wrap" title="The pilot lamp glows amber when sound is going through the Lounge. Dim = waiting for sound. Dark = bypassed or not connected."><span id="led" class="led"></span><span id="ledText">NO SIGNAL</span></span>
       <button id="float" class="pt-btn" title="Open as a window you can drag around on the YouTube page">FLOAT</button>
       <button id="bypass" class="pt-btn bypass" title="Bypass: hear the original sound (A/B compare)" aria-pressed="false">BYPASS</button>
     </header>
@@ -167,7 +167,7 @@
           <input id="punch" type="range" min="0" max="100" step="1">
           <b id="punchVal">30%</b>
         </div>
-        <div class="punch-gr"><span>GR</span><div class="gr"><div id="mPunchGr" class="gr-fill"></div></div><b id="rPunchGr">0.0 dB</b></div>
+        <div class="punch-gr" title="Gain reduction: how hard the squeezed copy is being squeezed right now. The needle rests at 0 and swings left when it squeezes."><canvas id="punchVu" class="vu" width="440" height="160" aria-label="Gain reduction needle meter"></canvas><div class="vu-read"><span>GAIN REDUCTION</span><b id="rPunchGr">0.0 dB</b></div></div>
         <div id="compControls" class="comp-controls"></div>
         <p class="hint">Punch adds a squeezed copy on top of the original, so drums hit harder without losing the original's dynamics.</p>
       </section>

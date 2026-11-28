@@ -211,10 +211,22 @@ body {
 .col-right { flex: 1; display: flex; flex-direction: column; background: var(--panel); min-width: 0; }
 
 .led-wrap { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; color: #888; letter-spacing: .06em; }
-.led { width: 9px; height: 9px; border-radius: 50%; background: #3a3a3a; border: 1px solid #000; }
-.led.on { background: var(--green); box-shadow: 0 0 6px var(--green); }
-.led.wait { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
-.led-wrap.on { color: var(--green); }
+.led-wrap { gap: 7px; }
+/* Vintage jewel pilot lamp: chrome bezel, faceted amber lens. Lit = processing, dim = waiting, dark = off/bypassed. */
+.led { width: 16px; height: 16px; flex: none; position: relative; border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fbfbfb, #b4b4b4 40%, #5c5c5c 72%, #1e1e1e);
+  box-shadow: 0 1px 2px rgba(0,0,0,.8), inset 0 -1px 1px rgba(0,0,0,.5); }
+.led::before { content: ""; position: absolute; inset: 3px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, #4d2c12, #29160a 65%, #120a04); box-shadow: inset 0 0 2px #000;
+  transition: background .25s, box-shadow .25s; }
+.led::after { content: ""; position: absolute; inset: 3px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, rgba(255,255,255,.7) 0 1px, transparent 2.2px),
+    repeating-conic-gradient(rgba(255,255,255,.13) 0 15deg, rgba(0,0,0,.16) 15deg 30deg); }
+.led.on::before { background: radial-gradient(circle at 50% 50%, #fff6d0 0, #ffc54d 28%, #f28c14 62%, #a94a06);
+  box-shadow: 0 0 5px 2px rgba(255,150,30,.8), 0 0 14px 5px rgba(255,125,20,.35); }
+.led.wait::before { background: radial-gradient(circle at 50% 50%, #c98238, #7d4313 60%, #331a07);
+  box-shadow: 0 0 4px 1px rgba(255,140,30,.3); }
+.led-wrap.on { color: #f4b24f; }
 
 .banner {
   display: flex; align-items: center; gap: 10px;
@@ -272,15 +284,17 @@ body.in-panel .plugin { border: 0; }
 .punch-main label { font: 600 13px Georgia, serif; }
 .punch-main input { accent-color: var(--brass); }
 .punch-main b { font: 600 12px ui-monospace, Consolas, monospace; color: var(--brass-hi); text-align: right; }
-.punch-gr { display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--muted); padding: 2px 0 6px; }
-.punch-gr b { font: 600 11px ui-monospace, Consolas, monospace; color: var(--text); width: 52px; text-align: right; }
+.punch-gr { display: flex; align-items: center; gap: 10px; padding: 4px 0 8px; }
+.vu { width: 190px; height: 69px; display: block; border-radius: 4px; box-shadow: 0 0 0 2px #0b0a09, 0 0 0 3px #3d3832, 0 2px 8px rgba(0,0,0,.6); }
+.vu-read { display: flex; flex-direction: column; gap: 2px; }
+.vu-read span { font-size: 9px; letter-spacing: .1em; color: var(--muted); }
+.punch-gr b { font: 600 13px ui-monospace, Consolas, monospace; color: var(--text); text-align: left; }
 .comp-controls { display: grid; grid-template-columns: 62px 1fr 56px; gap: 3px 8px; align-items: center; font-size: 11px; }
 .comp-controls span { color: var(--muted); }
 .comp-controls input { accent-color: var(--brass); height: 14px; }
 .comp-controls b { font: 600 11px ui-monospace, Consolas, monospace; text-align: right; }
 .punch.off .punch-main, .punch.off .comp-controls { opacity: .45; }
 .pt-btn { white-space: nowrap; }
-.punch-gr b { width: 64px; }
 
 .car-row { margin-top: -4px; }
 .pt-btn.car[aria-pressed="true"] { background: linear-gradient(#e46a4f, #a83a26); color: #fff; }

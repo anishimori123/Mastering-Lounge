@@ -169,6 +169,60 @@
     btn.addEventListener('click', () => save({ bassSize: btn.dataset.size }));
   });
 
+  // ---------- Punch GR: vintage backlit needle meter ----------
+  // The needle rests at 0 on the right and swings left as the compressor squeezes (0 to 20 dB).
+  // The scale is spread like a classic VU meter: small amounts of GR get more room.
+  let vuTarget = 0, vuNeedle = 0, vuLast = 0;
+  const VU_MAX = 20, VU_A0 = -Math.PI * 0.79, VU_A1 = -Math.PI * 0.21;
+  const vuPos = (gr) => 1 - Math.log10(1 + Math.min(VU_MAX, Math.max(0, gr))) / Math.log10(1 + VU_MAX); // 0 = left, 1 = right
+  function drawVu(ts) {
+    requestAnimationFrame(drawVu);
+    const c = $('punchVu');
+    if (!c || c.closest('section').hidden) { vuLast = 0; return; }
+    const dt = vuLast ? Math.min(0.1, (ts - vuLast) / 1000) : 0.016; vuLast = ts;
+    // Ballistics: grabs in about 0.1 s, lets go in about 0.35 s, like a real meter's needle.
+    const tau = vuTarget > vuNeedle ? 0.1 : 0.35;
+    vuNeedle += (vuTarget - vuNeedle) * (1 - Math.exp(-dt / tau));
+    const g = c.getContext('2d'), W = c.width, H = c.height, s = W / 220;
+    g.setTransform(s, 0, 0, s, 0, 0);
+    const w = 220, h = H / s;
+    // Backlit cream face
+    const face = g.createRadialGradient(w / 2, h * 0.75, 6, w / 2, h * 0.55, w * 0.62);
+    face.addColorStop(0, '#fff4d6'); face.addColorStop(0.6, '#f1dca8'); face.addColorStop(1, '#cfae6e');
+    g.fillStyle = face; g.fillRect(0, 0, w, h);
+    const cx = w / 2, cy = h + 30, R = 112;
+    const at = (gr) => VU_A0 + (VU_A1 - VU_A0) * vuPos(gr);
+    // Scale arc: black, with a red zone for heavy squeezing (10 to 20 dB)
+    g.lineWidth = 1.3; g.strokeStyle = '#1d150b';
+    g.beginPath(); g.arc(cx, cy, R - 30, at(10), VU_A1); g.stroke();
+    g.lineWidth = 4; g.strokeStyle = '#c3311d';
+    g.beginPath(); g.arc(cx, cy, R - 28, VU_A0, at(10)); g.stroke();
+    g.font = '600 10px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const v of [20, 15, 10, 7, 5, 3, 2, 1, 0]) {
+      const a = at(v), red = v >= 10, major = [20, 10, 5, 3, 2, 1, 0].includes(v);
+      g.strokeStyle = red ? '#c3311d' : '#1d150b'; g.lineWidth = major ? 1.5 : 1;
+      g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 30), cy + Math.sin(a) * (R - 30));
+      g.lineTo(cx + Math.cos(a) * (R - (major ? 21 : 24)), cy + Math.sin(a) * (R - (major ? 21 : 24))); g.stroke();
+      if (major) { g.fillStyle = red ? '#c3311d' : '#1d150b'; g.fillText(String(v), cx + Math.cos(a) * (R - 12), cy + Math.sin(a) * (R - 12)); }
+    }
+    for (let v = 0.5; v < 1; v += 0.5) { const a = at(v); g.lineWidth = 1; g.strokeStyle = '#1d150b'; g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 30), cy + Math.sin(a) * (R - 30)); g.lineTo(cx + Math.cos(a) * (R - 26), cy + Math.sin(a) * (R - 26)); g.stroke(); }
+    // Printed words
+    g.fillStyle = '#3a2c17'; g.font = 'italic 600 9px Georgia, "Times New Roman", serif'; g.fillText('Mastering Lounge', cx, h * 0.62);
+    g.fillStyle = '#1d150b'; g.font = 'italic 700 13px Georgia, "Times New Roman", serif'; g.textAlign = 'right'; g.fillText('GR', w - 10, h - 11);
+    g.font = '600 7px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'left'; g.fillText('dB', 10, h - 10);
+    // Needle (thin black) with a soft shadow on the face
+    const a = at(vuNeedle), x2 = cx + Math.cos(a) * (R - 19), y2 = cy + Math.sin(a) * (R - 19);
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(60,40,10,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + 3, cy); g.lineTo(x2 + 3, y2 + 2); g.stroke();
+    g.strokeStyle = '#111'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x2, y2); g.stroke();
+    // Glass shine on top
+    const glass = g.createLinearGradient(0, 0, 0, h); glass.addColorStop(0, 'rgba(255,255,255,.28)'); glass.addColorStop(0.35, 'rgba(255,255,255,0)');
+    g.fillStyle = glass; g.fillRect(0, 0, w, h);
+    // Inner shadow at the edges of the window
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, h - 3);
+  }
+  requestAnimationFrame(drawVu);
+
   // ---------- Punch compressor ----------
   $('punch').addEventListener('input', () => save({ punch: Number($('punch').value) }));
   $('punch').addEventListener('dblclick', () => save({ punch: ML.DEFAULT_SETTINGS.punch }));
@@ -394,7 +448,7 @@
         meter('mIn', 'vIn', 'inn', null);
         meter('mOut', 'vOut', 'out', null);
         $('mGr').style.width = '0%'; $('rGr').textContent = '0.0 dB';
-        $('mPunchGr').style.width = '0%'; $('rPunchGr').textContent = '0.0 dB';
+        vuTarget = 0; $('rPunchGr').textContent = '0.0 dB';
         $('effMix').textContent = '';
       } else if (m) {
         meter('mIn', 'vIn', 'inn', m.inPeakDb);
@@ -424,7 +478,7 @@
         }
         const pgr = Math.min(0, m.punchGr || 0);
         $('rPunchGr').textContent = pgr.toFixed(1) + ' dB';
-        $('mPunchGr').style.width = Math.min(100, (-pgr / 20) * 100) + '%';
+        vuTarget = settings.punchOn ? -pgr : 0;
         $('effMix').textContent = settings.respect && m.backoff > 0 ? 'actual mix ' + m.effectiveMix + '%' : '';
       } else {
         meter('mIn', 'vIn', 'inn', null);
@@ -446,7 +500,7 @@
         setLed('wait', 'NO SOUND'); banner('', false);
         setStatus(res.playing ? 'Connected. The video is very quiet or muted.' : 'Connected. Press play on the video.', 'warn');
       } else if (!settings.enabled) {
-        setLed('wait', 'BYPASSED'); banner('', false);
+        setLed('', 'BYPASSED'); banner('', false);
         setStatus('Bypassed: you are hearing the original sound' + (settings.carCheck ? ', through the car speakers.' : '.'), '');
       } else {
         setLed('on', 'IN THE LOUNGE'); banner('', false);

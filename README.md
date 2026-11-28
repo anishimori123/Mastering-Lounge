@@ -44,11 +44,11 @@ YouTube video ─┬─ Bypass (untouched original) ─────────�
 | **Car check** | The producer's "drive around the block" test, without the car. It makes your speakers or headphones sound like car speakers in a closed car: cabin bass build-up, door-speaker colour, dull tweeters, narrower stereo. It also works with **Bypass**, so you can car-test the original song. It also puts you in the **driver's seat**: the far speaker arrives a little later and quieter, like in a real car. **Road noise** adds quiet highway rumble and tyre roar. A real car is still the final test, but this catches most problems early. |
 | **Mix knob** | 0% = original sound, 100% = full room sound. Drag up/down. Hold **Ctrl** while dragging for fine moves. **Alt+click** or double-click resets it to 35%. Arrow keys and mouse wheel work too. |
 | **Bypass** | Instantly hear the original, untouched sound. Click again to come back. While bypassed, the meters stop and a blue **BYPASSED** sign covers them. |
-| **Status light** (top) | Green **IN THE LOUNGE** = the effect is working. Yellow = waiting (for a click, for sound, or bypassed). Grey = not connected. |
+| **Pilot lamp** (top) | A vintage round lamp. Glowing amber **IN THE LOUNGE** = the effect is working. Dim = waiting (for a click or for sound). Dark = bypassed or not connected. |
 | **Analyzer** | Live picture of the sound. Grey line = before (original). Teal area = after (what you hear), the same colour as the IN/OUT meters. Blue line = your EQ. |
 | **EQ** (4 bands) | Bass (100 Hz), Warmth (400 Hz), Presence (2.5 kHz), Air (8 kHz). Drag a fader up to boost, down to cut (up to 12 dB). Double-click a fader to reset it. **FLAT** resets all. **EQ IN** turns it on/off. |
 | **BASS** (tab) | "Woofer sound without a woofer". It adds the overtones of deep bass notes, so your ear hears the bass even on small speakers that can't play it (car doors, Bluetooth, laptop). Click **BASS IN**, set **Sub** (how much), and pick your **Speakers**: TINY (phone, laptop), SMALL (car doors, Bluetooth), MEDIUM (bookshelf, PC speakers) or LARGE (with a woofer or subwoofer). Start with Sub low (20-40%). Works in every room. |
-| **Punch** | A parallel ("New York") compressor: it adds a squeezed copy on top of the original, so drums hit harder. Start with the **Punch** slider. Pro Tools style controls are under it: Threshold, Ratio, Attack, Release, Makeup, with a GR (gain reduction) meter. **COMP IN** turns it on/off. |
+| **Punch** | A parallel ("New York") compressor: it adds a squeezed copy on top of the original, so drums hit harder. Start with the **Punch** slider. Pro Tools style controls are under it: Threshold, Ratio, Attack, Release, Makeup, with a vintage backlit **GR needle meter** (gain reduction: the needle rests at 0 and swings left when it squeezes; 0 to 20 dB). **COMP IN** turns it on/off. |
 | **Your presets** (top bar) | Save the setup you liked under a name, and get it back with one click. Press **SAVE**, type a name (for example *Car night drive*), press **SAVE** again. Pick it from the list to load it. If you change something after loading, the list shows **(changed)**: press SAVE to keep it. The **⋯** button has Rename, Delete (click twice to be sure), Export (a backup .json file in your Downloads) and Import. A preset keeps every sound setting except Bypass. Presets follow you to other computers where you are signed in to Chrome/Edge. |
 | **FLOAT** | Opens the plug-in as a window on the YouTube page. Drag it by its top bar. **–** shrinks it, **✕** closes it (the sound keeps working). It remembers where you put it. |
 | **Loudness Match** | Keeps the volume the same with the effect on or off, so you judge the *sound*, not "louder = better". |
@@ -72,7 +72,7 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.17.0) with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.17.1) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?
@@ -96,7 +96,7 @@ Every control is explained in the [User Guide](docs/USER-GUIDE.md).
 
 1. Open any video on **youtube.com** (YouTube Music works too) and press play.
 2. Click the **gold bow tie** in your toolbar. The plug-in window opens.
-3. The light at the top should be green and say **IN THE LOUNGE**.
+3. The round lamp at the top should glow amber and say **IN THE LOUNGE**.
 4. Pick **Studio**, **Club** or **Hall**, and turn the **Mix** knob. **Hall** at 70% is the easiest one to hear.
 5. Click **Bypass** now and then to compare with the original.
 6. Want it to stay open while you watch? Click **FLOAT**.
