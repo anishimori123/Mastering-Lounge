@@ -201,7 +201,8 @@
     const total = new Float32Array(CURVE_POINTS);
     const mag = new Float32Array(CURVE_POINTS), ph = new Float32Array(CURVE_POINTS);
     curveFilters.forEach((f, i) => {
-      f.gain.value = settings.eqOn ? Number(settings[ML.EQ_BANDS[i].key]) || 0 : 0;
+      const db = settings.eqOn ? Number(settings[ML.EQ_BANDS[i].key]) || 0 : 0;
+      f.gain.value = db; f.Q.value = ML.effects.userEq.bellQ(ML.EQ_BANDS[i], db);
       f.getFrequencyResponse(curveFreqs, mag, ph);
       for (let k = 0; k < CURVE_POINTS; k++) total[k] += 20 * Math.log10(mag[k]);
     });

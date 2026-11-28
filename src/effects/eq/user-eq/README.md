@@ -4,6 +4,13 @@
 
 Your 4 EQ faders in the plug-in window: Bass, Warmth, Presence, Air.
 
+## Proportional Q (v0.11.0)
+
+The Warmth and Presence bells work like classic console EQs: a small move is broad and smooth
+(Q 0.7, about 1.6 octaves wide at +2 dB), a big move gets more focused (Q 1.8, about 0.8 octaves at +12 dB).
+So a little Warmth lifts the whole area gently, and a big cut does not hollow out the sound around it.
+The blue curve in the Analyzer shows exactly this.
+
 ## Signal flow
 
 ```
@@ -20,7 +27,7 @@ The engine (after the Mix knob, on the whole sound) and the popup.
 
 ## Known limits
 
-Fixed frequencies, like a simple console EQ.
+Fixed frequencies, like a simple console EQ. The shelves have Web Audio's fixed gentle slope.
 
 ## Next
 
@@ -28,4 +35,4 @@ Possible: movable frequencies and Q.
 
 ## Tests
 
-Covered by the engine tests (`tests/engine.test.js`) and the tests of the effects that use it.
+`user-eq.test.js` (run `node tests/run-tests.js user-eq`): flat = bit-identical, +6 dB measures +6.00 dB, proportional Q, EQ OFF does nothing.
