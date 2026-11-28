@@ -82,6 +82,8 @@
   });
   $('match').addEventListener('click', () => save({ match: !settings.match }));
   $('respect').addEventListener('click', () => save({ respect: !settings.respect }));
+  $('carCheck').addEventListener('click', () => save({ carCheck: !settings.carCheck }));
+  $('roadNoise').addEventListener('click', () => { if (settings.carCheck) save({ roadNoise: !settings.roadNoise }); });
 
   // ---------- EQ faders ----------
   const faders = {};
@@ -172,6 +174,9 @@
     $('bypass').setAttribute('aria-pressed', String(!settings.enabled));
     $('match').setAttribute('aria-pressed', String(!!settings.match));
     $('respect').setAttribute('aria-pressed', String(!!settings.respect));
+    $('carCheck').setAttribute('aria-pressed', String(!!settings.carCheck));
+    $('roadNoise').setAttribute('aria-pressed', String(!!(settings.carCheck && settings.roadNoise)));
+    $('roadNoise').disabled = !settings.carCheck;
     $('eqOn').setAttribute('aria-pressed', String(!!settings.eqOn));
     document.querySelector('.eq').classList.toggle('off', !settings.eqOn);
     document.querySelector('.plugin').classList.toggle('bypassed', !settings.enabled);
@@ -342,10 +347,11 @@
         setStatus(res.playing ? 'Connected. The video is very quiet or muted.' : 'Connected. Press play on the video.', 'warn');
       } else if (!settings.enabled) {
         setLed('wait', 'BYPASSED'); banner('', false);
-        setStatus('Bypassed: you are hearing the original sound.', '');
+        setStatus('Bypassed: you are hearing the original sound' + (settings.carCheck ? ', through the car speakers.' : '.'), '');
       } else {
         setLed('on', 'IN THE LOUNGE'); banner('', false);
-        setStatus('Working: you are hearing the ' + (ML.PRESETS[settings.preset] || ML.PRESETS.studio).label + ' room. Press Bypass to compare.', 'ok');
+        setStatus('Working: you are hearing the ' + (ML.PRESETS[settings.preset] || ML.PRESETS.studio).label + ' room' +
+          (settings.carCheck ? ' through the car speakers' : '') + '. Press Bypass to compare.', 'ok');
       }
     });
   }

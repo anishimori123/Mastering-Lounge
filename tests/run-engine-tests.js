@@ -119,15 +119,35 @@ async function main() {
       check('Punch compressor reduces gain on loud audio', gr < -3, `gain reduction ${gr} dB`);
     }
 
+    // 3d) Car check: changes the sound (even when bypassed), keeps it safe, and adds road noise only when asked.
+    {
+      const base = { enabled: false, mix: 50, match: false, respect: false };
+      const off = await render(Object.assign({}, base, { carCheck: false }), { gain: 0.3 }, 2);
+      const car = await render(Object.assign({}, base, { carCheck: true }), { gain: 0.3 }, 2);
+      const noise = await render(Object.assign({}, base, { carCheck: true, roadNoise: true }), { gain: 0.0 }, 2);
+      let diff = 0;
+      const a = off.rendered.getChannelData(0), b = car.rendered.getChannelData(0);
+      for (let i = SR; i < a.length; i++) diff = Math.max(diff, Math.abs(a[i] - b[i]));
+      const sc = stats(car.rendered, 0.5), so = stats(off.rendered, 0.5), sn = stats(noise.rendered, 0.5);
+      check('Car check changes the sound (also in Bypass)', diff > 0.01, `max difference ${diff.toFixed(3)}, level ${so.rmsDb.toFixed(1)} -> ${sc.rmsDb.toFixed(1)} dB`);
+      check('Car check stays in a sensible level range', Math.abs(sc.rmsDb - so.rmsDb) < 6 && sc.peak < 1, `peak ${sc.peak.toFixed(3)}`);
+      check('Road noise is audible but quiet', sn.rmsDb > -60 && sn.rmsDb < -30, `noise level ${sn.rmsDb.toFixed(1)} dBFS`);
+    }
+
     // 4) Limiter + clipper: a +6 dBFS signal never goes over 0 dBFS.
     {
       const { rendered } = await render({ enabled: true, preset: 'club', mix: 100, match: false, respect: false }, { gain: 4 }, 2);
       const s = stats(rendered, 0);
       check('Safety limiter: no clipping', s.peak <= 1.0, `output peak ${s.peak.toFixed(3)} (${(20 * Math.log10(s.peak)).toFixed(2)} dBFS)`);
     }
+    {
+      const { rendered } = await render({ enabled: true, preset: 'car', mix: 100, match: false, respect: false, carCheck: true, eqLF: 12 }, { gain: 4 }, 2);
+      const s = stats(rendered, 0);
+      check('No clipping with Car room + Car check + bass boost', s.peak <= 1.0, `output peak ${s.peak.toFixed(3)}`);
+    }
 
     // 5) Loudness match: effect on, same loudness as the original.
-    for (const preset of ['studio', 'club', 'hall']) {
+    for (const preset of ['studio', 'club', 'hall', 'car']) {
       const { rendered, input, eng } = await render({ enabled: true, preset, mix: 100, match: true, respect: false }, { gain: 0.25, burst: true }, 10);
       const a = stats(input, 6), b = stats(rendered, 6);
       check(`Loudness match (${preset}, 100% wet)`, Math.abs(a.rmsDb - b.rmsDb) < 1.0, `in ${a.rmsDb.toFixed(2)} dB, out ${b.rmsDb.toFixed(2)} dB, match gain ${eng.matchDb.toFixed(2)} dB`);

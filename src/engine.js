@@ -54,6 +54,18 @@
       revLowpass: 7500,
       eq: { lowFreq: 120, lowGain: 0.0, midFreq: 2500, midGain: 0.5, midQ: 0.7, highFreq: 12000, highGain: 1.0 },
       comp: { threshold: -24, ratio: 1.4, attack: 0.04, release: 0.35, knee: 12 }
+    },
+    car: {
+      label: 'Car',
+      blurb: 'Windows up, system on. Deep tight sub, clean mids, vocals on top.',
+      ir: { seconds: 0.35, preDelay: 0.002, damping: 0.7, early: 16, earlySpread: 0.008, width: 0.45 },
+      send: 0.9, // short, close cabin reflections (about 9 dB under the direct sound)
+      revHighpass: 200,
+      revLowpass: 5000,
+      // Tight sub: clean up rumble under 28 Hz, boost 40-70 Hz, take mud out at 250 Hz, lift vocals at 3 kHz.
+      eq: { hpFreq: 28, lowFreq: 65, lowGain: 5.0, midFreq: 250, midGain: -2.5, midQ: 1.0,
+        mid2Freq: 3000, mid2Gain: 1.5, mid2Q: 0.9, highFreq: 10000, highGain: 0.5 },
+      comp: { threshold: -22, ratio: 3, attack: 0.02, release: 0.15, knee: 6 }
     }
   };
 
@@ -66,14 +78,16 @@
   ];
   const EQ_RANGE = 12; // dB, up or down
 
-  const SETTINGS_VERSION = 2;
+  const SETTINGS_VERSION = 3;
   const DEFAULT_SETTINGS = {
     version: SETTINGS_VERSION,
     enabled: true, preset: 'studio', mix: 50, match: true, respect: true,
     eqOn: true, eqLF: 0, eqLMF: 0, eqHMF: 0, eqHF: 0,
     // Punch: a parallel ("New York") compressor. The original stays, a squeezed copy is added on top.
     punchOn: true, punch: 30,
-    compThreshold: -24, compRatio: 4, compAttack: 25, compRelease: 150, compMakeup: 0
+    compThreshold: -24, compRatio: 4, compAttack: 25, compRelease: 150, compMakeup: 0,
+    // Car check: hear the sound the way car speakers in a closed cabin play it.
+    carCheck: false, roadNoise: false
   };
   // Ranges for the Punch compressor controls (used by the popup sliders too).
   const COMP_RANGES = {
@@ -97,7 +111,8 @@
     const out = Object.assign({}, DEFAULT_SETTINGS, stored || {});
     let changed = false;
     if (!stored || stored.version !== SETTINGS_VERSION) {
-      out.mix = DEFAULT_SETTINGS.mix;
+      // v0.1 settings were too gentle: give them the new default mix once.
+      if (!stored || !stored.version || stored.version < 2) out.mix = DEFAULT_SETTINGS.mix;
       out.version = SETTINGS_VERSION;
       changed = true;
     }
@@ -247,8 +262,11 @@
       const g = (v) => { const n = ctx.createGain(); n.gain.value = v; return n; };
 
       // --- bypass path (true bypass: input straight to the speakers) ---
+      // Everything you hear goes through the monitor bus, where "Car check" can sit.
+      this.monitor = this.buildCarCheck(destination);
+
       this.bypassGain = g(0);
-      input.connect(this.bypassGain).connect(destination);
+      input.connect(this.bypassGain).connect(this.monitor);
 
       // --- dry path ---
       this.dryDelay = ctx.createDelay(0.05);
@@ -257,11 +275,14 @@
       input.connect(this.dryDelay).connect(this.dryGain);
 
       // --- wet path: EQ -> glue compressor ---
+      this.eqHP = ctx.createBiquadFilter(); this.eqHP.type = 'highpass'; this.eqHP.Q.value = 0.7;
+      this.eqMid2 = ctx.createBiquadFilter(); this.eqMid2.type = 'peaking';
       this.eqLow = ctx.createBiquadFilter(); this.eqLow.type = 'lowshelf';
       this.eqMid = ctx.createBiquadFilter(); this.eqMid.type = 'peaking';
       this.eqHigh = ctx.createBiquadFilter(); this.eqHigh.type = 'highshelf';
       this.comp = ctx.createDynamicsCompressor();
-      input.connect(this.eqLow).connect(this.eqMid).connect(this.eqHigh).connect(this.comp);
+      input.connect(this.eqHP).connect(this.eqLow).connect(this.eqMid).connect(this.eqMid2).connect(this.eqHigh)
+        .connect(this.comp);
 
       this.wetBus = g(1);
       this.comp.connect(this.wetBus); // direct sound
@@ -328,7 +349,7 @@
       this.chainOut = g(1);
       this.punchBus.connect(this.matchGain).connect(this.limiter).connect(this.limiterTrim).connect(this.clipper)
         .connect(this.chainOut)
-        .connect(destination);
+        .connect(this.monitor);
 
       // --- meters ---
       const fft = 2048;
@@ -353,11 +374,114 @@
 
       this.applyPreset(this.settings.preset, true);
       this.applyGains(true);
+      this.applyCarCheck(true);
+    }
+
+    /**
+     * Car check (a monitor, like switching to the car speakers in a studio):
+     *   narrower stereo ─ cabin bass build-up ─ door-speaker colour ─ dull tweeters
+     *   + tiny cabin reflections + optional road noise.
+     * When off, the sound passes straight through untouched.
+     */
+    buildCarCheck(destination) {
+      const ctx = this.ctx;
+      const g = (v) => { const n = ctx.createGain(); n.gain.value = v; return n; };
+      const bus = g(1);
+      this.carDry = g(1);
+      this.carWet = g(0);
+      bus.connect(this.carDry).connect(destination);
+
+      // Narrower stereo: the speakers are close together and you sit off to one side.
+      const split = ctx.createChannelSplitter(2);
+      const merge = ctx.createChannelMerger(2);
+      const w = 0.55; // 1 = normal stereo, 0 = mono
+      const same = g((1 + w) / 2), cross = g((1 - w) / 2), same2 = g((1 + w) / 2), cross2 = g((1 - w) / 2);
+      bus.connect(split);
+      split.connect(same, 0).connect(merge, 0, 0);
+      split.connect(cross, 1).connect(merge, 0, 0);
+      split.connect(same2, 1).connect(merge, 0, 1);
+      split.connect(cross2, 0).connect(merge, 0, 1);
+
+      const f = (type, freq, gain, q) => {
+        const n = ctx.createBiquadFilter();
+        n.type = type; n.frequency.value = freq; n.gain.value = gain || 0; if (q) n.Q.value = q;
+        return n;
+      };
+      const chain = [
+        f('highpass', 30, 0, 0.7),     // small speakers stop here
+        f('lowshelf', 70, 6),          // cabin gain: a closed car pushes up the deep bass
+        f('peaking', 125, 3, 1.2),     // door-panel boom
+        f('peaking', 500, -3, 0.9),    // hollow mids from the door speakers
+        f('peaking', 3000, 2, 1.0),    // harsh-ish tweeter area
+        f('highshelf', 9000, -5)       // tweeters point at your knees, seats soak up the top
+      ];
+      let node = merge;
+      for (const n of chain) { node.connect(n); node = n; }
+      this.carLevel = g(dbToGain(-3)); // leaves room for the extra bass
+      node.connect(this.carLevel);
+      // Its own safety limiter, because the cabin bass boost comes after the main limiter.
+      const carLim = ctx.createDynamicsCompressor();
+      carLim.threshold.value = -1.5; carLim.knee.value = 0; carLim.ratio.value = 20;
+      carLim.attack.value = 0.001; carLim.release.value = 0.12;
+      const carTrim = g(dbToGain(-autoMakeupDb(-1.5, 20)));
+      const carOut = g(1);
+      this.carLevel.connect(carLim).connect(carTrim).connect(carOut);
+
+      // Tiny cabin: the glass is about a metre away.
+      const cabin = ctx.createConvolver();
+      cabin.buffer = makeImpulse(ctx, { seconds: 0.12, preDelay: 0, damping: 0.8, early: 12, earlySpread: 0.006, width: 0.4 }, 71);
+      const cabinGain = g(dbToGain(-12));
+      carOut.connect(cabin).connect(cabinGain).connect(this.carWet);
+      carOut.connect(this.carWet);
+      this.carWet.connect(destination);
+
+      // Road noise: rumbly noise, made in code, looped.
+      const len = ctx.sampleRate * 4;
+      const nb = ctx.createBuffer(2, len, ctx.sampleRate);
+      const rand = makeRandom(97);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = nb.getChannelData(ch);
+        let b = 0;
+        for (let i = 0; i < len; i++) { b = 0.995 * b + 0.05 * rand(); d[i] = b; }
+        // crossfade the loop point so it doesn't click
+        const xf = Math.floor(ctx.sampleRate * 0.05);
+        for (let i = 0; i < xf; i++) { const t = i / xf; d[i] = d[i] * t + d[len - xf + i] * (1 - t); }
+      }
+      this.noiseSrc = null;
+      this.noiseBuffer = nb;
+      this.noiseFilter = f('lowpass', 350, 0, 0.7);
+      this.noiseGain = g(0);
+      this.noiseFilter.connect(this.noiseGain).connect(destination);
+      return bus;
+    }
+
+    applyCarCheck(instant) {
+      const s = this.settings;
+      const now = this.ctx.currentTime;
+      const fade = (param, v) => {
+        if (instant) { param.value = v; return; }
+        if (param.value === v) return;
+        param.cancelScheduledValues(now);
+        param.setValueAtTime(param.value, now);
+        param.linearRampToValueAtTime(v, now + 0.05);
+      };
+      fade(this.carDry.gain, s.carCheck ? 0 : 1);
+      fade(this.carWet.gain, s.carCheck ? 1 : 0);
+      const wantNoise = !!(s.carCheck && s.roadNoise);
+      if (wantNoise && !this.noiseSrc) {
+        this.noiseSrc = this.ctx.createBufferSource();
+        this.noiseSrc.buffer = this.noiseBuffer;
+        this.noiseSrc.loop = true;
+        this.noiseSrc.connect(this.noiseFilter);
+        this.noiseSrc.start();
+      }
+      // About 30 dB under a normal YouTube song: you notice it, like on the highway.
+      fade(this.noiseGain.gain, wantNoise ? dbToGain(-24) : 0);
     }
 
     getImpulse(name) {
       if (!this.irCache[name]) {
-        const seeds = { studio: 11, club: 23, hall: 37 };
+        const seeds = { studio: 11, club: 23, hall: 37, car: 53 };
         this.irCache[name] = makeImpulse(this.ctx, PRESETS[name].ir, seeds[name] || 5);
       }
       return this.irCache[name];
@@ -374,6 +498,10 @@
       set(this.eqLow.frequency, p.eq.lowFreq); set(this.eqLow.gain, p.eq.lowGain);
       set(this.eqMid.frequency, p.eq.midFreq); set(this.eqMid.gain, p.eq.midGain); set(this.eqMid.Q, p.eq.midQ);
       set(this.eqHigh.frequency, p.eq.highFreq); set(this.eqHigh.gain, p.eq.highGain);
+      // Optional extras (only the Car room uses them; 10 Hz high-pass and 0 dB = off)
+      set(this.eqHP.frequency, p.eq.hpFreq || 10);
+      set(this.eqMid2.frequency, p.eq.mid2Freq || 1000); set(this.eqMid2.Q, p.eq.mid2Q || 1);
+      set(this.eqMid2.gain, p.eq.mid2Gain || 0);
       set(this.comp.threshold, p.comp.threshold); set(this.comp.ratio, p.comp.ratio);
       set(this.comp.attack, p.comp.attack); set(this.comp.release, p.comp.release); set(this.comp.knee, p.comp.knee);
       set(this.revHP.frequency, p.revHighpass); set(this.revLP.frequency, p.revLowpass);
@@ -450,6 +578,7 @@
       this.settings.mix = clamp(Number(this.settings.mix) || 0, 0, 100);
       this.applyPreset(this.settings.preset, false);
       this.applyGains(false);
+      this.applyCarCheck(false);
     }
 
     /**
