@@ -320,6 +320,19 @@ body.in-panel .plugin { border: 0; }
 .size-row { display: flex; align-items: center; gap: 6px; padding: 4px 0 2px; font-size: 11px; color: var(--muted); }
 .size-row span { width: 58px; }
 .size-row .size { flex: 1; }
+.bass-meter { position: relative; display: grid; grid-template-columns: 50px 1fr 52px; align-items: center; gap: 8px; padding: 6px 0 0; font-size: 10px; color: var(--muted); letter-spacing: .06em; }
+.bm { position: relative; height: 8px; border: 1px solid #000; overflow: hidden;
+  background: linear-gradient(90deg, #12301e 0 55%, #3a2f10 55% 75%, #3a1512 75% 100%); }
+.bm-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: #4cc38a; transition: width .12s linear; }
+.bm-fill.amber { background: var(--amber); }
+.bm-fill.red { background: #e5483b; }
+.bass-meter b { font: 600 11px ui-monospace, Consolas, monospace; color: var(--brass-hi); text-align: right; }
+.bass-own { display: flex; justify-content: space-between; padding: 4px 0 0; font-size: 11px; color: var(--muted); }
+.bass-own b { font: 600 11px ui-monospace, Consolas, monospace; color: var(--text); }
+.bass-own b.full { color: var(--amber); }
+#bassWarn { right: 56px; top: 0; }
+.tab { position: relative; }
+#bassTabWarn { right: 4px; top: 3px; }
 .size[aria-checked="true"] { background: linear-gradient(#5a4526, #3d2f1b); border-color: var(--brass); color: var(--brass-hi); }
 
 /* Auto Match + Output */

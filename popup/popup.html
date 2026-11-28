@@ -140,7 +140,7 @@
       <div class="tabs" role="tablist">
         <button id="tabEq" class="tab" role="tab" aria-selected="true">EQ</button>
         <button id="tabPunch" class="tab" role="tab" aria-selected="false">PUNCH</button>
-        <button id="tabBass" class="tab" role="tab" aria-selected="false">BASS</button>
+        <button id="tabBass" class="tab" role="tab" aria-selected="false">BASS<i id="bassTabWarn" class="warn-dot" hidden></i></button>
         <button id="tabAuto" class="tab" role="tab" aria-selected="false">AUTO</button>
       </div>
       <section class="eq">
@@ -192,6 +192,8 @@
           <button class="pt-btn small size" data-size="medium" role="radio" title="Bookshelf or PC speakers: no real bass under 80 Hz">MEDIUM</button>
           <button class="pt-btn small size" data-size="large" role="radio" title="Speakers with a woofer or a subwoofer: no real bass under 55 Hz">LARGE</button>
         </div>
+        <div id="bassMeter" class="bass-meter" title="ADDED: how loud the overtone layer that BASS adds is, compared with the song.&#10;Green = a gentle layer. Amber = clearly heard. Red = very loud: it can sound buzzy or like cracking, and the Pro Limiter has to work harder.&#10;Lower Sub to move it back toward green."><span>ADDED</span><div class="bm"><div id="mBassLayer" class="bm-fill"></div></div><b id="rBassLayer">&ndash;</b><i id="bassWarn" class="warn-dot" hidden></i></div>
+        <div id="bassOwnBox" class="bass-own" title="How much bass the song already has, compared with a well-made master (measured from the untouched song over about 15 seconds).&#10;Thin = BASS helps a lot. Full = the song already has plenty, so keep Sub low."><span>Song's own bass</span><b id="rBassOwn">listening&hellip;</b></div>
         <p id="sizeHint" class="hint"></p>
         <p class="hint">Adds the overtones of deep bass notes, so your ear "hears" the bass even on speakers that can't play it. Pick the size of the speakers you are listening on.</p>
       </section>
