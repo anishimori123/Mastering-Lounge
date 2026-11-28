@@ -51,6 +51,7 @@
       this.ctx = ctx;
       this.settings = Object.assign({}, DEFAULT_SETTINGS);
       this.currentPreset = null;
+      this.bassFull = null;  // how full the song's own bass is vs a good master (dB), see measureBass()
       this.backoff = 0;      // 0..1, how much "Respect the Master" is pulling the effect back
       this.matchDb = 0;      // current loudness-match gain in dB
       this.effectiveMix = 0; // 0..1 after back-off
@@ -139,6 +140,7 @@
       this.specBufOut = new Float32Array(this.specOut.frequencyBinCount);
       this.volumeDb = 0; // the video's own volume slider, so we can measure the track itself
       this.tapOut = makeStereoTap(ctx, this.chainOut, fft);                // final output level
+      this.tapHarm = makeStereoTap(ctx, this.bass.harmGain, fft);          // BASS: the added overtone layer
       // ~3 s of history when tick() runs every 50 ms
       this.winIn = new LoudnessWindow(60);
       this.winMix = new LoudnessWindow(60);
@@ -236,6 +238,13 @@
       const outP = readTap(this.tapOut);
 
       this.inPeakDb = gainToDb(inP.peak);
+
+      // BASS overtone layer: how loud it is compared with the song coming in (dB, about 0.3 s smoothing).
+      const hm = readTap(this.tapHarm);
+      const sm = 1 - Math.exp(-dt / 0.3);
+      this.harmMs = (this.harmMs || 0) + (hm.ms - (this.harmMs || 0)) * sm;
+      this.inMs = (this.inMs || 0) + (inP.ms - (this.inMs || 0)) * sm;
+      this.bassLayerDb = this.settings.bassOn && this.inMs > 1e-7 ? 10 * Math.log10(this.harmMs / this.inMs + 1e-12) : null;
       this.outPeakDb = gainToDb(outP.peak);
 
       // Silence (paused video, ad gap...) should not drag the measurements around.
@@ -245,9 +254,13 @@
         this.winMix.push(mixK.ms, 0);
       }
 
+      // How full is the song's own bass? (Slow average of the untouched input, about 15 s memory,
+      // compared with Auto Match's "good master" curve.) Used for the BASS hint in the popup.
+      this.specIn.getFloatFrequencyData(this.specBufIn);
+      if (blockLufs > -50) this.measureBass(this.specBufIn, dt);
+
       // Auto Match listens to the untouched input.
       if (this.settings.autoMatch) {
-        this.specIn.getFloatFrequencyData(this.specBufIn);
         this.autoMatch.update({
           bins: this.specBufIn, binHz: this.ctx.sampleRate / this.specIn.fftSize, gated: blockLufs > -50,
           kMs: inK.ms, peak: inP.peak, dt, volumeDb: this.volumeDb
@@ -280,7 +293,30 @@
     /** A new song started: Auto Match listens again. */
     resetAutoMatch() {
       this.autoMatch.reset();
+      this.resetBass();
     }
+
+    /**
+     * Keeps a slow average of the input spectrum and works out how full the bass already is:
+     * the 63 + 125 Hz octaves compared with Auto Match's "good master" curve (0 = like a good master,
+     * below 0 = thinner, above 0 = more bass). null until about 4 s of music has been heard.
+     */
+    measureBass(bins, dt) {
+      const n = bins.length;
+      if (!this.bassPow || this.bassPow.length !== n) { this.bassPow = new Float64Array(n); this.bassSecs = 0; }
+      this.bassSecs += dt;
+      const w = this.bassSecs <= 4 ? dt / this.bassSecs : 1 - Math.exp(-dt / 15);
+      for (let i = 0; i < n; i++) {
+        const v = bins[i];
+        this.bassPow[i] += ((isFinite(v) ? Math.pow(10, v / 10) : 0) - this.bassPow[i]) * w;
+      }
+      if (this.bassSecs < 4) { this.bassFull = null; return; }
+      const d = E.autoMatch.analyse(this.bassPow, this.ctx.sampleRate / this.specIn.fftSize, 'speaker').deviation;
+      this.bassFull = (d[63] + d[125]) / 2;
+    }
+
+    /** A new song: forget the bass measurement. */
+    resetBass() { this.bassPow = null; this.bassSecs = 0; this.bassFull = null; }
 
     /** Loudness of the track itself (measured loudness with the video's volume slider undone). */
     trackLufs() {
@@ -317,6 +353,8 @@
         effectiveMix: Math.round(this.effectiveMix * 100),
         punchGr: fin(this.punch.reduction),
         effectivePunch: Math.round((this.effectivePunch || 0) * 100),
+        bassLayerDb: this.bassLayerDb === null || this.bassLayerDb === undefined ? null : fin(this.bassLayerDb),
+        bassFull: this.bassFull === null || this.bassFull === undefined ? null : fin(this.bassFull),
         signal: isFinite(this.inPeakDb) && this.inPeakDb > -60
       };
     }

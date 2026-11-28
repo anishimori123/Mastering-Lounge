@@ -257,7 +257,44 @@
       `\u2022 Turn down an EQ boost${s.match ? '' : ', or turn Loudness Match back on'}`;
     setHint($('outBox'), $('outWarn'), outWarn, outText);
   }
-  function clearRed() { redHist.gr.length = 0; redHist.out.length = 0; }
+  function clearRed() { for (const k of Object.keys(redHist)) redHist[k].length = 0; }
+
+  // ---------- BASS tab: overtone meter, the song's own bass, and a hint when BASS is too much ----------
+  // ADDED meter: the overtone layer BASS adds, compared with the song (-40..0 dB).
+  // Green up to -18 dB, amber to -10 dB, red above (can sound buzzy or like cracking).
+  redHist.bassLoud = []; redHist.bassFull = [];
+  function watchBass(m, s) {
+    const layer = m && s.bassOn && typeof m.bassLayerDb === 'number' ? m.bassLayerDb : null;
+    const fill = $('mBassLayer');
+    if (layer === null) {
+      fill.style.width = '0%'; fill.className = 'bm-fill';
+      $('rBassLayer').textContent = s.bassOn ? '\u2013' : 'off';
+    } else {
+      fill.style.width = Math.max(0, Math.min(100, (layer + 40) / 40 * 100)) + '%';
+      fill.className = 'bm-fill' + (layer > -10 ? ' red' : layer > -18 ? ' amber' : '');
+      $('rBassLayer').textContent = Math.round(layer) + ' dB';
+    }
+    const f = m && typeof m.bassFull === 'number' ? m.bassFull : null;
+    const own = $('rBassOwn');
+    own.textContent = f === null ? 'listening\u2026' : (f > 1 ? 'Full' : f < -3 ? 'Thin' : 'Normal');
+    own.className = f !== null && f > 1 ? 'full' : '';
+
+    const loud = redShare(redHist.bassLoud, layer !== null && layer > -10);
+    const full = redShare(redHist.bassFull, layer !== null && layer > -18 && f !== null && f > 1);
+    const warn = loud > 0.5 || full > 0.5;
+    const secs = (x) => Math.round(x * 10);
+    const sub = Math.round(Number(s.bassSub) || 0);
+    const text = (loud > 0.5
+      ? `\u26A0 The BASS layer is very loud (red) for ${secs(loud)} of the last 10 seconds. It can sound buzzy or like cracking, and the Pro Limiter has to work harder.\n`
+      : `\u26A0 This song already has full bass, and BASS is adding a clearly heard layer on top (${secs(full)} of the last 10 seconds). On a well-mastered song this can sound like a second, buzzy bass.\n`) +
+      `Try one of these:\n` +
+      `\u2022 Lower Sub (now ${sub}%, try ${Math.max(10, sub - 20)}%) until ADDED is green\n` +
+      `\u2022 If your speakers have real bass, pick a bigger Speakers size (fewer overtones)\n` +
+      `\u2022 Turn BASS IN off for this song` +
+      (s.preset === 'car' ? `\n\u2022 The Car room adds bass overtones too: try Studio, or lower Mix` : '');
+    setHint($('bassMeter'), $('bassWarn'), warn, text);
+    setHint($('tabBass'), $('bassTabWarn'), warn, text);
+  }
 
   // The fast GR bar above the needle: it jumps with every hit, and a white line holds the biggest
   // squeeze for 1 second, then slides back.
@@ -509,7 +546,7 @@
         meter('mOut', 'vOut', 'out', null);
         $('mGr').style.width = '0%'; $('rGr').textContent = '0.0 dB';
         vuTarget = 0; $('rPunchGr').textContent = '0.0 dB'; punchBar(0);
-        clearRed(); watchRed(false, false, settings);
+        clearRed(); watchRed(false, false, settings); watchBass(null, settings);
         $('effMix').textContent = '';
       } else if (m) {
         meter('mIn', 'vIn', 'inn', m.inPeakDb);
@@ -542,6 +579,7 @@
         vuTarget = settings.punchOn ? -pgr : 0;
         punchBar(settings.punchOn ? -pgr : 0);
         watchRed(settings.punchOn && vuNeedle >= 10, gr <= -3, settings);
+        watchBass(m, settings);
         $('effMix').textContent = settings.respect && m.backoff > 0 ? 'actual mix ' + m.effectiveMix + '%' : '';
       } else {
         meter('mIn', 'vIn', 'inn', null);

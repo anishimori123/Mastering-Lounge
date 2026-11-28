@@ -294,10 +294,17 @@ Heavy GR on the copy (8 to 15 dB) is normal for parallel compression when Punch 
 | **Speakers: SMALL** | Car doors or Bluetooth speakers (under 120 Hz). |
 | **Speakers: MEDIUM** | Bookshelf or PC speakers, for example Bose desktop speakers (under 80 Hz). |
 | **Speakers: LARGE** | Speakers with a woofer or a subwoofer (under 55 Hz). |
+| **ADDED meter** | How loud the extra bass layer is compared with the song. **Green** = a gentle layer. **Amber** = clearly heard. **Red** = very loud: it can sound buzzy or like cracking, and the Pro Limiter has to work harder. Lower Sub to move it back to green. |
+| **Song's own bass** | How much bass the song already has, compared with a well-made master: **Thin** (BASS helps a lot), **Normal**, or **Full** (the song already has plenty, so keep Sub low). It listens for about 4 seconds, then keeps updating slowly. |
+| **Orange dot** | Appears on the BASS tab and the ADDED meter when BASS is too much for this song: the meter stayed red, or the song already has full bass and BASS adds a clearly heard layer on top. Hover over the meter or the tab for what to try. It goes away by itself about 10 seconds after you fix it. |
 
 How it works: your ear can "hear" a deep note from its overtones, even if the speaker can't play the note.
 The Lounge makes those overtones from the song's own bass, and turns the deep bass your speaker can't play
 down a little, so the speaker isn't pushed into distortion.
+
+**Why a song can sound "doubled" or buzzy:** on a song that already has great bass, the extra overtone layer sits on top of
+bass that was already right, so it can sound like a second, buzzy bass. That's not Punch. Watch **Song's own bass**: if it says
+**Full**, keep Sub low (or turn BASS IN off) and keep the ADDED meter green.
 
 ### AUTO tab: what Auto Match did
 
