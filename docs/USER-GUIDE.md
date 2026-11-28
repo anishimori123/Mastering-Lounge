@@ -295,6 +295,7 @@ Heavy GR on the copy (8 to 15 dB) is normal for parallel compression when Punch 
 | **Speakers: MEDIUM** | Bookshelf or PC speakers, for example Bose desktop speakers (under 80 Hz). |
 | **Speakers: LARGE** | Speakers with a woofer or a subwoofer (under 55 Hz). |
 | **ADDED meter** | How loud the extra bass layer is compared with the song. **Green** = a gentle layer. **Amber** = clearly heard. **Red** = very loud: it can sound buzzy or like cracking, and the Pro Limiter has to work harder. Lower Sub to move it back to green. |
+| **BASS needle** | The same added layer on a vintage needle meter, like the GR needle on the PUNCH tab. It rests on the left and swings right as BASS adds more, with green, amber and red zones on the scale. It moves slowly, so it shows how strong the layer feels overall. The ADDED bar above it reacts to every note. |
 | **Song's own bass** | How much bass the song already has, compared with a well-made master: **Thin** (BASS helps a lot), **Normal**, or **Full** (the song already has plenty, so keep Sub low). It listens for about 4 seconds, then keeps updating slowly. |
 | **Orange dot** | Appears on the BASS tab and the ADDED meter when BASS is too much for this song: the meter stayed red, or the song already has full bass and BASS adds a clearly heard layer on top. Hover over the meter or the tab for what to try. It goes away by itself about 10 seconds after you fix it. |
 
