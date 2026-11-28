@@ -72,7 +72,7 @@
   .toc a { flex: none; color: var(--muted); text-decoration: none; font-size: 13px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
   .toc a.star { color: var(--brass-hi); border-color: var(--brass); }
   .toc a.on { color: #1a1408; background: var(--brass); border-color: var(--brass); }
-  section[id], .hero { scroll-margin-top: 110px; }
+  section[id], .card[id], .hero { scroll-margin-top: 110px; }
   @media (min-width: 1240px) {
     body > *:not(header):not(.toc) { margin-left: 230px; }
     .toc { position: fixed; top: 61px; left: 0; bottom: 0; width: 230px; border-bottom: 0; border-right: 1px solid var(--line); padding: 28px 0 0; background: rgba(20,17,13,.6); overflow-y: auto; }
@@ -82,7 +82,7 @@
     .toc a:hover { color: var(--brass-hi); background: var(--panel); }
     .toc a.star { border: 0; border-left: 2px solid var(--brass); font-weight: 600; }
     .toc a.on { color: var(--brass-hi); background: var(--panel-2); border-left-color: var(--brass-hi); }
-    section[id], .hero { scroll-margin-top: 70px; }
+    section[id], .card[id], .hero { scroll-margin-top: 70px; }
   }
   .autosteps { list-style: none; padding: 0; margin: 18px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
   .autosteps li { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
