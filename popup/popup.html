@@ -15,7 +15,28 @@
     <!-- Pro Tools style plug-in header -->
     <header class="titlebar">
       <span class="slot">INSERT A</span>
-      <span class="titlebar-name">Mastering Lounge</span>
+      <div class="presetbar">
+        <select id="upSelect" title="Your saved setups: pick one to load it" aria-label="Your presets"></select>
+        <button id="upSave" class="pt-btn" title="Save the setup you hear now under a name">SAVE</button>
+        <button id="upMenuBtn" class="pt-btn" title="More: rename, delete, export, import" aria-haspopup="menu" aria-expanded="false">&#8943;</button>
+        <div id="upMenu" class="up-pop up-menu" role="menu" hidden>
+          <button id="upRename" role="menuitem">Rename this preset&hellip;</button>
+          <button id="upDelete" role="menuitem">Delete this preset</button>
+          <hr>
+          <button id="upExport" role="menuitem">Export all presets to a file</button>
+          <button id="upImport" role="menuitem">Import presets from a file&hellip;</button>
+        </div>
+        <form id="upDialog" class="up-pop up-dialog" hidden>
+          <label id="upDialogLabel" for="upName">Save this setup as</label>
+          <input id="upName" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="for example: Car night drive">
+          <div class="up-row">
+            <span id="upDialogNote" class="up-note"></span>
+            <button type="button" id="upCancel" class="pt-btn">CANCEL</button>
+            <button type="submit" id="upOk" class="pt-btn lamp" aria-pressed="true">SAVE</button>
+          </div>
+        </form>
+        <input id="upFile" type="file" accept=".json,application/json" hidden>
+      </div>
       <span class="led-wrap" title="Lights green when sound is going through the Lounge"><span id="led" class="led"></span><span id="ledText">NO SIGNAL</span></span>
       <button id="float" class="pt-btn" title="Open as a window you can drag around on the YouTube page">FLOAT</button>
       <button id="bypass" class="pt-btn bypass" title="Bypass: hear the original sound (A/B compare)" aria-pressed="false">BYPASS</button>
@@ -204,6 +225,7 @@
   <script src="../src/core/dsp.js"></script>
   <script src="../src/core/settings.js"></script>
   <script src="../src/core/presets.js"></script>
+  <script src="../src/core/user-presets.js"></script>
   <script src="../src/effects/eq/user-eq/user-eq.js"></script>
   <script src="../src/core/worklet.js"></script>
   <script src="../src/effects/bass/bass-enhancer/bass-enhancer.js"></script>

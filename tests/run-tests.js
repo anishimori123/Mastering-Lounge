@@ -2,7 +2,7 @@
  * Runs every test (optional, for developers).
  *
  * Loads the extension's audio files in the same order as manifest.json, then every
- * test file: tests/engine.test.js and one *.test.js inside each effect folder.
+ * test file: tests/engine.test.js, tests/user-presets.test.js and one *.test.js inside each effect folder.
  * Audio is rendered in a headless Chromium with an OfflineAudioContext
  * (faster than real time, no speakers needed).
  *
@@ -31,7 +31,7 @@ async function main() {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
   // Everything the content script loads, except content.js (it needs a real YouTube page).
   const audioFiles = manifest.content_scripts[0].js.filter((f) => !f.endsWith('content.js'));
-  let tests = [path.join(__dirname, 'engine.test.js')].concat(findTests(path.join(ROOT, 'src', 'effects')));
+  let tests = [path.join(__dirname, 'engine.test.js'), path.join(__dirname, 'user-presets.test.js')].concat(findTests(path.join(ROOT, 'src', 'effects')));
   if (filter) tests = tests.filter((t) => t.includes(filter));
 
   const browser = await chromium.launch();
@@ -40,6 +40,8 @@ async function main() {
   await page.route('https://ml.test/**', (route) => route.fulfill({ contentType: 'text/html', body: '<html><body></body></html>' }));
   await page.goto('https://ml.test/');
   for (const f of audioFiles) await page.addScriptTag({ path: path.join(ROOT, f) });
+  // The popup's preset helpers (save the setup you liked) have no audio in them, but they are tested here too.
+  await page.addScriptTag({ path: path.join(ROOT, 'src/core/user-presets.js') });
   // AudioWorklet files: hand their code to the page directly (the test browser does not route worklet requests).
   const workletFiles = {};
   for (const e of fs.readdirSync(path.join(ROOT, 'src'), { recursive: true })) {
