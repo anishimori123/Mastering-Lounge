@@ -13,7 +13,7 @@ and a CHANGELOG (its own history).
 | Dynamics | [punch](dynamics/punch/) | Parallel ("New York") compression |
 | Dynamics | [limiter](dynamics/limiter/) | Pro true-peak limiter at the end (-1 dBTP), basic one as fallback |
 | Dynamics | [multiband](dynamics/multiband/) | 3-band compressor (Car room) |
-| Reverb | [room-reverb](reverb/room-reverb/) | Studio, Club, Hall and Car rooms |
+| Reverb | [room-reverb](reverb/room-reverb/) | Studio, Club, Hall and Car rooms (4-band tail: lows ring longer than highs) |
 | Bass | [bass-enhancer](bass/bass-enhancer/) | "Woofer sound without a woofer": pro overtone engine, BASS tab |
 | Spatial | [stereo](spatial/stereo/) | Stereo width and mono |
 | Saturation | [exciter](saturation/exciter/) | Sparkle and presence |

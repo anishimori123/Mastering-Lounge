@@ -36,7 +36,7 @@ and the sound keeps working.
 
 | Test | Old basic limiter | Pro Limiter |
 |---|---|---|
-| Hidden peak between samples (12 kHz tone, samples at -3 dB, real wave at 0 dB) | 0.00 dBTP (over) | **-1.08 dBTP** |
+| Hidden peak between samples (12 kHz tone, samples at -3 dB, real wave at 0 dB) | 0.00 dBTP (over) | **-1.10 dBTP** |
 | Loud bass (60 Hz, 3 dB over): 3rd harmonic distortion | -44.6 dB | **-66.3 dB** |
 | Loud 1 kHz tone (2 dB over): 3rd harmonic distortion | -84.5 dB | **-162 dB** (none) |
 | Quiet audio (under the ceiling) | changed slightly | **bit-identical** |
