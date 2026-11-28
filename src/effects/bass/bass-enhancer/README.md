@@ -10,8 +10,8 @@ This effect makes those overtones from the song's own bass.
 ## Signal flow
 
 ```
-in ─┬─ original (untouched; Car room: deep sub < 40 Hz removed) ───────────────────────────┐
-    └─ bass band (30 Hz .. 1.2 x cutoff) ─ harmonic engine ─ keep cutoff .. 4 x cutoff ─ Sub ─┴─ out
+in ─┬─ original (Car room: deep sub < 40 Hz removed) ─ make room: bass under the cutoff down 0..6 dB ─┐
+    └─ bass band (30 Hz .. 1.2 x cutoff) ─ harmonic engine ─ keep cutoff .. 4 x cutoff ─ Sub ─────────┴─ out
 ```
 
 **Cutoff** = where the speakers run out of bass:
@@ -20,7 +20,21 @@ in ─┬─ original (untouched; Car room: deep sub < 40 Hz removed) ───�
 |---|---|---|
 | TINY | 180 Hz | phone, laptop |
 | SMALL | 120 Hz | car door speakers, Bluetooth speakers |
-| MEDIUM | 80 Hz | bookshelf speakers |
+| MEDIUM | 80 Hz | bookshelf speakers, PC speakers (try this first for desktop speakers like Bose) |
+| LARGE | 55 Hz | speakers with a woofer or a subwoofer |
+
+## Headroom: no overdrive (v0.11.1)
+
+Before v0.11.1, Sub 30% already made the bass peaks 3-5 dB louder, and the default 50% up to 8 dB louder.
+Small speakers and the limiter could not take that, so it sounded overdriven. Now:
+
+1. The overtones are scaled so their peak is never higher than the bass they come from.
+2. The **Sub** knob follows a curve: fine steps at the low end (10% = 0.03, 30% = 0.16, 50% = 0.35, 100% = 1.0
+   times the bass level).
+3. **Make room:** as Sub goes up, the real bass under the cutoff goes down a little (up to 6 dB at 100%).
+   Those speakers can't play it anyway; it only makes them strain.
+
+Measured: at Sub 30% the peaks now go *down* slightly (-0.3 to -0.8 dB) instead of up 3-5 dB.
 
 ## The harmonic engine (PRO)
 

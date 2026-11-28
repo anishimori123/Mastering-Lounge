@@ -17,7 +17,8 @@
     const out = gain(ctx, 1);
     const dryDelay = ctx.createDelay(0.05);
     dryDelay.delayTime.value = COMPRESSOR_LOOKAHEAD;
-    const comp = ML.effects.compressor.create(ctx, { knee: 0 });
+    // Peak detector for fast drum hits; the 60 Hz sidechain high-pass stops sub bass from choking the punch.
+    const comp = ML.effects.compressor.create(ctx, { knee: 0, scHpf: 60 });
     const wet = gain(ctx, 0);
     input.connect(dryDelay).connect(out);
     input.connect(comp.input);

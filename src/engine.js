@@ -12,11 +12,12 @@
  *
  *   input ─┬──────────────────────────────────────────────────── bypass (true bypass) ──┐
  *          ├─ dry (delay-compensated) ─────────────────────────────────┐                │
- *          └─ Tone EQ ─ Glue Comp ─┬─ direct (or Car Enhancer) ────────┤                │
+ *          └─ [Auto Match] ─ Tone EQ ─ Glue Comp ─┬─ direct (or Car Enhancer) ────────┤                │
  *                                  └─ Room Reverb ─────────────────────┘                │
  *                                    Mix bus (dry/wet)                                  │
  *     ─ User EQ ─ Bass ─ Punch ─ Loudness Match ─ Limiter ──────────────────────────── Car Check ─ out
  *
+ *   effects/mastering/auto-match  listens to the song, then gently fixes its tone, dynamics and level
  *   effects/eq/tone-eq            the room's colour
  *   effects/dynamics/compressor   the room's glue (and the building block of Punch / Multiband)
  *   effects/chains/car-enhancer   Car room only: bass enhancer, multiband, stereo, exciter
@@ -63,16 +64,22 @@
       this.bypassGain = gain(ctx, 0);
       input.connect(this.bypassGain).connect(this.monitor.input);
 
+      // --- Auto Match: fixes the source itself, before the room (off until you turn it on) ---
+      this.autoMatch = E.autoMatch.create(ctx);
+      input.connect(this.autoMatch.input);
+      const source = this.autoMatch.output;
+
       // --- dry path (waits as long as the wet path's compressors look ahead) ---
       this.dryDelay = ctx.createDelay(0.05);
       this.dryDelay.delayTime.value = COMPRESSOR_LOOKAHEAD;
       this.dryGain = gain(ctx, 1);
-      input.connect(this.dryDelay).connect(this.dryGain);
+      source.connect(this.dryDelay).connect(this.dryGain);
 
       // --- wet path: Tone EQ -> Glue Comp -> (straight | Car Enhancer) ---
       this.toneEq = E.toneEq.create(ctx);
-      this.glue = E.compressor.create(ctx);
-      input.connect(this.toneEq.input);
+      // Bus "glue": smooth RMS detector, and deep bass doesn't make it pump.
+      this.glue = E.compressor.create(ctx, { detector: 'rms', scHpf: 90, autoRelease: true });
+      source.connect(this.toneEq.input);
       this.toneEq.output.connect(this.glue.input);
 
       this.enhStraight = gain(ctx, 1);
@@ -112,7 +119,8 @@
       this.matchGain = gain(ctx, 1);
       this.limiter = E.limiter.create(ctx, { pro: true });
       this.chainOut = gain(ctx, 1);
-      this.punchBus.connect(this.matchGain).connect(this.limiter.input);
+      // Auto Match's level lift sits after Loudness Match on purpose: it is meant to be heard.
+      this.punchBus.connect(this.matchGain).connect(this.autoMatch.level).connect(this.limiter.input);
       this.limiter.output.connect(this.chainOut).connect(this.monitor.input);
 
       // --- meters ---
@@ -141,7 +149,7 @@
       this.applyCarCheck(true);
 
       // Resolves when every effect that loads extra code (the Pro Limiter) is ready, or fell back.
-      this.ready = Promise.all([this.limiter.ready, this.bass.ready, this.carEnhancer.ready]);
+      this.ready = Promise.all([this.limiter.ready, this.bass.ready, this.carEnhancer.ready, this.monitor.ready, E.compressor.ready(ctx)]);
     }
 
     applyCarCheck(instant) {
@@ -183,6 +191,7 @@
       this.userEq.set(s, instant);
       const size = E.bassEnhancer.SIZES[s.bassSize] || E.bassEnhancer.SIZES.small;
       this.bass.set({ cutoff: size.cutoff, sub: s.bassSub, on: !!s.bassOn }, instant);
+      this.autoMatch.set({ on: !!s.autoMatch, output: s.output }, instant);
 
       // Punch compressor. "Respect the Master" also gives loud, dense tracks less punch.
       const num = (k) => clamp(Number(s[k]), COMP_RANGES[k].min, COMP_RANGES[k].max);
@@ -235,6 +244,15 @@
         this.winMix.push(mixK.ms, 0);
       }
 
+      // Auto Match listens to the untouched input.
+      if (this.settings.autoMatch) {
+        this.specIn.getFloatFrequencyData(this.specBufIn);
+        this.autoMatch.update({
+          bins: this.specBufIn, binHz: this.ctx.sampleRate / this.specIn.fftSize, gated: blockLufs > -50,
+          kMs: inK.ms, peak: inP.peak, dt, volumeDb: this.volumeDb
+        });
+      }
+
       const lufsIn = this.winIn.lufs();
       const lufsMix = this.winMix.lufs();
       const plr = this.winIn.peakDb() - lufsIn; // peak-to-loudness ratio: low = dense, squashed
@@ -256,6 +274,11 @@
         }
       }
       this.applyGains(false);
+    }
+
+    /** A new song started: Auto Match listens again. */
+    resetAutoMatch() {
+      this.autoMatch.reset();
     }
 
     /** Loudness of the track itself (measured loudness with the video's volume slider undone). */
@@ -288,6 +311,8 @@
         limiterGr: fin(this.limiter.reduction),
         limiterMode: this.limiter.mode, // 'pro', 'basic' or 'loading'
         bassMode: this.bass.mode,
+        compMode: this.glue.mode,
+        autoMatch: this.autoMatch.report(),
         effectiveMix: Math.round(this.effectiveMix * 100),
         punchGr: fin(this.punch.reduction),
         effectivePunch: Math.round((this.effectivePunch || 0) * 100),

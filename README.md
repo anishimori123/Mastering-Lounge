@@ -26,19 +26,21 @@ YouTube video ─┬─ Bypass (untouched original) ─────────�
 | Control | What it does |
 |---|---|
 | **Studio / Club / Hall / Car** | Picks the room. Each one has its own EQ colour, gentle "glue" compression and reverb. The rooms are made by the extension itself (no downloaded sound files). |
+| **AUTO MATCH** | Listens to the song for 4 seconds, then gently fixes what is clearly off: a dull or boomy sound, a cut-off top end (old uploads), very uneven loudness, or a song that is too quiet. Well-mastered songs get almost nothing. The **AUTO** tab shows what it heard and changed. A new video starts over. |
+| **SPEAKER / CAR** | Tells Auto Match where you are listening. SPEAKER = laptop, Bluetooth speakers, headphones. CAR = in the car (a little less deep bass, a little more air, because the car cabin changes the sound). |
 | **Car** (room) | Makes a cheap car (or laptop, or earbuds) sound "wow". Inside: **bass harmonics** (the trick behind plug-ins like Waves MaxxBass: your ear hears the deep note from its overtones, so small speakers seem to play bass they can't), the real deep sub under 40 Hz removed so cheap speakers don't distort, a **3-band compressor** so the bass hits without burying the vocal, bass kept in **mono** and mids/highs slightly **wider**, a light **exciter** for sparkle, vocal lift at 3 kHz, and a short cabin sound. |
-| **Car check** | The producer's "drive around the block" test, without the car. It makes your speakers or headphones sound like car speakers in a closed car: cabin bass build-up, door-speaker colour, dull tweeters, narrower stereo. It also works with **Bypass**, so you can car-test the original song. **Road noise** adds quiet highway rumble. A real car is still the final test, but this catches most problems early. |
+| **Car check** | The producer's "drive around the block" test, without the car. It makes your speakers or headphones sound like car speakers in a closed car: cabin bass build-up, door-speaker colour, dull tweeters, narrower stereo. It also works with **Bypass**, so you can car-test the original song. It also puts you in the **driver's seat**: the far speaker arrives a little later and quieter, like in a real car. **Road noise** adds quiet highway rumble and tyre roar. A real car is still the final test, but this catches most problems early. |
 | **Mix knob** | 0% = original sound, 100% = full room sound. Drag up/down. Hold **Ctrl** while dragging for fine moves. **Alt+click** or double-click resets it to 35%. Arrow keys and mouse wheel work too. |
 | **Bypass** | Instantly hear the original, untouched sound. Click again to come back. While bypassed, the meters stop and a blue **BYPASSED** sign covers them. |
 | **Status light** (top) | Green **IN THE LOUNGE** = the effect is working. Yellow = waiting (for a click, for sound, or bypassed). Grey = not connected. |
 | **Analyzer** | Live picture of the sound. Grey line = before (original). Gold area = after (what you hear). Blue line = your EQ. |
 | **EQ** (4 bands) | Bass (100 Hz), Warmth (400 Hz), Presence (2.5 kHz), Air (8 kHz). Drag a fader up to boost, down to cut (up to 12 dB). Double-click a fader to reset it. **FLAT** resets all. **EQ IN** turns it on/off. |
-| **BASS** (tab) | "Woofer sound without a woofer". It adds the overtones of deep bass notes, so your ear hears the bass even on small speakers that can't play it (car doors, Bluetooth, laptop). Click **BASS IN**, set **Sub** (how much), and pick your **Speakers**: TINY (phone, laptop), SMALL (car doors, Bluetooth) or MEDIUM (bookshelf). Works in every room. |
+| **BASS** (tab) | "Woofer sound without a woofer". It adds the overtones of deep bass notes, so your ear hears the bass even on small speakers that can't play it (car doors, Bluetooth, laptop). Click **BASS IN**, set **Sub** (how much), and pick your **Speakers**: TINY (phone, laptop), SMALL (car doors, Bluetooth), MEDIUM (bookshelf, PC speakers) or LARGE (with a woofer or subwoofer). Start with Sub low (20-40%). Works in every room. |
 | **Punch** | A parallel ("New York") compressor: it adds a squeezed copy on top of the original, so drums hit harder. Start with the **Punch** slider. Pro Tools style controls are under it: Threshold, Ratio, Attack, Release, Makeup, with a GR (gain reduction) meter. **COMP IN** turns it on/off. |
 | **FLOAT** | Opens the plug-in as a window on the YouTube page. Drag it by its top bar. **–** shrinks it, **✕** closes it (the sound keeps working). It remembers where you put it. |
 | **Loudness Match** | Keeps the volume the same with the effect on or off, so you judge the *sound*, not "louder = better". |
 | **Respect the Master** | Measures the track. If it is already loud and dense (a modern loud master), it uses less room and less punch (at most half less). You see how much as "Back-off" and "actual mix". Turn it off for the full effect. |
-| **Limiter GR** | The **Pro Limiter** at the end stops clipping (distortion from going over the top). It also catches the hidden peaks *between* samples that distort in car stereos and cheap speakers. The bar shows how hard it is working; normally it barely moves. The gold **PRO** badge means the Pro Limiter is running; a grey **BASIC** badge means this page didn't allow it, and the simpler backup limiter is protecting you instead. |
+| **Limiter GR** | The **Pro Limiter** at the end stops clipping (distortion from going over the top). It also catches the hidden peaks *between* samples that distort in car stereos and cheap speakers. The bar shows how hard it is working. On most YouTube songs it only flickers between 0 and -2 dB: that is normal and means the song had room to spare. It moves more on very loud songs, with Loudness Match on, or with lots of BASS. The gold **PRO** badge means the Pro Limiter is running; a grey **BASIC** badge means this page didn't allow it, and the simpler backup limiter is protecting you instead. |
 | **IN / OUT meters** | Peak level going in and coming out. |
 | **Track loudness / PLR** | An estimate of loudness (LUFS) and dynamics (PLR = peak minus loudness; small number = squashed track). |
 
@@ -57,7 +59,7 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge-main` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.7.0) with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.14.0) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?
@@ -84,7 +86,8 @@ Same steps, with two small differences:
 5. Click **Bypass** now and then to compare with the original.
 6. Want it to stay open while you watch? Click **FLOAT**.
 7. Small speakers or car? Open the **BASS** tab, click **BASS IN**, pick your speaker size and raise **Sub** until the bass feels right.
-8. Car test: click **CAR CHECK** (and **ROAD NOISE** if you like). Then press **Bypass** on and off. Do the vocals and the kick drum still come through? Then the song works in the car.
+8. Old or quiet uploads? Click **AUTO MATCH**, pick **SPEAKER** or **CAR**, and wait 4 seconds. The **AUTO** tab shows what changed.
+9. Car test: click **CAR CHECK** (and **ROAD NOISE** if you like). Then press **Bypass** on and off. Do the vocals and the kick drum still come through? Then the song works in the car.
 
 Your settings are remembered for next time.
 
@@ -118,6 +121,7 @@ manifest.json            the extension's ID card for Chrome (Manifest V3); also 
 src/
   core/                  shared helpers: dB math, filters, settings, room presets, meters
   effects/               one folder per effect (see src/effects/README.md for the list and the rules)
+    mastering/           auto-match (listens, then gently fixes tone, dynamics and level)
     eq/                  tone-eq (room colour), user-eq (your 4 faders)
     dynamics/            compressor, punch, limiter, multiband
     reverb/              room-reverb
@@ -144,7 +148,7 @@ npx playwright install chromium
 node tests/run-tests.js
 ```
 
-Success looks like `All 32 tests passed` at the end. To test one effect only, add its name,
+Success looks like `All 68 tests passed` at the end. To test one effect only, add its name,
 for example `node tests/run-tests.js limiter`.
 
 Changelogs: the master [CHANGELOG.md](CHANGELOG.md) lists every release. Each effect folder also keeps

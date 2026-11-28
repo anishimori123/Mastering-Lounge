@@ -98,6 +98,13 @@ MLTest.add('Limiter', async (t) => {
     t.check('No overs on a very loud signal (true peak <= -1 dBTP)', tp <= -0.95 && s.peak <= 1,
       `true peak ${tp.toFixed(2)} dBTP, sample peak ${dB(s.peak).toFixed(2)} dBFS, GR ${eng.getMeters().limiterGr} dB`);
   }
+  // 5) The Limiter GR meter reads the Pro Limiter's own reduction: a tone 5 dB over the ceiling shows about -5 dB.
+  {
+    const { lim } = await through(true, (i) => Math.pow(10, 4 / 20) * Math.sin(2 * Math.PI * 1000 * i / SR), 1);
+    await new Promise((r) => setTimeout(r, 100)); // messages from the audio thread arrive a moment later
+    const gr = lim.reduction;
+    t.check('Limiter GR meter shows the Pro Limiter working', lim.mode === 'pro' && gr < -4 && gr > -6.5, `mode ${lim.mode}, GR meter ${Number(gr).toFixed(2)} dB`);
+  }
   {
     const { rendered } = await render({ enabled: true, preset: 'car', mix: 100, match: false, respect: false, carCheck: true, eqLF: 12 }, { gain: 4 }, 2);
     const s = stats(rendered, 0);

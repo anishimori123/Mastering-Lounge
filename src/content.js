@@ -88,6 +88,10 @@
       attach(e.target);
     }
   }, true);
+  // A new video started loading (YouTube reuses the same player): Auto Match listens again.
+  document.addEventListener('loadstart', (e) => {
+    if (e.target instanceof HTMLMediaElement && engine) engine.resetAutoMatch();
+  }, true);
   // A click or key press lets Chrome start audio, so try again then.
   ['pointerdown', 'keydown'].forEach((type) => {
     document.addEventListener(type, () => {
@@ -221,6 +225,11 @@
         console.warn('[Mastering Lounge] floating window failed:', err);
         sendResponse({ ok: false, error: String(err) });
       }
+      return;
+    }
+    if (msg && msg.type === 'ml:relisten') {
+      if (engine) engine.resetAutoMatch();
+      sendResponse({ ok: true });
       return;
     }
     if (!msg || msg.type !== 'ml:status') return;

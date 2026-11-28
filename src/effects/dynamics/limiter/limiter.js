@@ -85,7 +85,9 @@
         channelCount: 2, channelCountMode: 'explicit', channelInterpretation: 'speakers'
       });
       node.port.onmessage = (e) => {
-        if (typeof e.data.grDb === 'number') api.grDb = e.data.grDb;
+        // Meter ballistics: jump to any deeper reduction, then fall back over about 0.3 s, so short
+        // catches are not missed between two looks of the plug-in window.
+        if (typeof e.data.grDb === 'number') api.grDb = Math.min(e.data.grDb, api.grDb * 0.85);
         if (typeof e.data.latency === 'number') api.latency = e.data.latency / ctx.sampleRate;
       };
       node.port.postMessage({ ceilingDb: CEILING_DB });

@@ -1,50 +1,98 @@
 /*
- * Effect: Compressor (shared by the room "glue", Punch and the Car room's bands)
+ * Effect: Compressor (shared by the room "glue", Punch, the Car room's bands and Auto Match)
  * Category: Dynamics
  *
- *   in ─ Chrome DynamicsCompressor ─ undo hidden make-up gain ─ make-up ─ out
+ *   in ─ PRO compressor (AudioWorklet, compressor-worklet.js) ─ make-up ─ out
  *
- * Chrome's compressor secretly adds make-up gain and looks ahead 6 ms.
- * We take the make-up back out, so the compressor only turns things down,
- * and anything running next to it must wait COMPRESSOR_LOOKAHEAD to stay lined up.
+ *   PRO: our own feed-forward compressor: smooth knee, sidechain high-pass (bass doesn't pump the mix),
+ *        PEAK or RMS detector, optional auto release, no hidden make-up gain, 6 ms look-ahead.
+ *   BASIC (fallback until PRO has loaded, or if a page blocks it): Chrome's DynamicsCompressor,
+ *        with its hidden make-up gain taken back out.
+ *
+ * Both delay the sound by exactly COMPRESSOR_LOOKAHEAD (6 ms), so anything running next to a
+ * compressor waits the same 6 ms and stays lined up, whichever one is running.
  */
 (function (ML) {
   'use strict';
-  const { gain, dbToGain, autoMakeupDb, setParam } = ML.core.dsp;
+  const { gain, dbToGain, autoMakeupDb, setParam, fadeExact } = ML.core.dsp;
+  const WORKLET = 'src/effects/dynamics/compressor/compressor-worklet.js';
+
+  /** Resolves once the PRO compressor code is loaded for this audio context (or failed: then BASIC stays). */
+  function ready(ctx) {
+    return ML.core.worklet.load(ctx, WORKLET).then(() => 'pro', () => 'basic');
+  }
 
   /**
-   * @param opts {threshold, ratio, attack (s), release (s), knee, makeupDb}
+   * @param opts {threshold, ratio, attack (s), release (s), knee, makeupDb,
+   *              detector: 'peak' | 'rms' (default 'peak'), scHpf: sidechain high-pass Hz (default 0 = off),
+   *              autoRelease: true/false, pro: true/false (default true)}
    */
   function create(ctx, opts) {
-    opts = opts || {};
+    opts = Object.assign({ detector: 'peak', scHpf: 0, autoRelease: false, pro: true }, opts || {});
+    const input = gain(ctx, 1);
+    const makeup = gain(ctx, 1);
+
+    // BASIC: Chrome's compressor
     const node = ctx.createDynamicsCompressor();
     const trim = gain(ctx, 1);
-    const makeup = gain(ctx, 1);
-    node.connect(trim).connect(makeup);
-    if (opts.knee !== undefined) node.knee.value = opts.knee;
+    const basicG = gain(ctx, 1);
+    input.connect(node).connect(trim).connect(basicG).connect(makeup);
 
+    let pro = null; // the AudioWorkletNode, once loaded
+    const params = { threshold: -24, ratio: 12, attack: 0.003, release: 0.25, knee: 30 }; // Chrome's defaults
     const api = {
-      input: node,
+      input,
       output: makeup,
       node,
-      get reduction() { return node.reduction; },
+      mode: opts.pro ? 'loading' : 'basic',
+      grDb: 0,
+      get reduction() { return api.mode === 'pro' ? api.grDb : node.reduction; },
       /** Any of: threshold, ratio, attack, release (seconds), knee, makeupDb. */
       set(p, instant, timeConstant) {
         const s = (param, v) => setParam(ctx, param, v, instant, timeConstant);
-        if (p.threshold !== undefined) s(node.threshold, p.threshold);
-        if (p.ratio !== undefined) s(node.ratio, p.ratio);
-        if (p.attack !== undefined) s(node.attack, p.attack);
-        if (p.release !== undefined) s(node.release, p.release);
-        if (p.knee !== undefined) s(node.knee, p.knee);
-        const thr = p.threshold !== undefined ? p.threshold : node.threshold.value;
-        const ratio = p.ratio !== undefined ? p.ratio : node.ratio.value;
-        s(trim.gain, dbToGain(-autoMakeupDb(thr, ratio)));
+        for (const k of ['threshold', 'ratio', 'attack', 'release', 'knee']) {
+          if (p[k] === undefined) continue;
+          params[k] = p[k];
+          s(node[k], p[k]);
+          if (pro) s(pro.parameters.get(k), p[k]);
+        }
+        // Chrome's hidden make-up gain only exists in BASIC mode
+        s(trim.gain, dbToGain(-autoMakeupDb(params.threshold, params.ratio)));
         if (p.makeupDb !== undefined) s(makeup.gain, dbToGain(p.makeupDb));
-      }
+      },
+      ready: null
     };
-    if (opts.threshold !== undefined) api.set(opts, true);
+    if (opts.knee !== undefined) node.knee.value = opts.knee;
+    if (opts.threshold !== undefined || opts.knee !== undefined) api.set(opts, true);
+
+    if (!opts.pro) { api.ready = Promise.resolve('basic'); return api; }
+    api.ready = ML.core.worklet.load(ctx, WORKLET).then(() => {
+      pro = new AudioWorkletNode(ctx, 'ml-pro-compressor', {
+        numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2],
+        channelCount: 2, channelCountMode: 'explicit', channelInterpretation: 'speakers'
+      });
+      for (const k of Object.keys(params)) pro.parameters.get(k).value = params[k];
+      pro.parameters.get('scHpf').value = opts.scHpf || 0;
+      pro.parameters.get('rms').value = opts.detector === 'rms' ? 1 : 0;
+      pro.parameters.get('autoRelease').value = opts.autoRelease ? 1 : 0;
+      pro.port.onmessage = (e) => { if (typeof e.data.grDb === 'number') api.grDb = e.data.grDb; };
+      const proG = gain(ctx, 0);
+      input.connect(pro).connect(proG).connect(makeup);
+      const instant = ctx.currentTime === 0;
+      fadeExact(ctx, proG.gain, 1, instant, 0.05);
+      fadeExact(ctx, basicG.gain, 0, instant, 0.05);
+      const unplug = () => { try { input.disconnect(node); } catch (_) { /* already */ } };
+      if (instant) unplug(); else setTimeout(unplug, 200);
+      api.mode = 'pro';
+      api.proNode = pro;
+      return 'pro';
+    }).catch((err) => {
+      api.mode = 'basic';
+      api.error = String(err && err.message || err);
+      return 'basic';
+    });
     return api;
   }
 
-  ML.effects.compressor = { create };
+  ML.effects.compressor = { create, ready, WORKLET };
 })((typeof window !== 'undefined' ? window : globalThis).MasteringLounge);

@@ -2,9 +2,9 @@
  * Chain: Car Enhancer (the Car room's "wow")
  * Category: Chain (built only from other effects, no DSP of its own)
  *
- *   in ─ Bass Enhancer ─ Multiband ─┬─ low ─ Mono ──────────────────┐
- *                                   └─ mid + high ─┬─ Width 1.25 ───┤ out
- *                                                  └─ Exciter ──────┘
+ *   in ─ Bass Enhancer ─ Multiband ─┬─ low ─ Mono ───────────────────────────────┐
+ *                                   └─ mid + high ─┬─ Width 1.25 above 500 Hz ───┤ out
+ *                                                  └─ Exciter ───────────────────┘
  *
  * Uses: bass/bass-enhancer, dynamics/multiband, spatial/stereo, saturation/exciter.
  * Adds one compressor look-ahead (6 ms) of delay.
@@ -17,7 +17,7 @@
   function create(ctx) {
     const out = gain(ctx, 1);
     // Car door speakers: overtones from 100 Hz up, deep sub under 40 Hz removed (it only makes them distort).
-    const bass = E.bassEnhancer.create(ctx, { cutoff: 100, sub: 50, cutDeep: true });
+    const bass = E.bassEnhancer.create(ctx, { cutoff: 100, sub: 100, cutDeep: true, makeRoom: false });
     const mb = E.multiband.create(ctx);
     bass.output.connect(mb.input);
 
@@ -27,7 +27,7 @@
 
     const mh = gain(ctx, 1);
     mb.mid.connect(mh); mb.high.connect(mh);
-    const wide = E.stereo.width(ctx, 1.25);
+    const wide = E.stereo.width(ctx, 1.25, { from: 500 }); // wider above 500 Hz only; mono sum unchanged
     mh.connect(wide.input);
     wide.output.connect(out);
 

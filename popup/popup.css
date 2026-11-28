@@ -246,3 +246,31 @@ body.in-panel .plugin { border: 0; }
 .size-row span { width: 58px; }
 .size-row .size { flex: 1; }
 .size[aria-checked="true"] { background: linear-gradient(#5a4526, #3d2f1b); border-color: var(--brass); color: var(--brass-hi); }
+
+/* Auto Match + Output */
+.am-row { margin-top: -4px; align-items: stretch; }
+.am-row #autoMatch { flex: 1.1; }
+.out-switch { flex: 1; display: flex; gap: 0; }
+.out-switch .out { flex: 1; padding: 7px 2px; border-radius: 0; }
+.out-switch .out:first-child { border-radius: 3px 0 0 3px; }
+.out-switch .out:last-child { border-radius: 0 3px 3px 0; border-left: 0; }
+.out[aria-checked="true"] { background: linear-gradient(#5a4526, #3d2f1b); border-color: var(--brass); color: var(--brass-hi); }
+.auto[hidden] { display: none; }
+.auto { border-top: 1px solid var(--brass); margin: 0 10px; }
+.auto .section-head { padding-left: 0; padding-right: 0; }
+.auto .hint { margin: 4px 0 8px; }
+.auto.off .am-bars, .auto.off .am-facts { opacity: .45; }
+.am-state { font-size: 11px; color: var(--brass-hi); padding: 2px 0 4px; }
+.am-bars { display: flex; justify-content: space-around; padding: 2px 0; }
+.am-band { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 60px; }
+.am-band b { font: 600 11px ui-monospace, Consolas, monospace; color: var(--brass-hi); }
+.am-band span { font: 600 11px Georgia, serif; }
+.am-bar { position: relative; width: 12px; height: 54px; background: #0d0d0d; border: 1px solid #000; border-radius: 2px; }
+.am-bar::after { content: ""; position: absolute; left: -3px; right: -3px; top: 50%; height: 1px; background: var(--muted); }
+.am-bar i { position: absolute; left: 0; right: 0; height: 0; }
+.am-bar i.up { background: var(--brass); }
+.am-bar i.down { background: var(--blue); }
+.am-facts { display: grid; gap: 2px; padding: 4px 0; font-size: 11px; }
+.am-facts div { display: flex; justify-content: space-between; gap: 6px; }
+.am-facts span { color: var(--muted); }
+.am-facts b { font: 600 10.5px ui-monospace, Consolas, monospace; text-align: right; }

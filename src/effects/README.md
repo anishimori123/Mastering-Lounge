@@ -6,13 +6,14 @@ and a CHANGELOG (its own history).
 
 | Category | Effect | What it does |
 |---|---|---|
+| Mastering | [auto-match](mastering/auto-match/) | Listens to the song, then gently fixes tone, dynamics and level |
 | EQ | [tone-eq](eq/tone-eq/) | The room's colour |
 | EQ | [user-eq](eq/user-eq/) | Your 4 faders: Bass, Warmth, Presence, Air |
-| Dynamics | [compressor](dynamics/compressor/) | The basic compressor the others are built from |
+| Dynamics | [compressor](dynamics/compressor/) | Pro compressor (smooth knee, bass-safe sidechain) the others are built from |
 | Dynamics | [punch](dynamics/punch/) | Parallel ("New York") compression |
 | Dynamics | [limiter](dynamics/limiter/) | Pro true-peak limiter at the end (-1 dBTP), basic one as fallback |
 | Dynamics | [multiband](dynamics/multiband/) | 3-band compressor (Car room) |
-| Reverb | [room-reverb](reverb/room-reverb/) | Studio, Club, Hall and Car rooms |
+| Reverb | [room-reverb](reverb/room-reverb/) | Studio, Club, Hall and Car rooms (4-band tail: lows ring longer than highs) |
 | Bass | [bass-enhancer](bass/bass-enhancer/) | "Woofer sound without a woofer": pro overtone engine, BASS tab |
 | Spatial | [stereo](spatial/stereo/) | Stereo width and mono |
 | Saturation | [exciter](saturation/exciter/) | Sparkle and presence |
