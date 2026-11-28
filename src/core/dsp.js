@@ -1,3 +1,4 @@
+/* Mastering Lounge - Copyright © 2026 Atsushi Dupuri Nishimori. All rights reserved. See LICENSE. */
 /*
  * Mastering Lounge - shared DSP helpers (small building blocks every effect can use)
  */

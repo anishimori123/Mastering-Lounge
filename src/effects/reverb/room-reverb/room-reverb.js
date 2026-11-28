@@ -1,3 +1,4 @@
+/* Mastering Lounge - Copyright © 2026 Atsushi Dupuri Nishimori. All rights reserved. See LICENSE. */
 /*
  * Effect: Room Reverb (Studio, Club, Hall, Car rooms)
  * Category: Reverb

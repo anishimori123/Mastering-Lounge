@@ -1,3 +1,4 @@
+/* Mastering Lounge - Copyright © 2026 Atsushi Dupuri Nishimori. All rights reserved. See LICENSE. */
 /*
  * Effect: Auto Match (listens to the song, then gently fixes what is clearly off)
  * Category: Mastering

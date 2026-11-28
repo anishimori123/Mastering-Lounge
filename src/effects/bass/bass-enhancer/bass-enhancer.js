@@ -1,3 +1,4 @@
+/* Mastering Lounge - Copyright © 2026 Atsushi Dupuri Nishimori. All rights reserved. See LICENSE. */
 /*
  * Effect: Bass Enhancer ("woofer sound without a woofer": psychoacoustic bass)
  * Category: Bass

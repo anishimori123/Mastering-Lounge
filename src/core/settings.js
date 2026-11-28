@@ -1,3 +1,4 @@
+/* Mastering Lounge - Copyright © 2026 Atsushi Dupuri Nishimori. All rights reserved. See LICENSE. */
 /*
  * Mastering Lounge - settings (what the popup saves, what the engine reads)
  */

@@ -2,6 +2,8 @@
 
 Website: https://anishimori123.github.io/Mastering-Lounge/
 
+© 2026 Atsushi Dupuri Nishimori. All rights reserved. See [LICENSE](../LICENSE).
+
 This guide explains every button, knob, tab, badge and meter in the plug-in window, in plain words.
 You don't need to know anything about audio to use it.
 
