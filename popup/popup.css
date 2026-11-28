@@ -234,3 +234,6 @@ body.in-panel .plugin { border: 0; }
 #roadNoise[disabled] { opacity: .4; cursor: default; }
 .room { font-size: 12.5px; }
 #version { font-style: normal; color: var(--brass); }
+.lim-mode { font: 700 9px "Segoe UI", sans-serif; font-style: normal; letter-spacing: .06em; padding: 1px 4px; border-radius: 3px; color: #1b1408; background: var(--muted); }
+.lim-mode:empty { display: none; }
+.lim-mode[data-mode="pro"] { background: var(--brass); }

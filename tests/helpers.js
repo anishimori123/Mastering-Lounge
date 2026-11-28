@@ -56,6 +56,7 @@
     const input = ctx.createGain();
     src.connect(input);
     const eng = new window.MasteringLounge.LoungeEngine(ctx, input, ctx.destination);
+    await eng.ready; // the Pro Limiter loads its audio-thread code first
     eng.setSettings(settings);
     const step = 0.05;
     for (let t = step; t < seconds - step; t += step) {
