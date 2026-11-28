@@ -193,6 +193,12 @@ Simple: the **bar** is like a camera flash: it shows every single drum hit right
 Not the same red: the **OUT** meter on the left turning red means the *final output* is near the top, not the compressor.
 If OUT stays red, lower **Makeup**, **Punch** or the BASS **Sub**. The Pro Limiter stops real clipping either way, but constant red means it's working hard.
 
+**The orange warning dot.** You don't have to watch the meters all the time. The plug-in watches the last 10 seconds for you:
+- If the **GR needle** was in the red for more than half of that time, a small **orange dot** appears on the needle meter.
+- If the **Pro Limiter** had to pull the output down by 3 dB or more for more than a third of that time, an orange dot appears on the **OUT** meter.
+
+Hold your mouse over the meter with the dot. The hover text says what happened and what to try, with your current numbers (for example *Raise Threshold, now -40 dB, try -34 dB*). The dot goes away by itself about 10 seconds after you fix it. It never pops up or changes anything on its own.
+
 **What "ms" means on Attack and Release**
 
 ms = milliseconds. 1000 ms is 1 second, so 25 ms is very fast, faster than a blink, which takes about 100 to 150 ms.

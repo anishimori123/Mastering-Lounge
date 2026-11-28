@@ -2,9 +2,7 @@
 
 *The Gentleman's Room for your music.* · © 2026 Atsushi Alex Nishimori · [License](LICENSE)
 
-[![Real downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fanishimori123%2FMastering-Lounge%2Fmain%2Fdocs%2Fdownloads.json&style=flat-square)](https://github.com/anishimori123/Mastering-Lounge/releases) [![Latest version](https://img.shields.io/github/v/release/anishimori123/Mastering-Lounge?label=latest%20version&color=46c3ae&style=flat-square)](https://github.com/anishimori123/Mastering-Lounge/releases/latest)
-
-*The **real downloads** badge counts how many times other people downloaded `mastering-lounge.zip`, all versions added together. Our own test downloads from before counting started are taken off (the number is in [stats/downloads-baseline.json](stats/downloads-baseline.json)). It updates by itself every 6 hours. It counts downloads, not people: one person downloading twice counts 2. No personal data is collected. To try the extension yourself without adding to the count, use your local folder or the green **Code → Download ZIP** button, not the Download button on the website.*
+[![Latest version](https://img.shields.io/github/v/release/anishimori123/Mastering-Lounge?label=latest%20version&color=46c3ae&style=flat-square)](https://github.com/anishimori123/Mastering-Lounge/releases/latest)
 
 > ### 🌐 Website: **https://anishimori123.github.io/Mastering-Lounge/**
 > The easiest place to start. On the website you can:
@@ -72,7 +70,7 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.17.3) with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.17.4) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?

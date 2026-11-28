@@ -288,6 +288,10 @@ body.in-panel .plugin { border: 0; }
 .punch-bar .gr { height: 8px; }
 .punch-bar em { font: 9px ui-monospace, Consolas, monospace; font-style: normal; color: #6d665c; }
 .gr-peak { position: absolute; top: -1px; bottom: -1px; width: 2px; right: 0; background: #fff; opacity: 0; transition: opacity .2s; }
+.warn-dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #ff9a2e; box-shadow: 0 0 0 2px rgba(0,0,0,.6), 0 0 6px rgba(255,140,30,.8); pointer-events: none; }
+.punch-gr, .punch-bar, #outBox { position: relative; }
+#grWarn { left: 182px; top: 0; }
+#outWarn { right: 2px; top: -3px; z-index: 2; }
 .punch-gr { display: flex; align-items: center; gap: 10px; padding: 4px 0 8px; }
 .vu { width: 190px; height: 69px; display: block; border-radius: 4px; box-shadow: 0 0 0 2px #0b0a09, 0 0 0 3px #3d3832, 0 2px 8px rgba(0,0,0,.6); }
 .vu-read { display: flex; flex-direction: column; gap: 2px; }
