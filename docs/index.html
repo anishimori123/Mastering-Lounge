@@ -286,6 +286,16 @@
       <tr><td>Makeup dB</td><td>Volume knob for the squeezed copy only. <b>+dB = louder</b>, &minus;dB = quieter. +6 dB &asymp; twice the signal.</td><td>Post-compressor gain on the wet path. Set it near the usual GR (needle at ~6 dB &rarr; try +6 dB). Loudness Match keeps A/B fair and the Pro Limiter catches overs.</td></tr>
       <tr><td>RESET</td><td>Back to the start.</td><td>Punch 30%, &minus;24 dB, 4:1, 25 ms, 150 ms, 0 dB.</td></tr>
     </table></div>
+    <h3>Why two GR displays?</h3>
+    <p class="kid"><b>Simple:</b> the <b>bar</b> is a camera flash: it shows every drum hit right away. The <b>needle</b> is a thermometer: it moves slowly and shows how hard it squeezes overall, the way your ears feel it.</p>
+    <div class="tablewrap"><table class="explain">
+      <tr><th></th><th>GR bar (fast)</th><th>GR needle (slow)</th></tr>
+      <tr><td>Shows</td><td>Each single hit, with a 1 s peak line</td><td>The average squeeze your ears feel</td></tr>
+      <tr><td>Speed</td><td>Instant (~20 updates/s)</td><td>VU-style: ~0.1 s up, ~0.35 s down</td></tr>
+      <tr><td>Set with it</td><td>Threshold and Release: jump on each hit, fall back before the next</td><td>Ratio and overall amount</td></tr>
+      <tr><td>Warning</td><td>Never falls back between hits</td><td>Stays in the red instead of just flashing into it</td></tr>
+    </table></div>
+    <p class="small"><b>A quick red flash on big hits is OK. Staying red is a warning.</b> Fix it by raising Threshold, lowering Ratio, shortening Release a little, then lowering Punch. The OUT meter turning red is different: that's the final output, so lower Makeup, Punch or BASS Sub (the Pro Limiter still prevents clipping).</p>
     <h3>Downsides of overdoing it</h3>
     <p class="kid"><b>Simple:</b> heavy squeezing alone doesn't ruin the song, because Punch never touches the original, only the copy. It goes wrong when a heavily squeezed copy is also turned up loud. Think of seasoning: a pinch makes food better, a whole jar covers the real taste.</p>
     <div class="tablewrap"><table class="explain">

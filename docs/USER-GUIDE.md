@@ -171,6 +171,28 @@ Built in, with no knob:
 - **Peak detection with a hard knee**, so it reacts to drum hits, not the average level.
 - A **6 ms look-ahead**: the compressor sees hits a moment early, and the original is delayed the same amount so both stay in time.
 
+**Why two GR displays: the bar and the needle**
+
+They show the same squeeze, but at two different speeds, because your eyes need both.
+
+Simple: the **bar** is like a camera flash: it shows every single drum hit right away. The **needle** is like a thermometer: it moves slowly and shows how hard it is squeezing *overall*, the way your ears feel it over a few seconds.
+
+| | GR bar (fast) | GR needle (slow) |
+|---|---|---|
+| **Shows** | Each hit: how much that one kick or snare got squeezed | The average squeeze over time, what your ears feel |
+| **Speed** | Instant, about 20 updates a second. The white line holds the biggest hit for 1 s | Meter ballistics: about 0.1 s to swing up and 0.35 s to fall back, like a classic VU meter |
+| **Use it to set** | **Threshold** and **Release**: the bar should jump on each hit and fall back before the next one | **Ratio** and overall amount: how "squeezed" the whole song feels |
+| **Danger sign** | It never falls back to near 0 between hits, so it's always squeezing | The needle **stays** in the red (10 to 20) instead of only visiting it |
+
+**How to read them together**
+- **Bar jumps and falls, needle swings gently around 3 to 8:** a healthy punch.
+- **Bar jumps high on big hits, needle only flicks into the red now and then:** fine. A quick red flash on a big hit is OK.
+- **Needle sits in the red and barely moves, and the bar never drops:** too much. Fix it in this order: **raise Threshold** (less often), **lower Ratio** (softer), **shorten Release** a little (lets go between hits), then **lower Punch**.
+- **Bar barely moves, needle near 0:** almost no squeeze. Lower Threshold if you want more punch.
+
+Not the same red: the **OUT** meter on the left turning red means the *final output* is near the top, not the compressor.
+If OUT stays red, lower **Makeup**, **Punch** or the BASS **Sub**. The Pro Limiter stops real clipping either way, but constant red means it's working hard.
+
 **What "ms" means on Attack and Release**
 
 ms = milliseconds. 1000 ms is 1 second, so 25 ms is very fast, faster than a blink, which takes about 100 to 150 ms.
