@@ -13,7 +13,7 @@ and a CHANGELOG (its own history).
 | Dynamics | [limiter](dynamics/limiter/) | Pro true-peak limiter at the end (-1 dBTP), basic one as fallback |
 | Dynamics | [multiband](dynamics/multiband/) | 3-band compressor (Car room) |
 | Reverb | [room-reverb](reverb/room-reverb/) | Studio, Club, Hall and Car rooms |
-| Bass | [bass-enhancer](bass/bass-enhancer/) | "Woofer sound without a woofer" (psychoacoustic bass) |
+| Bass | [bass-enhancer](bass/bass-enhancer/) | "Woofer sound without a woofer": pro overtone engine, BASS tab |
 | Spatial | [stereo](spatial/stereo/) | Stereo width and mono |
 | Saturation | [exciter](saturation/exciter/) | Sparkle and presence |
 | Chain | [car-enhancer](chains/car-enhancer/) | The Car room's "wow" (bass enhancer + multiband + stereo + exciter) |

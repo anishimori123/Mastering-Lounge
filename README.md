@@ -20,7 +20,7 @@ YouTube video ─┬─ Bypass (untouched original) ─────────�
                ├─ Dry ──────────────────────────────────────────┐                   │
                └─ Room colour ─ Glue Comp ─┬─ direct ───────────┤                   │
                                            └─ Pre-delay ─ Room ─┘                   │
-       Mix (dry/wet) ─ Your EQ ─ Punch ─ Loudness Match ─ Pro Limiter ─ speakers
+       Mix (dry/wet) ─ Your EQ ─ Bass ─ Punch ─ Loudness Match ─ Pro Limiter ─ speakers
 ```
 
 | Control | What it does |
@@ -33,6 +33,7 @@ YouTube video ─┬─ Bypass (untouched original) ─────────�
 | **Status light** (top) | Green **IN THE LOUNGE** = the effect is working. Yellow = waiting (for a click, for sound, or bypassed). Grey = not connected. |
 | **Analyzer** | Live picture of the sound. Grey line = before (original). Gold area = after (what you hear). Blue line = your EQ. |
 | **EQ** (4 bands) | Bass (100 Hz), Warmth (400 Hz), Presence (2.5 kHz), Air (8 kHz). Drag a fader up to boost, down to cut (up to 12 dB). Double-click a fader to reset it. **FLAT** resets all. **EQ IN** turns it on/off. |
+| **BASS** (tab) | "Woofer sound without a woofer". It adds the overtones of deep bass notes, so your ear hears the bass even on small speakers that can't play it (car doors, Bluetooth, laptop). Click **BASS IN**, set **Sub** (how much), and pick your **Speakers**: TINY (phone, laptop), SMALL (car doors, Bluetooth) or MEDIUM (bookshelf). Works in every room. |
 | **Punch** | A parallel ("New York") compressor: it adds a squeezed copy on top of the original, so drums hit harder. Start with the **Punch** slider. Pro Tools style controls are under it: Threshold, Ratio, Attack, Release, Makeup, with a GR (gain reduction) meter. **COMP IN** turns it on/off. |
 | **FLOAT** | Opens the plug-in as a window on the YouTube page. Drag it by its top bar. **–** shrinks it, **✕** closes it (the sound keeps working). It remembers where you put it. |
 | **Loudness Match** | Keeps the volume the same with the effect on or off, so you judge the *sound*, not "louder = better". |
@@ -56,7 +57,7 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge-main` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.6.0) with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.7.0) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?
@@ -82,7 +83,8 @@ Same steps, with two small differences:
 4. Pick **Studio**, **Club** or **Hall**, and turn the **Mix** knob. **Hall** at 70% is the easiest one to hear.
 5. Click **Bypass** now and then to compare with the original.
 6. Want it to stay open while you watch? Click **FLOAT**.
-7. Car test: click **CAR CHECK** (and **ROAD NOISE** if you like). Then press **Bypass** on and off. Do the vocals and the kick drum still come through? Then the song works in the car.
+7. Small speakers or car? Open the **BASS** tab, click **BASS IN**, pick your speaker size and raise **Sub** until the bass feels right.
+8. Car test: click **CAR CHECK** (and **ROAD NOISE** if you like). Then press **Bypass** on and off. Do the vocals and the kick drum still come through? Then the song works in the car.
 
 Your settings are remembered for next time.
 
@@ -142,7 +144,7 @@ npx playwright install chromium
 node tests/run-tests.js
 ```
 
-Success looks like `All 26 tests passed` at the end. To test one effect only, add its name,
+Success looks like `All 32 tests passed` at the end. To test one effect only, add its name,
 for example `node tests/run-tests.js limiter`.
 
 Changelogs: the master [CHANGELOG.md](CHANGELOG.md) lists every release. Each effect folder also keeps

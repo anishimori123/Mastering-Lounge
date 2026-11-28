@@ -16,7 +16,8 @@
 
   function create(ctx) {
     const out = gain(ctx, 1);
-    const bass = E.bassEnhancer.create(ctx);
+    // Car door speakers: overtones from 100 Hz up, deep sub under 40 Hz removed (it only makes them distort).
+    const bass = E.bassEnhancer.create(ctx, { cutoff: 100, sub: 50, cutDeep: true });
     const mb = E.multiband.create(ctx);
     bass.output.connect(mb.input);
 
@@ -34,7 +35,7 @@
     mh.connect(ex.input);
     ex.output.connect(out);
 
-    return { input: bass.input, output: out, latency: COMPRESSOR_LOOKAHEAD, parts: { bass, mb, wide, ex } };
+    return { input: bass.input, output: out, latency: COMPRESSOR_LOOKAHEAD, ready: bass.ready, parts: { bass, mb, wide, ex } };
   }
 
   ML.effects.carEnhancer = { create };

@@ -15,13 +15,14 @@
  *          └─ Tone EQ ─ Glue Comp ─┬─ direct (or Car Enhancer) ────────┤                │
  *                                  └─ Room Reverb ─────────────────────┘                │
  *                                    Mix bus (dry/wet)                                  │
- *     ─ User EQ ─ Punch ─ Loudness Match ─ Limiter ──────────────────────────── Car Check ─ out
+ *     ─ User EQ ─ Bass ─ Punch ─ Loudness Match ─ Limiter ──────────────────────────── Car Check ─ out
  *
  *   effects/eq/tone-eq            the room's colour
  *   effects/dynamics/compressor   the room's glue (and the building block of Punch / Multiband)
  *   effects/chains/car-enhancer   Car room only: bass enhancer, multiband, stereo, exciter
  *   effects/reverb/room-reverb    the room itself
  *   effects/eq/user-eq            your 4 faders
+ *   effects/bass/bass-enhancer    "woofer without a woofer" (BASS tab; the Car room has its own)
  *   effects/dynamics/punch        parallel compression
  *   effects/dynamics/limiter      the safety net: Pro true-peak limiter, -1 dBTP (basic one as fallback)
  *   effects/monitor/car-check     hear it like car speakers (works in bypass too)
@@ -100,8 +101,12 @@
       this.userEq = E.userEq.create(ctx);
       this.mixBus.connect(this.userEq.input);
 
+      // Bass: "woofer without a woofer" (off until you turn it on in the BASS tab)
+      this.bass = E.bassEnhancer.create(ctx, { sub: 0 });
+      this.userEq.output.connect(this.bass.input);
+
       this.punch = E.punch.create(ctx);
-      this.userEq.output.connect(this.punch.input);
+      this.bass.output.connect(this.punch.input);
       this.punchBus = this.punch.output;
 
       this.matchGain = gain(ctx, 1);
@@ -136,7 +141,7 @@
       this.applyCarCheck(true);
 
       // Resolves when every effect that loads extra code (the Pro Limiter) is ready, or fell back.
-      this.ready = this.limiter.ready;
+      this.ready = Promise.all([this.limiter.ready, this.bass.ready, this.carEnhancer.ready]);
     }
 
     applyCarCheck(instant) {
@@ -176,6 +181,8 @@
       fadeExact(this.ctx, this.chainOut.gain, s.enabled ? 1 : 0, instant, 0.04);
       set(this.matchGain.gain, dbToGain(s.match ? this.matchDb : 0), 0.3);
       this.userEq.set(s, instant);
+      const size = E.bassEnhancer.SIZES[s.bassSize] || E.bassEnhancer.SIZES.small;
+      this.bass.set({ cutoff: size.cutoff, sub: s.bassSub, on: !!s.bassOn }, instant);
 
       // Punch compressor. "Respect the Master" also gives loud, dense tracks less punch.
       const num = (k) => clamp(Number(s[k]), COMP_RANGES[k].min, COMP_RANGES[k].max);
@@ -280,6 +287,7 @@
         matchDb: fin(this.settings.match ? this.matchDb : 0),
         limiterGr: fin(this.limiter.reduction),
         limiterMode: this.limiter.mode, // 'pro', 'basic' or 'loading'
+        bassMode: this.bass.mode,
         effectiveMix: Math.round(this.effectiveMix * 100),
         punchGr: fin(this.punch.reduction),
         effectivePunch: Math.round((this.effectivePunch || 0) * 100),

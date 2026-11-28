@@ -5,5 +5,6 @@ Changes to this effect only, newest first. Version = the Mastering Lounge releas
 
 | Version | Date | Time spent | What changed | Why |
 |---|---|---|---|---|
+| 0.7.0 | 2026-11-28 | (part of the bass release) | Uses the new pro bass engine (cutoff 100 Hz, Sub 50%, deep sub removed). | Same recipe, better overtones. |
 | 0.5.0 | 2026-11-28 | (part of the restructure) | Moved out of the old single `src/engine.js` into its own folder, with its own test file. Same sound as before (checked sample by sample). | One folder per effect, so each one can be upgraded on its own without breaking the others. |
 | 0.4.0 | 2026-11-28 | ~35 min (whole release) | First version. | Make a cheap car system sound "wow". |

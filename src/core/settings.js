@@ -4,7 +4,7 @@
 (function (ML) {
   'use strict';
 
-  const SETTINGS_VERSION = 3;
+  const SETTINGS_VERSION = 4;
   const DEFAULT_SETTINGS = {
     version: SETTINGS_VERSION,
     enabled: true, preset: 'studio', mix: 50, match: true, respect: true,
@@ -13,7 +13,9 @@
     punchOn: true, punch: 30,
     compThreshold: -24, compRatio: 4, compAttack: 25, compRelease: 150, compMakeup: 0,
     // Car check: hear the sound the way car speakers in a closed cabin play it.
-    carCheck: false, roadNoise: false
+    carCheck: false, roadNoise: false,
+    // Bass ("woofer without a woofer"): overtones so small speakers seem to play deep bass.
+    bassOn: false, bassSub: 50, bassSize: 'small'
   };
 
   // Ranges for the Punch compressor controls (used by the popup sliders too).

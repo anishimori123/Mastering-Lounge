@@ -95,6 +95,7 @@
       <div class="tabs" role="tablist">
         <button id="tabEq" class="tab" role="tab" aria-selected="true">EQ</button>
         <button id="tabPunch" class="tab" role="tab" aria-selected="false">PUNCH</button>
+        <button id="tabBass" class="tab" role="tab" aria-selected="false">BASS</button>
       </div>
       <section class="eq">
         <div class="section-head">
@@ -125,6 +126,27 @@
         <div id="compControls" class="comp-controls"></div>
         <p class="hint">Punch adds a squeezed copy on top of the original, so drums hit harder without losing the original's dynamics.</p>
       </section>
+      <section class="bass" hidden>
+        <div class="section-head">
+          <span>BASS ENHANCER <i id="bassMode" class="lim-mode"></i></span>
+          <span class="eq-btns">
+            <button id="bassOn" class="pt-btn lamp small" aria-pressed="false" title="Turn the bass enhancer on or off">BASS IN</button>
+          </span>
+        </div>
+        <div class="punch-main">
+          <label for="bassSub">Sub</label>
+          <input id="bassSub" type="range" min="0" max="100" step="1">
+          <b id="bassSubVal">50%</b>
+        </div>
+        <div class="size-row" role="radiogroup" aria-label="Speaker size">
+          <span>Speakers</span>
+          <button class="pt-btn small size" data-size="tiny" role="radio" title="Phone or laptop: no real bass under 180 Hz">TINY</button>
+          <button class="pt-btn small size" data-size="small" role="radio" title="Car door speakers or Bluetooth: no real bass under 120 Hz">SMALL</button>
+          <button class="pt-btn small size" data-size="medium" role="radio" title="Bookshelf speakers: no real bass under 80 Hz">MEDIUM</button>
+        </div>
+        <p id="sizeHint" class="hint"></p>
+        <p class="hint">Adds the overtones of deep bass notes, so your ear "hears" the bass even on speakers that can't play it. Pick the size of the speakers you are listening on.</p>
+      </section>
     </div><!-- /col-right -->
     </div><!-- /columns -->
 
@@ -136,6 +158,8 @@
   <script src="../src/core/settings.js"></script>
   <script src="../src/core/presets.js"></script>
   <script src="../src/effects/eq/user-eq/user-eq.js"></script>
+  <script src="../src/core/worklet.js"></script>
+  <script src="../src/effects/bass/bass-enhancer/bass-enhancer.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
