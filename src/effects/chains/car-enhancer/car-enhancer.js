@@ -17,7 +17,7 @@
   function create(ctx) {
     const out = gain(ctx, 1);
     // Car door speakers: overtones from 100 Hz up, deep sub under 40 Hz removed (it only makes them distort).
-    const bass = E.bassEnhancer.create(ctx, { cutoff: 100, sub: 50, cutDeep: true });
+    const bass = E.bassEnhancer.create(ctx, { cutoff: 100, sub: 100, cutDeep: true, makeRoom: false });
     const mb = E.multiband.create(ctx);
     bass.output.connect(mb.input);
 

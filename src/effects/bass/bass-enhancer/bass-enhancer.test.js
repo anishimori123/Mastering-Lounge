@@ -97,4 +97,35 @@ MLTest.add('Bass Enhancer', async (t) => {
     const h = (r) => (goertzel(r, 150, SR) + goertzel(r, 200, SR)) / goertzel(r, 50, SR);
     t.check('BASS tab adds overtones in any room', h(on) > 0.3 && h(on) > h(off) * 100, `150+200 Hz vs 50 Hz: off ${dB(h(off))} dB, on ${dB(h(on))} dB`);
   }
+  // 9) Headroom: a moderate Sub adds bass you hear, not extra peaks (that is what made PC speakers overdrive).
+  {
+    const tones = [[55, 0.25], [82, 0.2], [440, 0.15]];
+    const peakDb = (r) => { let p = 0; for (let i = from; i < r.length; i++) p = Math.max(p, Math.abs(r[i])); return 20 * Math.log10(p); };
+    const dry = await through({ cutoff: 80, sub: 0 }, tones);
+    const rows = [];
+    let worst = -99;
+    for (const size of ['small', 'medium', 'large']) {
+      const { r } = await through({ cutoff: ML.BASS_SIZES[size].cutoff, sub: 30 }, tones);
+      const up = peakDb(r) - peakDb(dry.r); worst = Math.max(worst, up);
+      rows.push(`${size} ${up >= 0 ? '+' : ''}${up.toFixed(1)} dB`);
+    }
+    t.check('Sub 30%: peaks grow less than 1 dB (no overdrive)', worst < 1, 'peak change: ' + rows.join(', '));
+  }
+
+  // 10) Clean at a moderate Sub: two bass notes make no growl in the midrange (600 Hz - 1 kHz).
+  {
+    const { r } = await through({ cutoff: 80, sub: 30 }, [[45, 0.3], [62, 0.3]]);
+    let mid = 0; for (let f = 600; f <= 1000; f += 20) mid = Math.max(mid, goertzel(r, f, from));
+    const fund = goertzel(r, 45, from);
+    t.check('Sub 30%: no growl in the midrange with two bass notes', 20 * Math.log10(mid / fund) < -40, `loudest 600 Hz-1 kHz: ${dB(mid / fund)} dB`);
+  }
+
+  // 11) The Sub knob is gentle at the low end and smooth all the way up; there is a LARGE size.
+  {
+    const g = [0, 10, 20, 30, 50, 75, 100].map((p) => ML.effects.bassEnhancer.subGain(p));
+    const rising = g.every((v, i) => i === 0 || v > g[i - 1]);
+    t.check('Sub knob: fine steps at the low end', rising && g[1] < 0.05 && g[3] < 0.2 && Math.abs(g[6] - 1) < 1e-9,
+      'overtone level: ' + [0, 10, 20, 30, 50, 75, 100].map((p, i) => `${p}% ${g[i].toFixed(2)}`).join(', '));
+    t.check('LARGE speaker size (woofer or subwoofer, 55 Hz)', ML.BASS_SIZES.large && ML.BASS_SIZES.large.cutoff === 55, JSON.stringify(ML.BASS_SIZES.large));
+  }
 });

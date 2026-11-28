@@ -4,8 +4,33 @@ Every version of Mastering Lounge, newest first.
 Time spent = rough working time for that version.
 This is the master log. Each effect in `src/effects/` also keeps its own CHANGELOG.md; entries here link to the effects they changed.
 
+## Progress
+
+```mermaid
+xychart-beta
+    title "Automatic tests passing"
+    x-axis ["0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1"]
+    y-axis "Tests" 0 --> 70
+    line [21, 26, 32, 41, 46, 51, 55, 60]
+```
+
+```mermaid
+xychart-beta
+    title "Total hours worked"
+    x-axis ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1"]
+    y-axis "Hours" 0 --> 10
+    line [1.0, 2.5, 3.2, 3.8, 3.8, 4.6, 5.6, 6.4, 7.2, 8.2, 8.7, 9.0, 9.4]
+```
+
+Top: how many automatic sound checks pass (they were first counted in 0.5.0, when each effect got its own tests).
+Bottom: total working time so far, adding up the "Time spent" column. Both charts are updated with every version.
+
+## Versions
+
 | Version | Date | Time spent | What changed | Why |
 |---|---|---|---|---|
+| 0.11.1 | 2026-11-28 | ~25 min (built with Claude) | **BASS fix: no more overdrive.** Sub 30% used to make bass peaks 3-5 dB louder (up to 8 dB at the default 50%). Now the overtones are scaled to the bass, the **Sub** knob has fine steps at the low end, and the bass the speaker can't play is turned down a little to make room. At Sub 30% peaks no longer grow. New **LARGE** speaker size (55 Hz, for speakers with a woofer). **Limiter GR** meter holds each catch for a moment so it is easier to see. Tests: 60 (5 new). Effects touched: [bass-enhancer](src/effects/bass/bass-enhancer/CHANGELOG.md), [car-enhancer](src/effects/chains/car-enhancer/CHANGELOG.md) (same sound), [limiter](src/effects/dynamics/limiter/CHANGELOG.md). | Reported in testing: on Bose PC speakers a little Sub already sounded overdriven, and the GR meter seemed not to move. |
+| 0.11.0 | 2026-11-28 | ~20 min (built with Claude) | **Pro EQ:** the Warmth and Presence faders use "proportional Q", like console EQs: small moves are broad and smooth, big moves are focused. The Analyzer curve shows it. Tests: 55 (4 new). Effects touched: [user-eq](src/effects/eq/user-eq/CHANGELOG.md). | Step 6 of the "Waves level" plan. |
 | 0.10.0 | 2026-11-28 | ~30 min (built with Claude) | **Pro Room Reverb:** every room's tail is now made in 4 frequency bands that each fade at their own speed, like a real room (Hall: 2.6 s in the bass, 1.6 s in the highs; before, almost the same everywhere). The tail builds up naturally and no longer gets cut short by a long fade. Tests: 51 (5 new). Effects touched: [room-reverb](src/effects/reverb/room-reverb/CHANGELOG.md). | Step 5 of the "Waves level" plan: rooms that sound warm and natural instead of metallic. |
 | 0.9.0 | 2026-11-28 | ~1 h (built with Claude) | **Pro Compressor** for every compressor in the Lounge (room glue, Punch, Car bands, Auto Match): our own AudioWorklet compressor with a smooth knee, a sidechain high-pass so bass doesn't pump the mix, PEAK/RMS detector, accurate ratio (4:1 measures 4:1), auto release, no hidden make-up gain, same 6 ms timing. **Pro Limiter** sharper: 8x true-peak detection, 3 ms look-ahead. Tests: 46 (5 new). Effects touched: [compressor](src/effects/dynamics/compressor/CHANGELOG.md), [limiter](src/effects/dynamics/limiter/CHANGELOG.md), [punch](src/effects/dynamics/punch/CHANGELOG.md), [multiband](src/effects/dynamics/multiband/CHANGELOG.md), [auto-match](src/effects/mastering/auto-match/CHANGELOG.md). | Step 4 of the "Waves level" plan: cleaner, more musical dynamics. A stress test also showed the limiter could under-read very bright peaks; fixed. |
 | 0.8.0 | 2026-11-28 | ~45 min (built with Claude) | **Auto Match** (new effect, new Mastering category): listens to each song for 4 seconds, compares it with a "good master" and gently fixes tone (bass, mud, presence, air), very uneven dynamics and low level. Well-mastered songs are left alone. New **AUTO MATCH** button, **SPEAKER | CAR** output switch and **AUTO** tab. Settings version 5. Tests: 41 (9 new). Effects touched: [auto-match](src/effects/mastering/auto-match/CHANGELOG.md). | Asked for: automatic adjustment per song, with a button, plus speaker and car modes. |
