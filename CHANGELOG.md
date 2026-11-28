@@ -4,22 +4,28 @@ Every version of Mastering Lounge, newest first.
 Time spent = rough working time for that version.
 This is the master log. Each effect in `src/effects/` also keeps its own CHANGELOG.md; entries here link to the effects they changed.
 
+## Download stats
+
+[![Real downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fanishimori123%2FMastering-Lounge%2Fmain%2Fdocs%2Fdownloads.json&style=flat-square)](https://github.com/anishimori123/Mastering-Lounge/releases)
+
+**Real downloads** = how many times other people downloaded `mastering-lounge.zip`, all versions added together. Our own test downloads from before counting started are taken off (the number is in [stats/downloads-baseline.json](stats/downloads-baseline.json)). It updates by itself every 6 hours (the *Count downloads* job). It counts downloads, not people: one person downloading twice counts 2. No personal data is collected. This number is only shown here, not on the website or the README front page. To try the extension yourself without adding to the count, use your local folder or the green **Code → Download ZIP** button, not the Download button on the website.
+
 ## Progress
 
 ```mermaid
 xychart-beta
     title "Automatic tests passing"
-    x-axis ["0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2", "0.15.3", "0.16.0", "0.16.1", "0.17.0", "0.17.1", "0.17.2", "0.17.3"]
+    x-axis ["0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2", "0.15.3", "0.16.0", "0.16.1", "0.17.0", "0.17.1", "0.17.2", "0.17.3", "0.17.4"]
     y-axis "Tests" 0 --> 80
-    line [21, 26, 32, 41, 46, 51, 55, 60, 63, 66, 68, 68, 68, 68, 68, 68, 68, 68, 75, 75, 75, 75]
+    line [21, 26, 32, 41, 46, 51, 55, 60, 63, 66, 68, 68, 68, 68, 68, 68, 68, 68, 75, 75, 75, 75, 75]
 ```
 
 ```mermaid
 xychart-beta
     title "Total hours worked"
-    x-axis ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2", "0.15.3", "0.16.0", "0.16.1", "0.17.0", "0.17.1", "0.17.2", "0.17.3"]
+    x-axis ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2", "0.15.3", "0.16.0", "0.16.1", "0.17.0", "0.17.1", "0.17.2", "0.17.3", "0.17.4"]
     y-axis "Hours" 0 --> 14
-    line [1.0, 2.5, 3.2, 3.8, 3.8, 4.6, 5.6, 6.4, 7.2, 8.2, 8.7, 9.0, 9.4, 9.7, 10.0, 10.3, 10.5, 10.9, 11.0, 11.2, 11.3, 11.6, 11.7, 12.3, 12.9, 13.2, 13.6]
+    line [1.0, 2.5, 3.2, 3.8, 3.8, 4.6, 5.6, 6.4, 7.2, 8.2, 8.7, 9.0, 9.4, 9.7, 10.0, 10.3, 10.5, 10.9, 11.0, 11.2, 11.3, 11.6, 11.7, 12.3, 12.9, 13.2, 13.6, 13.9]
 ```
 
 Top: how many automatic sound checks pass (they were first counted in 0.5.0, when each effect got its own tests).
@@ -29,6 +35,7 @@ Bottom: total working time so far, adding up the "Time spent" column. Both chart
 
 | Version | Date | Time spent | What changed | Why |
 |---|---|---|---|---|
+| 0.17.4 | 2026-11-28 | ~20 min (built with Claude) | **Smart warning dot.** The plug-in now watches the last 10 seconds of the meters. If the **GR needle** sat in the red for more than half of that time, a small orange dot appears on it, and its hover text says how long and what to try with your current numbers: raise Threshold (with a suggested value), lower Ratio, lower Punch. If the **Pro Limiter** pulled the output down 3 dB or more for more than a third of the time, a dot appears on the **OUT** meter with tips: lower Makeup, Punch or BASS Sub, turn down an EQ boost, or turn Loudness Match back on. The dot clears itself about 10 s after you fix it. No popups, and nothing changes on its own. **Download stats moved:** the real-downloads badge is no longer on the website or the README front page; it now lives at the top of this CHANGELOG. No sound changes. | Asked for: a hover explanation with suggestions when the meter is in the red too often; hide the download count from the public page (0 looked bad) but keep tracking it. |
 | 0.17.3 | 2026-11-28 | ~25 min (built with Claude) | **The PUNCH tab, explained.** Every Punch control now has two explanations, a simple one and a detailed engineer one, in the User Guide, on the website (new "The PUNCH tab, explained" section) and as hover help in the plug-in. It covers what **more ms / fewer ms** means for Attack and Release, what **+dB** means for Makeup (+6 dB is about twice the signal; set it near the usual GR), the built-in parts with no knob (60 Hz detector filter, peak detection, 6 ms look-ahead), starting points for laptop, PC speakers, car and headphones, and a **"Downsides of overdoing it"** section: heavy GR alone is normal for parallel compression, and the trouble comes when heavy GR is combined with a high Punch amount (pumping, flat dynamics, lost snap, crackle, tired ears, double-squeezing already-loud masters). Also explains **why there are two GR displays**: the fast bar shows each hit (set Threshold and Release with it), the slow needle shows the average squeeze your ears feel (Ratio and amount). A quick red flash is OK, but staying red is a warning, with fixes, and how OUT-meter red is different. No sound changes. | Asked for: explain each Punch control, simple and detailed, including ms, dB and the downsides of maxing out. |
 | 0.17.2 | 2026-11-28 | ~20 min (built with Claude) | **Your presets and settings now survive updates.** Before, the browser gave the extension a new ID whenever it was loaded from a different folder (for example a folder with a new name), and a new ID starts with empty storage, so saved presets seemed to disappear. Now the extension has a fixed ID (a public `key` in manifest.json), the same on every computer and in every folder. Checked in a real browser: loading from two different folders gave the same ID, and a saved preset and the Mix setting were still there. New, clearer update steps in the README, User Guide and website: paste the new files into your existing folder, click reload ↻, and never click Remove (Remove deletes the saved data). Also on the **PUNCH** tab: the fast **GR bar** is back above the needle meter, so you can see every hit. A white line holds the biggest squeeze for 1 second. The needle stays smooth. Note: this one update gives the extension its new fixed ID, so settings saved before 0.17.2 do not carry over. Export them first if you still have them. | Reported: "I did not see the saved one when I overwrote the files on my PC." Asked for: the GR bar back above the needle. |
 | 0.17.1 | 2026-11-28 | ~20 min (built with Claude) | **Vintage GR needle meter and pilot lamp.** The flat GR bar is now a backlit needle meter like on a vintage studio compressor: cream face, black scale from 0 to 20 dB spread like a classic VU meter, a red zone for very hard squeezing, a thin black needle that grabs in about 0.1 s and falls back in about 0.35 s, and a glass shine. The dB number sits beside it. It only draws while the PUNCH tab is open. **Vintage pilot lamp:** the green status light at the top is now a round jewel lamp with a chrome ring and a faceted amber lens. It glows amber when the Lounge is working, glows dimly while waiting, and goes dark when bypassed or not connected. Also: the downloads badge now counts **real downloads** only (see the row below). No sound changes. | Asked for: a vintage-style needle meter for Punch GR, and a vintage lamp for the status light. |

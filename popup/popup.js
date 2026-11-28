@@ -223,6 +223,42 @@
   }
   requestAnimationFrame(drawVu);
 
+  // ---------- Smart hints: is a meter in the red too often? ----------
+  // Looks at the last 10 seconds (200 readings, one every 50 ms). If the GR needle sat in the red
+  // (10 dB or more) for over half of that time, or the Pro Limiter had to pull the output down by
+  // 3 dB or more for over a third of it (the OUT meter is held at the ceiling then), a small dot appears and the hover text says what to change.
+  const RED_WINDOW = 200;
+  const redHist = { gr: [], out: [] };
+  const HINT_NORMAL = {};
+  function redShare(list, on) { list.push(on ? 1 : 0); if (list.length > RED_WINDOW) list.shift(); return list.reduce((a, b) => a + b, 0) / RED_WINDOW; }
+  function setHint(el, dot, warn, text) {
+    if (!el) return;
+    if (!(el.id in HINT_NORMAL)) HINT_NORMAL[el.id] = el.title;
+    el.title = warn ? text + '\n\n' + HINT_NORMAL[el.id] : HINT_NORMAL[el.id];
+    if (dot) dot.hidden = !warn;
+  }
+  function watchRed(grRed, outRed, s) {
+    const g = redShare(redHist.gr, grRed), o = redShare(redHist.out, outRed);
+    const secs = (x) => Math.round(x * 10);
+    const grWarn = g > 0.5;
+    const grText = `\u26A0 Squeezing hard most of the time: the GR needle was in the red for ${secs(g)} of the last 10 seconds.\n` +
+      `Try one of these, then listen with COMP IN on and off:\n` +
+      `\u2022 Raise Threshold (now ${Math.round(s.compThreshold)} dB, try ${Math.min(0, Math.round(s.compThreshold) + 6)} dB): it squeezes less often.\n` +
+      `\u2022 Lower Ratio (now ${Number(s.compRatio).toFixed(1)}:1, try ${Math.max(1.5, s.compRatio - 1.5).toFixed(1)}:1): a softer squeeze.\n` +
+      `\u2022 Lower Punch (now ${Math.round(s.punch)}%): less of the squeezed copy.\n` +
+      `A quick red flash on big hits is fine. Staying red can sound flat and pumpy.`;
+    setHint($('punchGrBox'), $('grWarn'), grWarn, grText);
+    setHint($('punchBarBox'), null, grWarn, grText); // one dot (on the needle) is enough
+    const outWarn = o > 0.35;
+    const outText = `\u26A0 Hitting the ceiling a lot: the Pro Limiter pulled the output down 3 dB or more for ${secs(o)} of the last 10 seconds.\n` +
+      `Nothing clips (the Pro Limiter catches it), but it can sound flatter. Try one of these:\n` +
+      `\u2022 Lower Makeup on the PUNCH tab (now ${Number(s.compMakeup).toFixed(1)} dB)\n` +
+      `\u2022 Lower Punch (now ${Math.round(s.punch)}%) or BASS Sub${s.bassOn ? ' (now ' + Math.round(s.bassSub) + '%)' : ''}\n` +
+      `\u2022 Turn down an EQ boost${s.match ? '' : ', or turn Loudness Match back on'}`;
+    setHint($('outBox'), $('outWarn'), outWarn, outText);
+  }
+  function clearRed() { redHist.gr.length = 0; redHist.out.length = 0; }
+
   // The fast GR bar above the needle: it jumps with every hit, and a white line holds the biggest
   // squeeze for 1 second, then slides back.
   let pbPeak = 0, pbPeakT = 0;
@@ -473,6 +509,7 @@
         meter('mOut', 'vOut', 'out', null);
         $('mGr').style.width = '0%'; $('rGr').textContent = '0.0 dB';
         vuTarget = 0; $('rPunchGr').textContent = '0.0 dB'; punchBar(0);
+        clearRed(); watchRed(false, false, settings);
         $('effMix').textContent = '';
       } else if (m) {
         meter('mIn', 'vIn', 'inn', m.inPeakDb);
@@ -504,6 +541,7 @@
         $('rPunchGr').textContent = pgr.toFixed(1) + ' dB';
         vuTarget = settings.punchOn ? -pgr : 0;
         punchBar(settings.punchOn ? -pgr : 0);
+        watchRed(settings.punchOn && vuNeedle >= 10, gr <= -3, settings);
         $('effMix').textContent = settings.respect && m.backoff > 0 ? 'actual mix ' + m.effectiveMix + '%' : '';
       } else {
         meter('mIn', 'vIn', 'inn', null);
