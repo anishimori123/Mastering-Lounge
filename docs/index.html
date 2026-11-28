@@ -62,6 +62,8 @@
   .explain th { color: var(--brass-hi); font-weight: 600; background: var(--panel-2); }
   .explain td:first-child { white-space: nowrap; font-weight: 600; color: var(--text); }
   .explain td { color: var(--muted); }
+  .feedback-box { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 18px; padding: 18px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .feedback-box .small { margin: 0; flex: 1 1 320px; }
   /* Jump menu: a sticky list on the left on wide screens, a scrolling row of chips on smaller ones */
   .toc { position: sticky; top: 60px; z-index: 4; background: rgba(20,17,13,.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
   .toc-title { display: none; }
@@ -173,6 +175,7 @@
     <a href="#punch-guide">The PUNCH tab, explained</a>
     <a href="#screens">Screenshots</a>
     <a href="#install">Install (free)</a>
+    <a href="#feedback">Feedback</a>
     <a href="#license">License</a>
   </div>
 </div>
@@ -552,6 +555,17 @@
       </div>
     </div>
     <p class="small" style="margin-top:20px">Then open a YouTube music video, click the bow tie, and press <b>Bypass</b> to compare. Every control is explained in the <a href="https://github.com/anishimori123/Mastering-Lounge/blob/main/docs/USER-GUIDE.md">User Guide</a>.</p>
+  </div>
+</section>
+
+<section id="feedback">
+  <div class="wrap">
+    <h2>Feedback</h2>
+    <p class="intro">Using Mastering Lounge? I'd love to hear from you: what you like, what you'd change, and anything that sounds or works wrong. Every message is read, and good ideas make it into the next version.</p>
+    <div class="feedback-box">
+      <a class="btn" href="https://github.com/anishimori123/Mastering-Lounge/issues/new?template=feedback.yml" target="_blank" rel="noopener">Send feedback</a>
+      <p class="small">It opens a short form on GitHub (free; you need a free GitHub account). Feedback there is <b>public</b>, so please don't include private details. You can also <a href="https://github.com/anishimori123/Mastering-Lounge/issues" target="_blank" rel="noopener">see what others have said</a>.</p>
+    </div>
   </div>
 </section>
 

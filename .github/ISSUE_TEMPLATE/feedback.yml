@@ -1,0 +1,52 @@
+name: Feedback
+description: Tell the maker what you think of Mastering Lounge. Ideas, praise and problems are all welcome.
+title: "Feedback: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying Mastering Lounge! Everything you write here is **public**, so please don't include passwords, emails or other private details.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of feedback is this?
+      options:
+        - I like something
+        - An idea or wish
+        - Something sounds wrong
+        - Something doesn't work (a bug)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Your feedback
+      description: As short or as long as you like.
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: Where do you listen? (optional)
+      multiple: true
+      options:
+        - Laptop speakers
+        - Desktop / PC speakers
+        - Headphones or earbuds
+        - Bluetooth speaker
+        - Car
+  - type: input
+    id: version
+    attributes:
+      label: Version (optional)
+      description: The number under the title in the plug-in, for example v0.17.5.
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser (optional)
+      options:
+        - Chrome
+        - Edge
+        - Other
