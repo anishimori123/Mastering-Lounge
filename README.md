@@ -2,7 +2,7 @@
 
 *The Gentleman's Room for your music.*
 
-A free Chrome (and Edge) extension that gives YouTube audio a "room": **Studio**, **Club** or **Hall**,
+A free Chrome (and Edge) extension that gives YouTube audio a "room": **Studio**, **Club**, **Hall** or **Car**,
 plus a 4-band **EQ** and a **Punch** compressor.
 It works like a plug-in on an insert in Pro Tools: pick a room, turn the **Mix** knob, and
 A/B it with **Bypass**. It is built to be polite to the original mastering.
@@ -25,7 +25,9 @@ YouTube video ─┬─ Bypass (untouched original) ─────────�
 
 | Control | What it does |
 |---|---|
-| **Studio / Club / Hall** | Picks the room. Each one has its own EQ colour, gentle "glue" compression and reverb. The rooms are made by the extension itself (no downloaded sound files). |
+| **Studio / Club / Hall / Car** | Picks the room. Each one has its own EQ colour, gentle "glue" compression and reverb. The rooms are made by the extension itself (no downloaded sound files). |
+| **Car** (room) | Windows up, system on: deep tight sub (40-70 Hz), less mud at 250 Hz, vocals lifted at 3 kHz, a short cabin sound and punchy compression. |
+| **Car check** | The producer's "drive around the block" test, without the car. It makes your speakers or headphones sound like car speakers in a closed car: cabin bass build-up, door-speaker colour, dull tweeters, narrower stereo. It also works with **Bypass**, so you can car-test the original song. **Road noise** adds quiet highway rumble. A real car is still the final test, but this catches most problems early. |
 | **Mix knob** | 0% = original sound, 100% = full room sound. Drag up/down. Hold **Ctrl** while dragging for fine moves. **Alt+click** or double-click resets it to 35%. Arrow keys and mouse wheel work too. |
 | **Bypass** | Instantly hear the original, untouched sound. Click again to come back. While bypassed, the meters stop and a blue **BYPASSED** sign covers them. |
 | **Status light** (top) | Green **IN THE LOUNGE** = the effect is working. Yellow = waiting (for a click, for sound, or bypassed). Grey = not connected. |
@@ -54,7 +56,7 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge-main` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.2.0) with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.3.0) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?
@@ -80,6 +82,7 @@ Same steps, with two small differences:
 4. Pick **Studio**, **Club** or **Hall**, and turn the **Mix** knob. **Hall** at 70% is the easiest one to hear.
 5. Click **Bypass** now and then to compare with the original.
 6. Want it to stay open while you watch? Click **FLOAT**.
+7. Car test: click **CAR CHECK** (and **ROAD NOISE** if you like). Then press **Bypass** on and off. Do the vocals and the kick drum still come through? Then the song works in the car.
 
 Your settings are remembered for next time.
 

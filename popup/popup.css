@@ -228,3 +228,8 @@ body.in-panel .plugin { border: 0; }
 .punch.off .punch-main, .punch.off .comp-controls { opacity: .45; }
 .pt-btn { white-space: nowrap; }
 .punch-gr b { width: 64px; }
+
+.car-row { margin-top: -4px; }
+.pt-btn.car[aria-pressed="true"] { background: linear-gradient(#e46a4f, #a83a26); color: #fff; }
+#roadNoise[disabled] { opacity: .4; cursor: default; }
+.room { font-size: 12.5px; }

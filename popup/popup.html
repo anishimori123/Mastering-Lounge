@@ -32,6 +32,7 @@
       <button class="room" data-preset="studio" role="radio">Studio</button>
       <button class="room" data-preset="club" role="radio">Club</button>
       <button class="room" data-preset="hall" role="radio">Hall</button>
+      <button class="room" data-preset="car" role="radio">Car</button>
     </section>
     <p id="blurb" class="blurb"></p>
 
@@ -66,6 +67,10 @@
     <section class="switches">
       <button id="match" class="pt-btn lamp" aria-pressed="true" title="Keeps the volume the same with the effect on or off, so you judge the sound, not the loudness.">LOUDNESS MATCH</button>
       <button id="respect" class="pt-btn lamp" aria-pressed="true" title="Uses less effect on tracks that are already loud and dense, so the original mastering is respected.">RESPECT THE MASTER</button>
+    </section>
+    <section class="switches car-row">
+      <button id="carCheck" class="pt-btn lamp car" aria-pressed="false" title="Listen like you're in a car: car speakers, cabin bass, narrow stereo. Works with Bypass too, so you can car-test the original.">&#128663; CAR CHECK</button>
+      <button id="roadNoise" class="pt-btn lamp car" aria-pressed="false" title="Adds quiet highway noise (only while Car check is on)">ROAD NOISE</button>
     </section>
 
     <section class="readouts">
