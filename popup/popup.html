@@ -73,6 +73,14 @@
       <button id="roadNoise" class="pt-btn lamp car" aria-pressed="false" title="Adds quiet highway noise (only while Car check is on)">ROAD NOISE</button>
     </section>
 
+    <section class="switches am-row">
+      <button id="autoMatch" class="pt-btn lamp" aria-pressed="false" title="Listens to the song for 4 seconds, then gently fixes its tone, dynamics and level. Details in the AUTO tab.">AUTO MATCH</button>
+      <span class="out-switch" role="radiogroup" aria-label="Output">
+        <button class="pt-btn out" data-output="speaker" role="radio" title="Laptop, Bluetooth speakers, headphones">SPEAKER</button>
+        <button class="pt-btn out" data-output="car" role="radio" title="Listening in the car">CAR</button>
+      </span>
+    </section>
+
     <section class="readouts">
       <div><span>Track loudness</span><b id="rLufs">&ndash;</b></div>
       <div><span>Dynamics (PLR)</span><b id="rPlr">&ndash;</b></div>
@@ -96,6 +104,7 @@
         <button id="tabEq" class="tab" role="tab" aria-selected="true">EQ</button>
         <button id="tabPunch" class="tab" role="tab" aria-selected="false">PUNCH</button>
         <button id="tabBass" class="tab" role="tab" aria-selected="false">BASS</button>
+        <button id="tabAuto" class="tab" role="tab" aria-selected="false">AUTO</button>
       </div>
       <section class="eq">
         <div class="section-head">
@@ -146,6 +155,28 @@
         </div>
         <p id="sizeHint" class="hint"></p>
         <p class="hint">Adds the overtones of deep bass notes, so your ear "hears" the bass even on speakers that can't play it. Pick the size of the speakers you are listening on.</p>
+      </section>
+      <section class="auto" hidden>
+        <div class="section-head">
+          <span>AUTO MATCH</span>
+          <span class="eq-btns">
+            <button id="amAgain" class="pt-btn small" title="Forget this song and listen again">LISTEN AGAIN</button>
+            <button id="amOn" class="pt-btn lamp small" aria-pressed="false" title="Turn Auto Match on or off">MATCH IN</button>
+          </span>
+        </div>
+        <div id="amState" class="am-state">Off</div>
+        <div class="am-bars">
+          <div class="am-band"><b id="amLow">0.0</b><div class="am-bar"><i id="amBarLow"></i></div><span>Bass</span></div>
+          <div class="am-band"><b id="amMud">0.0</b><div class="am-bar"><i id="amBarMud"></i></div><span>Mud</span></div>
+          <div class="am-band"><b id="amPresence">0.0</b><div class="am-bar"><i id="amBarPresence"></i></div><span>Presence</span></div>
+          <div class="am-band"><b id="amAir">0.0</b><div class="am-bar"><i id="amBarAir"></i></div><span>Air</span></div>
+        </div>
+        <div class="am-facts">
+          <div><span>Top end</span><b id="amTop">&ndash;</b></div>
+          <div><span>Dynamics</span><b id="amDyn">&ndash;</b></div>
+          <div><span>Level</span><b id="amLevel">&ndash;</b></div>
+        </div>
+        <p class="hint">Listens for 4 seconds, compares with a "good master", and gently fixes only what is clearly off. Well-mastered songs get almost nothing. Pick SPEAKER or CAR under the knob.</p>
       </section>
     </div><!-- /col-right -->
     </div><!-- /columns -->

@@ -110,7 +110,7 @@
 
   // ---------- tabs ----------
   function showTab(which) {
-    for (const [tab, sec] of [['tabEq', 'eq'], ['tabPunch', 'punch'], ['tabBass', 'bass']]) {
+    for (const [tab, sec] of [['tabEq', 'eq'], ['tabPunch', 'punch'], ['tabBass', 'bass'], ['tabAuto', 'auto']]) {
       $(tab).setAttribute('aria-selected', String(which === sec));
       document.querySelector('.' + sec).hidden = which !== sec;
     }
@@ -118,6 +118,37 @@
   $('tabEq').addEventListener('click', () => showTab('eq'));
   $('tabPunch').addEventListener('click', () => showTab('punch'));
   $('tabBass').addEventListener('click', () => showTab('bass'));
+  $('tabAuto').addEventListener('click', () => showTab('auto'));
+
+  // ---------- Auto Match + Output ----------
+  $('autoMatch').addEventListener('click', () => save({ autoMatch: !settings.autoMatch }));
+  $('amOn').addEventListener('click', () => save({ autoMatch: !settings.autoMatch }));
+  $('amAgain').addEventListener('click', () => {
+    if (tabId !== null) chrome.tabs.sendMessage(tabId, { type: 'ml:relisten' }, () => void chrome.runtime.lastError);
+  });
+  document.querySelectorAll('.out').forEach((btn) => {
+    btn.addEventListener('click', () => save({ output: btn.dataset.output }));
+  });
+  function renderAuto(r) {
+    const sgn = (v) => (v > 0 ? '+' : '') + v.toFixed(1);
+    if (!r || r.state === 'off') { $('amState').textContent = settings.autoMatch ? 'Waiting for music…' : 'Off. Click AUTO MATCH to turn it on.'; }
+    else if (r.state === 'listening') $('amState').textContent = `Listening… ${Math.round(r.progress * 100)}%`;
+    else $('amState').textContent = `Matched for ${r.output === 'car' ? 'CAR' : 'SPEAKER'}. Still listening, gently.`;
+    const eq = r && r.state !== 'off' ? r.eq : { low: 0, mud: 0, presence: 0, air: 0 };
+    for (const [k, id] of [['low', 'Low'], ['mud', 'Mud'], ['presence', 'Presence'], ['air', 'Air']]) {
+      const v = eq[k] || 0;
+      $('am' + id).textContent = sgn(v);
+      const bar = $('amBar' + id);
+      const h = Math.min(50, Math.abs(v) / 4 * 50);
+      bar.style.height = h + '%';
+      bar.style.top = v >= 0 ? (50 - h) + '%' : '50%';
+      bar.className = v >= 0 ? 'up' : 'down';
+    }
+    const ready = r && r.state === 'matched';
+    $('amTop').textContent = !ready || !r.cutoffHz ? '–' : r.limited ? `cut at ${(r.cutoffHz / 1000).toFixed(1)} kHz (old or low-quality upload)` : `full (${(r.cutoffHz / 1000).toFixed(1)} kHz)`;
+    $('amDyn').textContent = !ready || r.plr === null ? '–' : r.ratio > 1.01 ? `very uneven (PLR ${r.plr.toFixed(1)} dB): gentle ${r.ratio.toFixed(1)}:1` : `fine (PLR ${r.plr.toFixed(1)} dB)`;
+    $('amLevel').textContent = !ready ? '–' : r.levelDb > 0.05 ? `${sgn(r.levelDb)} dB (quiet song lifted)` : 'no change';
+  }
 
   // ---------- Bass ("woofer without a woofer") ----------
   $('bassOn').addEventListener('click', () => save({ bassOn: !settings.bassOn }));
@@ -204,6 +235,10 @@
       if (document.activeElement !== compInputs[k]) compInputs[k].value = settings[k];
       $('cv-' + k).textContent = fmtComp(k, Number(settings[k]));
     });
+    $('autoMatch').setAttribute('aria-pressed', String(!!settings.autoMatch));
+    $('amOn').setAttribute('aria-pressed', String(!!settings.autoMatch));
+    document.querySelectorAll('.out').forEach((btn) => btn.setAttribute('aria-checked', String(btn.dataset.output === settings.output)));
+    document.querySelector('.auto').classList.toggle('off', !settings.autoMatch);
     $('bassOn').setAttribute('aria-pressed', String(!!settings.bassOn));
     document.querySelector('.bass').classList.toggle('off', !settings.bassOn);
     if (document.activeElement !== $('bassSub')) $('bassSub').value = settings.bassSub;
@@ -341,6 +376,7 @@
         const gr = Math.min(0, m.limiterGr || 0);
         $('rGr').textContent = gr.toFixed(1) + ' dB';
         $('mGr').style.width = Math.min(100, (-gr / 12) * 100) + '%';
+        renderAuto(m.autoMatch);
         const bm = $('bassMode');
         if (bm && m.bassMode && bm.dataset.mode !== m.bassMode) {
           bm.dataset.mode = m.bassMode;

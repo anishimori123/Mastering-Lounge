@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Mastering Lounge",
   "short_name": "Lounge",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "A gentleman's room for your music: Studio, Club and Hall rooms for YouTube audio, with loudness match and a safety limiter.",
   "icons": {
     "16": "icons/icon16.png",
@@ -56,6 +56,7 @@
         "src/effects/bass/bass-enhancer/bass-enhancer.js",
         "src/effects/chains/car-enhancer/car-enhancer.js",
         "src/effects/monitor/car-check/car-check.js",
+        "src/effects/mastering/auto-match/auto-match.js",
         "src/engine.js",
         "src/content.js"
       ],

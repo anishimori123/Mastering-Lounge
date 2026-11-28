@@ -6,6 +6,7 @@ and a CHANGELOG (its own history).
 
 | Category | Effect | What it does |
 |---|---|---|
+| Mastering | [auto-match](mastering/auto-match/) | Listens to the song, then gently fixes tone, dynamics and level |
 | EQ | [tone-eq](eq/tone-eq/) | The room's colour |
 | EQ | [user-eq](eq/user-eq/) | Your 4 faders: Bass, Warmth, Presence, Air |
 | Dynamics | [compressor](dynamics/compressor/) | The basic compressor the others are built from |
