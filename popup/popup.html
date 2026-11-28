@@ -38,19 +38,38 @@
     <p id="blurb" class="blurb"></p>
 
     <section class="console">
-      <div class="meter-col">
-        <div class="meter"><div id="mIn" class="meter-fill"></div></div>
-        <span class="meter-label">IN</span>
-        <span id="vIn" class="meter-val">-inf</span>
+      <div class="meter-bank" aria-label="Level meters">
+        <div class="mscale" id="mScale" aria-hidden="true"></div>
+        <div class="mch">
+          <div class="meter"><div id="mIn" class="meter-fill"></div><div id="pIn" class="meter-peak"></div></div>
+          <span class="meter-label">IN</span>
+          <span id="vIn" class="meter-val">-inf</span>
+        </div>
+        <div class="mch">
+          <div class="meter"><div id="mOut" class="meter-fill"></div><div id="pOut" class="meter-peak"></div></div>
+          <span class="meter-label">OUT</span>
+          <span id="vOut" class="meter-val">-inf</span>
+        </div>
       </div>
 
       <div class="knob-col">
         <div id="knob" class="knob" role="slider" tabindex="0" aria-label="Mix" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35">
           <svg viewBox="0 0 120 120">
-            <path id="knobTrack" class="knob-track"/>
-            <path id="knobArc" class="knob-arc"/>
-            <circle cx="60" cy="60" r="36" class="knob-cap"/>
-            <line id="knobPointer" x1="60" y1="60" x2="60" y2="30" class="knob-pointer"/>
+            <defs>
+              <radialGradient id="capShine" cx="42%" cy="35%" r="70%">
+                <stop offset="0" stop-color="#3a3a3a"/>
+                <stop offset="0.55" stop-color="#151515"/>
+                <stop offset="1" stop-color="#050505"/>
+              </radialGradient>
+            </defs>
+            <g id="knobScale" class="knob-scale"></g>
+            <circle cx="60" cy="61.5" r="34" class="knob-shadow"/>
+            <g id="knobRot">
+              <g id="knobRidges" class="knob-ridges"></g>
+              <circle cx="60" cy="60" r="29.5" class="knob-cap"/>
+              <circle cx="60" cy="60" r="25" class="knob-face"/>
+              <line x1="60" y1="52" x2="60" y2="28" class="knob-pointer"/>
+            </g>
           </svg>
         </div>
         <div class="knob-label">MIX <span id="mixVal">35%</span></div>
@@ -58,11 +77,6 @@
         <div id="effMix" class="knob-eff"></div>
       </div>
 
-      <div class="meter-col">
-        <div class="meter"><div id="mOut" class="meter-fill"></div></div>
-        <span class="meter-label">OUT</span>
-        <span id="vOut" class="meter-val">-inf</span>
-      </div>
     </section>
 
     <section class="switches">

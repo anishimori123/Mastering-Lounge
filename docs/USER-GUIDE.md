@@ -69,10 +69,11 @@ The **FLOAT** window on a YouTube page:
 | **Club** | Warm low end, a bit of room. Late night at the bar. |
 | **Hall** | A big concert hall. Long, smooth, open. Lows ring longer than highs, like a real hall. |
 | **Car** | Makes small car speakers sound big: bass you feel, clear vocals, wide top. |
-| **MIX knob** | How much room you hear. 0% = only the original, 100% = only the room. Drag it up or down. Start around 50%. |
+| **MIX knob** | How much room you hear, on a printed 0 to 10 scale (0 = only the original, 10 = only the room; the exact % is shown under it). Drag it up or down, or use the mouse wheel. Double-click or Alt+click to go back to the start value. Start around 5. |
 | **"actual mix"** (small text under the knob) | Shows how much room you really get after **Respect the Master** has backed off. |
-| **IN meter** (left bar) | How loud the song is coming in. |
-| **OUT meter** (right bar) | How loud it's going out to your speakers. |
+| **IN meter** | How loud the song is coming in. The scale on the left goes from 0 dB (the top, the loudest possible) down to -60 dB. |
+| **OUT meter** | How loud it's going out to your speakers. Green-blue is normal; yellow and red at the very top mean it's close to the maximum. |
+| **Peak line** (thin white line on each meter) | Shows the loudest moment of the last 1.5 seconds, then slowly falls. |
 
 ---
 
