@@ -2,18 +2,22 @@
 
 *The Gentleman's Room for your music.*
 
+> ### 🌐 Website: **https://anishimori123.github.io/Mastering-Lounge/**
+> The easiest place to start. On the website you can:
+> - **Download the latest version** with one click (always the newest one).
+> - Follow simple **install steps** for Chrome and Edge.
+> - See **what every tool does**, explained like a mastering engineer and a producer would, with screenshots.
+
 A free Chrome (and Edge) extension that gives YouTube audio a "room": **Studio**, **Club**, **Hall** or **Car**,
 plus a 4-band **EQ** and a **Punch** compressor.
 It works like a plug-in on an insert in Pro Tools: pick a room, turn the **Mix** knob, and
 A/B it with **Bypass**. It is built to be polite to the original mastering.
 
-![The Mastering Lounge plug-in window](docs/screenshot.png)
+![The Mastering Lounge plug-in window](docs/images/main-eq.png)
 
 Click **FLOAT** and it becomes a window you can drag anywhere on the YouTube page, like a plug-in window:
 
-![The floating plug-in window on a YouTube page](docs/floating-window.png)
-
-**Website and download: https://anishimori123.github.io/Mastering-Lounge/**
+![The floating plug-in window on a YouTube page](docs/images/floating-window.png)
 
 **New here? Read the [User Guide](docs/USER-GUIDE.md): every button, knob, tab and meter explained in plain words.**
 
@@ -63,7 +67,7 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.15.0) with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.15.1) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?
