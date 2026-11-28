@@ -2,6 +2,10 @@
 
 *The Gentleman's Room for your music.* · © 2026 Atsushi Alex Nishimori · [License](LICENSE)
 
+[![Total downloads](https://img.shields.io/github/downloads/anishimori123/Mastering-Lounge/total?label=downloads&color=c9a45c&style=flat-square)](https://github.com/anishimori123/Mastering-Lounge/releases) [![Latest version](https://img.shields.io/github/v/release/anishimori123/Mastering-Lounge?label=latest%20version&color=46c3ae&style=flat-square)](https://github.com/anishimori123/Mastering-Lounge/releases/latest)
+
+*The **downloads** badge counts every time someone downloaded `mastering-lounge.zip`, from every version added together. It updates by itself (it can lag up to about an hour). It counts downloads, not people: if one person downloads twice, it counts 2. No personal data is collected.*
+
 > ### 🌐 Website: **https://anishimori123.github.io/Mastering-Lounge/**
 > The easiest place to start. On the website you can:
 > - **Download the latest version** with one click (always the newest one).
