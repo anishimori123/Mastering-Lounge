@@ -1,32 +1,72 @@
 # Bass Enhancer
 
-**Category:** Bass · **Code:** [`bass-enhancer.js`](bass-enhancer.js) · **History:** [CHANGELOG.md](CHANGELOG.md)
+**Category:** Bass · **Code:** [`bass-enhancer.js`](bass-enhancer.js), [`bass-enhancer-worklet.js`](bass-enhancer-worklet.js) · **History:** [CHANGELOG.md](CHANGELOG.md)
 
-Psychoacoustic bass, the idea behind Waves MaxxBass: your ear "hears" a deep note from its overtones, so small speakers seem to play bass they physically can't. This is the "woofer sound without a woofer".
+"Woofer sound without a woofer." Small speakers (phones, laptops, car doors, Bluetooth) can't play deep bass.
+But when your ear hears the *overtones* of a deep note (2x, 3x, 4x its frequency), your brain fills in the note
+itself. This is called the "missing fundamental", and it's the trick behind psychoacoustic bass plug-ins.
+This effect makes those overtones from the song's own bass.
 
 ## Signal flow
 
 ```
-in ─┬─ high-pass 40 Hz (cheap speakers can't play deeper; it only makes them distort) ─┐
-    └─ 40-120 Hz ─ drive ─ |x| (harmonics, no fundamental) ─ keep 100-400 Hz ─ level ─┴─ out
+in ─┬─ original (untouched; Car room: deep sub < 40 Hz removed) ───────────────────────────┐
+    └─ bass band (30 Hz .. 1.2 x cutoff) ─ harmonic engine ─ keep cutoff .. 4 x cutoff ─ Sub ─┴─ out
 ```
 
-## Controls
+**Cutoff** = where the speakers run out of bass:
 
-`harmonicsDb` (default -6 dB).
+| Speakers | Cutoff | For |
+|---|---|---|
+| TINY | 180 Hz | phone, laptop |
+| SMALL | 120 Hz | car door speakers, Bluetooth speakers |
+| MEDIUM | 80 Hz | bookshelf speakers |
+
+## The harmonic engine (PRO)
+
+Runs on the audio thread (AudioWorklet), written from scratch:
+
+1. **Envelope:** the loudest point of the bass over the last 25 ms (one wave of a 40 Hz note), smoothed.
+2. **Normalise:** the bass is divided by its envelope, so the wave always swings between -1 and +1.
+3. **Chebyshev polynomials** turn that wave into exact overtones: T2 gives 2x, T3 3x, T4 4x, T5 5x
+   (weights 0.6 / 0.45 / 0.25 / 0.12, a falling series like a real bass instrument).
+4. **Multiply back by the envelope**, so the overtones follow the original bass: a soft kick stays soft and a
+   hard 808 hits hard. The recipe doesn't change with level, so loud notes don't get extra fizz.
+
+If the page doesn't allow AudioWorklets, it falls back to the **BASIC** engine (a full-wave rectifier, |x|),
+which makes only the even overtones. The BASS tab shows a **PRO** or **BASIC** badge.
+
+## Measured (from `bass-enhancer.test.js`)
+
+| Test | Old (v0.6) | Now |
+|---|---|---|
+| 3x overtone (150 Hz) from a 50 Hz note | -105 dB (missing) | **-0.9 dB** |
+| Overtone balance, soft vs loud note | n/a | **identical (0.0 dB difference)** |
+| Fizz above 1 kHz with two bass notes | n/a | **-85 dB** |
+| BASS off | n/a | **bit-identical** to no effect |
+
+## Controls (BASS tab)
+
+- **BASS IN**: on/off (off by default). Moving the Sub slider turns it on.
+- **Sub**: how loud the overtones are, 0-100% (double-click resets to 50%).
+- **Speakers**: TINY / SMALL / MEDIUM (sets the cutoff above).
+
+Settings: `bassOn`, `bassSub`, `bassSize`. Code: `create(ctx, { cutoff, sub, cutDeep, pro })`, `set({ cutoff, sub, on })`.
 
 ## Used by
 
-Car Enhancer chain.
+- The engine: a global insert after your EQ (BASS tab), in every room.
+- Car Enhancer chain (Car room): its own copy at 100 Hz, Sub 50%, deep sub removed.
 
 ## Known limits
 
-One fixed band and amount. The harmonics are not followed by their own dynamics control.
+- The overtones are mono (bass is mono anyway).
+- With the Car room *and* the BASS tab on, there are two enhancers. That's fine, but turn Sub down if it's too much.
 
 ## Next
 
-**Planned upgrade (after the limiter):** a "Sub" amount knob, a choice of speaker size (where the bass starts to fall off), and smoother harmonics.
+The Speaker / Car output switch (coming with Auto Match) will pick the speaker size for you.
 
 ## Tests
 
-`bass-enhancer.test.js` (run `node tests/run-tests.js bass-enhancer`)
+`bass-enhancer.test.js` (run `node tests/run-tests.js bass`)

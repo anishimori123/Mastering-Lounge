@@ -110,13 +110,22 @@
 
   // ---------- tabs ----------
   function showTab(which) {
-    $('tabEq').setAttribute('aria-selected', String(which === 'eq'));
-    $('tabPunch').setAttribute('aria-selected', String(which === 'punch'));
-    document.querySelector('.eq').hidden = which !== 'eq';
-    document.querySelector('.punch').hidden = which !== 'punch';
+    for (const [tab, sec] of [['tabEq', 'eq'], ['tabPunch', 'punch'], ['tabBass', 'bass']]) {
+      $(tab).setAttribute('aria-selected', String(which === sec));
+      document.querySelector('.' + sec).hidden = which !== sec;
+    }
   }
   $('tabEq').addEventListener('click', () => showTab('eq'));
   $('tabPunch').addEventListener('click', () => showTab('punch'));
+  $('tabBass').addEventListener('click', () => showTab('bass'));
+
+  // ---------- Bass ("woofer without a woofer") ----------
+  $('bassOn').addEventListener('click', () => save({ bassOn: !settings.bassOn }));
+  $('bassSub').addEventListener('input', () => save({ bassSub: Number($('bassSub').value), bassOn: true }));
+  $('bassSub').addEventListener('dblclick', () => save({ bassSub: ML.DEFAULT_SETTINGS.bassSub }));
+  document.querySelectorAll('.size').forEach((btn) => {
+    btn.addEventListener('click', () => save({ bassSize: btn.dataset.size }));
+  });
 
   // ---------- Punch compressor ----------
   $('punch').addEventListener('input', () => save({ punch: Number($('punch').value) }));
@@ -195,6 +204,14 @@
       if (document.activeElement !== compInputs[k]) compInputs[k].value = settings[k];
       $('cv-' + k).textContent = fmtComp(k, Number(settings[k]));
     });
+    $('bassOn').setAttribute('aria-pressed', String(!!settings.bassOn));
+    document.querySelector('.bass').classList.toggle('off', !settings.bassOn);
+    if (document.activeElement !== $('bassSub')) $('bassSub').value = settings.bassSub;
+    $('bassSubVal').textContent = Math.round(settings.bassSub) + '%';
+    const sizes = ML.BASS_SIZES || {};
+    document.querySelectorAll('.size').forEach((btn) => btn.setAttribute('aria-checked', String(btn.dataset.size === settings.bassSize)));
+    const sz = sizes[settings.bassSize];
+    $('sizeHint').textContent = sz ? `${sz.label} (${sz.hint}): overtones start at ${sz.cutoff} Hz.` : '';
     drawKnob(settings.mix);
     drawSpectrum();
   }
@@ -324,6 +341,12 @@
         const gr = Math.min(0, m.limiterGr || 0);
         $('rGr').textContent = gr.toFixed(1) + ' dB';
         $('mGr').style.width = Math.min(100, (-gr / 12) * 100) + '%';
+        const bm = $('bassMode');
+        if (bm && m.bassMode && bm.dataset.mode !== m.bassMode) {
+          bm.dataset.mode = m.bassMode;
+          bm.textContent = m.bassMode === 'pro' ? 'PRO' : m.bassMode === 'basic' ? 'BASIC' : '...';
+          bm.title = m.bassMode === 'pro' ? 'Pro bass engine: level-following overtones 2x to 5x' : 'Basic bass engine (this page did not allow the pro one)';
+        }
         // Which limiter is running: PRO (true-peak, -1 dBTP) or BASIC (fallback if this page blocks it)
         const lm = $('limMode');
         if (lm && m.limiterMode && lm.dataset.mode !== m.limiterMode) {

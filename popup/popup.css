@@ -237,3 +237,12 @@ body.in-panel .plugin { border: 0; }
 .lim-mode { font: 700 9px "Segoe UI", sans-serif; font-style: normal; letter-spacing: .06em; padding: 1px 4px; border-radius: 3px; color: #1b1408; background: var(--muted); }
 .lim-mode:empty { display: none; }
 .lim-mode[data-mode="pro"] { background: var(--brass); }
+.bass[hidden] { display: none; }
+.bass { border-top: 1px solid var(--brass); margin: 0 10px; }
+.bass .section-head { padding-left: 0; padding-right: 0; }
+.bass .hint { margin: 4px 0 8px; }
+.bass.off .punch-main, .bass.off .size-row { opacity: .45; }
+.size-row { display: flex; align-items: center; gap: 6px; padding: 4px 0 2px; font-size: 11px; color: var(--muted); }
+.size-row span { width: 58px; }
+.size-row .size { flex: 1; }
+.size[aria-checked="true"] { background: linear-gradient(#5a4526, #3d2f1b); border-color: var(--brass); color: var(--brass-hi); }
