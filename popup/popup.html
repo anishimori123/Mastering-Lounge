@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Mastering Lounge</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="plugin">
+    <!-- Pro Tools style plug-in header -->
+    <header class="titlebar">
+      <span class="slot">INSERT A</span>
+      <span class="titlebar-name">Mastering Lounge</span>
+      <button id="bypass" class="pt-btn bypass" title="Bypass: hear the original sound (A/B compare)" aria-pressed="false">BYPASS</button>
+    </header>
+
+    <section class="brand">
+      <svg class="bowtie" viewBox="0 0 64 32" aria-hidden="true"><path d="M2 3 L28 13 Q32 11 36 13 L62 3 Q66 16 62 29 L36 19 Q32 21 28 19 L2 29 Q-2 16 2 3Z"/></svg>
+      <h1>Mastering Lounge</h1>
+      <p class="motto">The Gentleman's Room &middot; Est. 2026</p>
+    </section>
+
+    <section class="rooms" role="radiogroup" aria-label="Room preset">
+      <button class="room" data-preset="studio" role="radio">Studio</button>
+      <button class="room" data-preset="club" role="radio">Club</button>
+      <button class="room" data-preset="hall" role="radio">Hall</button>
+    </section>
+    <p id="blurb" class="blurb"></p>
+
+    <section class="console">
+      <div class="meter-col">
+        <div class="meter"><div id="mIn" class="meter-fill"></div></div>
+        <span class="meter-label">IN</span>
+        <span id="vIn" class="meter-val">-inf</span>
+      </div>
+
+      <div class="knob-col">
+        <div id="knob" class="knob" role="slider" tabindex="0" aria-label="Mix" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35">
+          <svg viewBox="0 0 120 120">
+            <path id="knobTrack" class="knob-track"/>
+            <path id="knobArc" class="knob-arc"/>
+            <circle cx="60" cy="60" r="36" class="knob-cap"/>
+            <line id="knobPointer" x1="60" y1="60" x2="60" y2="30" class="knob-pointer"/>
+          </svg>
+        </div>
+        <div class="knob-label">MIX <span id="mixVal">35%</span></div>
+        <div class="knob-sub">DRY &larr; &rarr; WET</div>
+        <div id="effMix" class="knob-eff"></div>
+      </div>
+
+      <div class="meter-col">
+        <div class="meter"><div id="mOut" class="meter-fill"></div></div>
+        <span class="meter-label">OUT</span>
+        <span id="vOut" class="meter-val">-inf</span>
+      </div>
+    </section>
+
+    <section class="switches">
+      <button id="match" class="pt-btn lamp" aria-pressed="true" title="Keeps the volume the same with the effect on or off, so you judge the sound, not the loudness.">LOUDNESS MATCH</button>
+      <button id="respect" class="pt-btn lamp" aria-pressed="true" title="Uses less effect on tracks that are already loud and dense, so the original mastering is respected.">RESPECT THE MASTER</button>
+    </section>
+
+    <section class="readouts">
+      <div><span>Track loudness</span><b id="rLufs">&ndash;</b></div>
+      <div><span>Dynamics (PLR)</span><b id="rPlr">&ndash;</b></div>
+      <div><span>Back-off</span><b id="rBack">&ndash;</b></div>
+      <div><span>Match gain</span><b id="rMatch">&ndash;</b></div>
+      <div class="gr-row"><span>Limiter GR</span><div class="gr"><div id="mGr" class="gr-fill"></div></div><b id="rGr">0.0 dB</b></div>
+    </section>
+
+    <footer id="status" class="status">Connecting&hellip;</footer>
+  </div>
+  <script src="../src/engine.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

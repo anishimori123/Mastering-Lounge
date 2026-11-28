@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Mastering Lounge",
+  "short_name": "Lounge",
+  "version": "0.1.0",
+  "description": "A gentleman's room for your music: Studio, Club and Hall rooms for YouTube audio, with loudness match and a safety limiter.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Mastering Lounge",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*", "https://music.youtube.com/*", "https://m.youtube.com/*"],
+      "js": ["src/engine.js", "src/content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
