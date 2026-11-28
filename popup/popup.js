@@ -223,6 +223,20 @@
   }
   requestAnimationFrame(drawVu);
 
+  // The fast GR bar above the needle: it jumps with every hit, and a white line holds the biggest
+  // squeeze for 1 second, then slides back.
+  let pbPeak = 0, pbPeakT = 0;
+  function punchBar(gr) {
+    const now = performance.now();
+    if (gr >= pbPeak) { pbPeak = gr; pbPeakT = now; }
+    else if (now - pbPeakT > 1000) pbPeak = Math.max(gr, pbPeak - 0.4);
+    const pct = (v) => Math.min(100, (v / VU_MAX) * 100);
+    $('mPunchGr').style.width = pct(gr) + '%';
+    const p = $('pPunchGr');
+    p.style.right = 'calc(' + pct(pbPeak) + '% - 2px)';
+    p.style.opacity = pbPeak > 0.2 ? '1' : '0';
+  }
+
   // ---------- Punch compressor ----------
   $('punch').addEventListener('input', () => save({ punch: Number($('punch').value) }));
   $('punch').addEventListener('dblclick', () => save({ punch: ML.DEFAULT_SETTINGS.punch }));
@@ -448,7 +462,7 @@
         meter('mIn', 'vIn', 'inn', null);
         meter('mOut', 'vOut', 'out', null);
         $('mGr').style.width = '0%'; $('rGr').textContent = '0.0 dB';
-        vuTarget = 0; $('rPunchGr').textContent = '0.0 dB';
+        vuTarget = 0; $('rPunchGr').textContent = '0.0 dB'; punchBar(0);
         $('effMix').textContent = '';
       } else if (m) {
         meter('mIn', 'vIn', 'inn', m.inPeakDb);
@@ -479,6 +493,7 @@
         const pgr = Math.min(0, m.punchGr || 0);
         $('rPunchGr').textContent = pgr.toFixed(1) + ' dB';
         vuTarget = settings.punchOn ? -pgr : 0;
+        punchBar(settings.punchOn ? -pgr : 0);
         $('effMix').textContent = settings.respect && m.backoff > 0 ? 'actual mix ' + m.effectiveMix + '%' : '';
       } else {
         meter('mIn', 'vIn', 'inn', null);
