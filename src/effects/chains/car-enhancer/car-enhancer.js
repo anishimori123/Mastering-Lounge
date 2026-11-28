@@ -1,4 +1,4 @@
-/* Mastering Lounge - Copyright © 2026 Atsushi Dupuri Nishimori. All rights reserved. See LICENSE. */
+/* Mastering Lounge - Copyright © 2026 Atsushi Alex Nishimori. All rights reserved. See LICENSE. */
 /*
  * Chain: Car Enhancer (the Car room's "wow")
  * Category: Chain (built only from other effects, no DSP of its own)

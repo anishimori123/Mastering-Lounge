@@ -9,17 +9,17 @@ This is the master log. Each effect in `src/effects/` also keeps its own CHANGEL
 ```mermaid
 xychart-beta
     title "Automatic tests passing"
-    x-axis ["0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2"]
+    x-axis ["0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2", "0.15.3"]
     y-axis "Tests" 0 --> 80
-    line [21, 26, 32, 41, 46, 51, 55, 60, 63, 66, 68, 68, 68, 68, 68]
+    line [21, 26, 32, 41, 46, 51, 55, 60, 63, 66, 68, 68, 68, 68, 68, 68]
 ```
 
 ```mermaid
 xychart-beta
     title "Total hours worked"
-    x-axis ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2"]
+    x-axis ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2", "0.15.3"]
     y-axis "Hours" 0 --> 12
-    line [1.0, 2.5, 3.2, 3.8, 3.8, 4.6, 5.6, 6.4, 7.2, 8.2, 8.7, 9.0, 9.4, 9.7, 10.0, 10.3, 10.5, 10.9, 11.0, 11.2]
+    line [1.0, 2.5, 3.2, 3.8, 3.8, 4.6, 5.6, 6.4, 7.2, 8.2, 8.7, 9.0, 9.4, 9.7, 10.0, 10.3, 10.5, 10.9, 11.0, 11.2, 11.3]
 ```
 
 Top: how many automatic sound checks pass (they were first counted in 0.5.0, when each effect got its own tests).
@@ -29,7 +29,8 @@ Bottom: total working time so far, adding up the "Time spent" column. Both chart
 
 | Version | Date | Time spent | What changed | Why |
 |---|---|---|---|---|
-| 0.15.2 | 2026-11-28 | ~10 min (built with Claude) | **License:** new LICENSE file, "Copyright © 2026 Atsushi Dupuri Nishimori. All rights reserved." Free to use for your own listening; no copying, changing, redistributing or selling without written permission. The LICENSE is inside the download ZIP, every source file has a one-line copyright header, and the README, User Guide and website show the copyright and a License section. No sound changes. | Asked for: make the ownership clear for future legal purposes. |
+| 0.15.3 | 2026-11-28 | ~5 min (built with Claude) | Copyright holder's name corrected to **Atsushi Alex Nishimori** everywhere (LICENSE, file headers, manifest author, website, README, User Guide). No sound changes. | The name in 0.15.2 was not the right one ("Alex" is the author's nickname). |
+| 0.15.2 | 2026-11-28 | ~10 min (built with Claude) | **License:** new LICENSE file, "Copyright © 2026 Atsushi Alex Nishimori. All rights reserved." Free to use for your own listening; no copying, changing, redistributing or selling without written permission. The LICENSE is inside the download ZIP, every source file has a one-line copyright header, and the README, User Guide and website show the copyright and a License section. No sound changes. | Asked for: make the ownership clear for future legal purposes. |
 | 0.15.1 | 2026-11-28 | ~5 min (built with Claude) | The website address is now at the very top of the README, with a short note on what the site is for (download, install steps, every tool explained). README pictures now use the new v0.14 screenshots. No sound changes. | Asked for: make the website easy to find. |
 | 0.15.0 | 2026-11-28 | ~25 min (built with Claude) | **Website** (`docs/index.html`, GitHub Pages): a Download button for the latest version, install steps for Chrome and Edge, every tool explained from a mastering engineer's and a producer's point of view, and screenshots. **Automatic download ZIP:** a GitHub Action builds `mastering-lounge.zip` and publishes a Release for every version tag. New screenshots of every tab and the floating window (also in the User Guide). No sound changes. | Asked for: a web page where people can download the latest version and understand what it does. |
 | 0.14.1 | 2026-11-28 | ~15 min (built with Claude) | **User Guide** ([docs/USER-GUIDE.md](docs/USER-GUIDE.md)): every button, knob, tab, badge and meter explained in plain words, the order the sound goes through, how Auto Match works with the other effects, and a small word list. Linked at the top of the README. No sound changes. | Asked for: explain every function so anyone can understand it. |
