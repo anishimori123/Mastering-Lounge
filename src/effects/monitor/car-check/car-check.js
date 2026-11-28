@@ -3,9 +3,16 @@
  * Category: Monitor
  *
  *   in ─┬─ (off) ───────────────────────────────────────────────────────────────────── out
- *       └─ (on) Width 0.55 ─ speaker/cabin EQ ─ -3 dB ─ Limiter ─┬─ direct ─────────── out
- *                                                                └─ tiny cabin reverb ┘
- *   + optional road noise
+ *       └─ (on) Width 0.55 ─ speaker/cabin EQ ─ driver's seat ─ -3 dB ─ Pro Limiter ─┬─ direct ─── out
+ *                                                                              └─ tiny cabin ┘
+ *   + optional road noise (engine rumble + tyre roar, made in code)
+ *
+ * v0.14.0:
+ *   - Driver's seat: you sit about 40 cm closer to the left door speaker, so the right one arrives
+ *     1.25 ms later and 2 dB quieter. That is what makes a real car sound uneven and a bit "phasey",
+ *     and why some mixes fall apart in the car.
+ *   - Its own Pro Limiter (true peak), instead of the basic one.
+ *   - Road noise has two parts, like a real road: a low engine/body rumble and a tyre roar around 1 kHz.
  *
  * Sits after everything, so it also works while bypassed (car-test the original song).
  * When off, sound passes straight through untouched.
@@ -21,14 +28,23 @@
     const rand = makeRandom(97);
     for (let ch = 0; ch < 2; ch++) {
       const d = nb.getChannelData(ch);
-      let b = 0;
-      for (let i = 0; i < len; i++) { b = 0.995 * b + 0.05 * rand(); d[i] = b; }
+      // Rumble: very dark noise (engine and body). Tyre roar: a band of noise around 0.5-1.5 kHz, quieter.
+      let b = 0, t1 = 0, t2 = 0;
+      for (let i = 0; i < len; i++) {
+        const w = rand();
+        b = 0.995 * b + 0.05 * w;
+        t1 += 0.15 * (w - t1); t2 += 0.06 * (t1 - t2);
+        d[i] = b + 0.35 * (t1 - t2);
+      }
       // crossfade the loop point so it doesn't click
       const xf = Math.floor(ctx.sampleRate * 0.05);
       for (let i = 0; i < xf; i++) { const t = i / xf; d[i] = d[i] * t + d[len - xf + i] * (1 - t); }
     }
     return nb;
   }
+
+  const SEAT_DELAY = 0.00125; // s: about 43 cm farther to the right door speaker
+  const SEAT_DB = -2;
 
   function create(ctx, destination) {
     const bus = gain(ctx, 1);
@@ -51,10 +67,16 @@
     ];
     let node = narrow.output;
     for (const n of chain) { node.connect(n); node = n; }
+    // Driver's seat (left-hand drive): the right speaker is farther away, so later and quieter.
+    const seatSplit = ctx.createChannelSplitter(2), seatMerge = ctx.createChannelMerger(2);
+    node.connect(seatSplit);
+    seatSplit.connect(seatMerge, 0, 0);
+    const farDelay = ctx.createDelay(0.01); farDelay.delayTime.value = SEAT_DELAY;
+    seatSplit.connect(farDelay, 1).connect(gain(ctx, dbToGain(SEAT_DB))).connect(seatMerge, 0, 1);
     const level = gain(ctx, dbToGain(-3)); // leaves room for the extra bass
-    node.connect(level);
-    // Its own safety limiter, because the cabin bass boost comes after the main limiter.
-    const lim = E.limiter.create(ctx, { clip: false });
+    seatMerge.connect(level);
+    // Its own safety limiter (the Pro one), because the cabin bass boost comes after the main limiter.
+    const lim = E.limiter.create(ctx, { pro: true });
     const carOut = gain(ctx, 1);
     level.connect(lim.input);
     lim.output.connect(carOut);
@@ -69,13 +91,13 @@
 
     // Road noise: rumbly noise, made in code, looped.
     const noiseBuffer = makeRoadNoise(ctx);
-    const noiseFilter = f('lowpass', 350, 0, 0.7);
+    const noiseFilter = f('lowpass', 1800, 0, 0.7);
     const noiseGain = gain(ctx, 0);
     noiseFilter.connect(noiseGain).connect(destination);
     let noiseSrc = null;
 
     return {
-      input: bus,
+      input: bus, limiter: lim, ready: lim.ready,
       /** @param s settings: carCheck, roadNoise */
       set(s, instant) {
         fadeExact(ctx, dry.gain, s.carCheck ? 0 : 1, instant, 0.05);
@@ -94,5 +116,5 @@
     };
   }
 
-  ML.effects.carCheck = { create };
+  ML.effects.carCheck = { create, SEAT_DELAY, SEAT_DB };
 })((typeof window !== 'undefined' ? window : globalThis).MasteringLounge);

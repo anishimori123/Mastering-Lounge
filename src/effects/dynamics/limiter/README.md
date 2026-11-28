@@ -6,7 +6,7 @@ The safety net at the very end: it stops the sound from going over the ceiling, 
 There are two limiters here:
 
 - **PRO** (used by the engine): our own true-peak, look-ahead mastering limiter. Ceiling **-1 dBTP**.
-- **BASIC** (the fallback, and the one Car check uses): Chrome's built-in compressor plus a soft clipper. Ceiling -1 dBFS.
+- **BASIC** (the fallback): Chrome's built-in compressor plus a soft clipper. Ceiling -1 dBFS.
 
 The plug-in window shows which one is running, as a badge next to **Limiter GR**: gold **PRO**, or grey **BASIC**.
 
@@ -50,16 +50,15 @@ None for the user. Ceiling -1 dBTP (`CEILING_DB`). `create(ctx, { pro: true })` 
 
 ## Used by
 
-The engine (last insert, Pro). Car check (its own basic copy, without the clipper).
+The engine (last insert, Pro). Car check (its own Pro copy, since v0.14.0).
 
 ## Known limits
 
 - Very heavy, fast limiting can add tiny new peaks between samples, so it aims 0.3 dB under the ceiling.
-- Car check still uses the basic limiter. It's a listening check, not your final output.
 
 ## Next
 
-Possible later: a user ceiling control, and the Pro Limiter in Car check too.
+Possible later: a user ceiling control.
 
 ## Tests
 

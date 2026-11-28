@@ -9,17 +9,17 @@ This is the master log. Each effect in `src/effects/` also keeps its own CHANGEL
 ```mermaid
 xychart-beta
     title "Automatic tests passing"
-    x-axis ["0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0"]
-    y-axis "Tests" 0 --> 70
-    line [21, 26, 32, 41, 46, 51, 55, 60, 63, 66]
+    x-axis ["0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0"]
+    y-axis "Tests" 0 --> 80
+    line [21, 26, 32, 41, 46, 51, 55, 60, 63, 66, 68]
 ```
 
 ```mermaid
 xychart-beta
     title "Total hours worked"
-    x-axis ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0"]
+    x-axis ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0"]
     y-axis "Hours" 0 --> 12
-    line [1.0, 2.5, 3.2, 3.8, 3.8, 4.6, 5.6, 6.4, 7.2, 8.2, 8.7, 9.0, 9.4, 9.7, 10.0]
+    line [1.0, 2.5, 3.2, 3.8, 3.8, 4.6, 5.6, 6.4, 7.2, 8.2, 8.7, 9.0, 9.4, 9.7, 10.0, 10.3]
 ```
 
 Top: how many automatic sound checks pass (they were first counted in 0.5.0, when each effect got its own tests).
@@ -29,6 +29,7 @@ Bottom: total working time so far, adding up the "Time spent" column. Both chart
 
 | Version | Date | Time spent | What changed | Why |
 |---|---|---|---|---|
+| 0.14.0 | 2026-11-28 | ~20 min (built with Claude) | **Pro Car check:** you now hear it from the **driver's seat** (the right speaker arrives 1.25 ms later and 2 dB quieter, like in a real car), its safety limiter is the **Pro Limiter**, and **Road noise** has engine rumble plus tyre roar. Tests: 68 (2 new). Effects touched: [car-check](src/effects/monitor/car-check/CHANGELOG.md), [limiter](src/effects/dynamics/limiter/CHANGELOG.md). | Step 9 of the "Waves level" plan: a more honest car test. |
 | 0.13.0 | 2026-11-28 | ~15 min (built with Claude) | **Pro Stereo:** frequency-aware width. The Car room now widens only above 500 Hz, so bass and low mids stay solid in the centre and the top gets wide. Nothing changes when the song is played in mono. Tests: 66 (3 new). Effects touched: [stereo](src/effects/spatial/stereo/CHANGELOG.md), [car-enhancer](src/effects/chains/car-enhancer/CHANGELOG.md). | Step 8 of the "Waves level" plan. |
 | 0.12.0 | 2026-11-28 | ~15 min (built with Claude) | **Pro Exciter** (the sparkle in the Car room): 4x oversampled, so loud highs no longer make harsh "folded back" whistles (-18 dB before, -100 dB now), and a warmer curve that adds a soft 2x overtone. Tests: 63 (3 new). Effects touched: [exciter](src/effects/saturation/exciter/CHANGELOG.md). | Step 7 of the "Waves level" plan: clean, sweet highs instead of buzzy ones. |
 | 0.11.1 | 2026-11-28 | ~25 min (built with Claude) | **BASS fix: no more overdrive.** Sub 30% used to make bass peaks 3-5 dB louder (up to 8 dB at the default 50%). Now the overtones are scaled to the bass, the **Sub** knob has fine steps at the low end, and the bass the speaker can't play is turned down a little to make room. At Sub 30% peaks no longer grow. New **LARGE** speaker size (55 Hz, for speakers with a woofer). **Limiter GR** meter holds each catch for a moment so it is easier to see. Tests: 60 (5 new). Effects touched: [bass-enhancer](src/effects/bass/bass-enhancer/CHANGELOG.md), [car-enhancer](src/effects/chains/car-enhancer/CHANGELOG.md) (same sound), [limiter](src/effects/dynamics/limiter/CHANGELOG.md). | Reported in testing: on Bose PC speakers a little Sub already sounded overdriven, and the GR meter seemed not to move. |

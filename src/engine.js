@@ -149,7 +149,7 @@
       this.applyCarCheck(true);
 
       // Resolves when every effect that loads extra code (the Pro Limiter) is ready, or fell back.
-      this.ready = Promise.all([this.limiter.ready, this.bass.ready, this.carEnhancer.ready, E.compressor.ready(ctx)]);
+      this.ready = Promise.all([this.limiter.ready, this.bass.ready, this.carEnhancer.ready, this.monitor.ready, E.compressor.ready(ctx)]);
     }
 
     applyCarCheck(instant) {
