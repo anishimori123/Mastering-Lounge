@@ -47,7 +47,7 @@
   @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } }
   .eyebrow { color: var(--brass); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; font-weight: 600; }
   .eyebrow .maker { text-transform: none; letter-spacing: .04em; font-style: italic; font-weight: 400; font-size: 13px; opacity: .75; white-space: nowrap; }
-  @media (max-width: 600px) { .eyebrow .maker { display: block; margin-top: 4px; } .eyebrow .maker-dot { display: none; } }
+  .eyebrow .maker { display: block; margin-top: 4px; } .eyebrow .maker-dot { display: none; }
   h1 { font: 700 clamp(36px, 6vw, 56px)/1.08 var(--serif); margin: 10px 0 14px; color: var(--brass-hi); }
   .lead { font-size: 18px; color: var(--text); max-width: 34em; }
   .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 10px; }
@@ -62,6 +62,26 @@
   .explain th { color: var(--brass-hi); font-weight: 600; background: var(--panel-2); }
   .explain td:first-child { white-space: nowrap; font-weight: 600; color: var(--text); }
   .explain td { color: var(--muted); }
+  /* Jump menu: a sticky list on the left on wide screens, a scrolling row of chips on smaller ones */
+  .toc { position: sticky; top: 60px; z-index: 4; background: rgba(20,17,13,.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
+  .toc-title { display: none; }
+  .toc-links { display: flex; gap: 8px; overflow-x: auto; padding: 8px 16px; scrollbar-width: none; }
+  .toc-links::-webkit-scrollbar { display: none; }
+  .toc a { flex: none; color: var(--muted); text-decoration: none; font-size: 13px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+  .toc a.star { color: var(--brass-hi); border-color: var(--brass); }
+  .toc a.on { color: #1a1408; background: var(--brass); border-color: var(--brass); }
+  section[id], .hero { scroll-margin-top: 110px; }
+  @media (min-width: 1240px) {
+    body > *:not(header):not(.toc) { margin-left: 230px; }
+    .toc { position: fixed; top: 61px; left: 0; bottom: 0; width: 230px; border-bottom: 0; border-right: 1px solid var(--line); padding: 28px 0 0; background: rgba(20,17,13,.6); overflow-y: auto; }
+    .toc-title { display: block; color: var(--brass); letter-spacing: .18em; text-transform: uppercase; font-size: 11px; font-weight: 600; padding: 0 24px 10px; }
+    .toc-links { flex-direction: column; gap: 2px; padding: 0 12px; overflow: visible; }
+    .toc a { white-space: normal; border: 0; border-left: 2px solid transparent; border-radius: 0 6px 6px 0; padding: 7px 12px; font-size: 14px; }
+    .toc a:hover { color: var(--brass-hi); background: var(--panel); }
+    .toc a.star { border: 0; border-left: 2px solid var(--brass); font-weight: 600; }
+    .toc a.on { color: var(--brass-hi); background: var(--panel-2); border-left-color: var(--brass-hi); }
+    section[id], .hero { scroll-margin-top: 70px; }
+  }
   .autosteps { list-style: none; padding: 0; margin: 18px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
   .autosteps li { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
   .autosteps > li > b { display: block; color: var(--brass-hi); font: 600 18px var(--serif); margin-bottom: 6px; }
@@ -142,7 +162,23 @@
   </div>
 </header>
 
-<div class="hero">
+<div class="toc" role="navigation" aria-label="Jump to a section">
+  <div class="toc-title">On this page</div>
+  <div class="toc-links">
+    <a href="#top">Welcome</a>
+    <a href="#why">Why I made this</a>
+    <a href="#auto-guide" class="star">AUTO: the heart</a>
+    <a href="#flow">How the sound travels</a>
+    <a href="#features">Every tool and why it matters</a>
+    <a href="#punch-guide">The PUNCH tab, explained</a>
+    <a href="#screens">Screenshots</a>
+    <a href="#install">Install (free)</a>
+    <a href="#license">License</a>
+  </div>
+</div>
+
+
+<div class="hero" id="top">
   <div class="wrap">
     <div>
       <div class="eyebrow">The Gentleman's Studio &middot; Est. 2026 <span class="maker"><span class="maker-dot">&middot; </span>Engineered by Atsushi Alex Nishimori</span></div>
@@ -265,7 +301,7 @@
   </div>
 </section>
 
-<section>
+<section id="flow">
   <div class="wrap">
     <h2>How the sound travels</h2>
     <p class="intro">Like a studio rack, every song goes through the same stations in the same order. Each one can be switched on or off; none of them turns the others off.</p>
@@ -536,5 +572,23 @@
   </div>
 </footer>
 
+<script>
+// Jump menu: highlight the section you are reading.
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if (!('IntersectionObserver' in window) || !links.length) return;
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      links.forEach(function (a) { a.classList.remove('on'); });
+      var a = byId[e.target.id];
+      if (a) { a.classList.add('on'); if (a.scrollIntoView && window.innerWidth < 1240) a.parentNode.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' }); }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+})();
+</script>
 </body>
 </html>
