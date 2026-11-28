@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mastering Lounge</title>
+<meta name="description" content="A free Chrome and Edge extension that puts a mastering studio between YouTube and your speakers: rooms, Pro Limiter, Auto Match, woofer-style bass and a car check.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../icons/icon48.png">
+<style>
+  :root {
+    --bg: #14110d; --panel: #1e1a14; --panel-2: #262017; --line: #3a3020;
+    --brass: #c9a55c; --brass-hi: #e8cd8e; --text: #ece4d4; --muted: #a89c86; --green: #6fcf7a;
+    --serif: 'Playfair Display', Georgia, serif; --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: var(--brass-hi); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+  /* Header */
+  header.top { border-bottom: 1px solid var(--line); background: rgba(20,17,13,.92); position: sticky; top: 0; z-index: 5; backdrop-filter: blur(6px); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 600 20px var(--serif); color: var(--brass-hi); text-decoration: none; }
+  .brand svg { width: 34px; }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 18px; font-size: 14px; }
+  nav a:hover { color: var(--brass-hi); }
+  @media (max-width: 700px) { nav a:not(.btn) { display: none; } }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 6px; font-weight: 600; text-decoration: none;
+         background: linear-gradient(#e2c27e, #b48d43); color: #1b140a; border: 1px solid #f0d9a2; box-shadow: 0 2px 12px rgba(201,165,92,.25); }
+  .btn:hover { filter: brightness(1.07); }
+  .btn.ghost { background: transparent; color: var(--brass-hi); border-color: var(--line); box-shadow: none; }
+  nav .btn { padding: 8px 14px; font-size: 14px; margin-left: 18px; }
+
+  /* Hero */
+  .hero { padding: 64px 0 40px; background: radial-gradient(ellipse at 70% 0%, rgba(201,165,92,.14), transparent 60%); }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } }
+  .eyebrow { color: var(--brass); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; font-weight: 600; }
+  h1 { font: 700 clamp(36px, 6vw, 56px)/1.08 var(--serif); margin: 10px 0 14px; color: var(--brass-hi); }
+  .lead { font-size: 18px; color: var(--text); max-width: 34em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 10px; }
+  .small { color: var(--muted); font-size: 13px; }
+  .shot { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.55); }
+
+  /* Sections */
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font: 700 clamp(28px, 4vw, 38px)/1.15 var(--serif); color: var(--brass-hi); margin: 0 0 8px; }
+  h3 { font: 600 22px var(--serif); color: var(--brass-hi); margin: 0 0 6px; }
+  .intro { color: var(--muted); max-width: 46em; margin: 0 0 28px; }
+
+  /* Signal chain */
+  .chain { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chain span { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  .chain span.key { border-color: var(--brass); color: var(--brass-hi); }
+  .chain i { color: var(--brass); font-style: normal; }
+
+  /* Feature cards */
+  .features { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+  .card { background: linear-gradient(var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+  .card p { margin: 6px 0; }
+  .card .what { color: var(--text); }
+  .view { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 14.5px; color: var(--muted); }
+  .view b { color: var(--brass); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; display: block; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; background: var(--brass); color: #1b140a; vertical-align: 3px; margin-left: 6px; }
+
+  /* Gallery */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 18px; }
+  figure { margin: 0; }
+  figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .wide { margin-top: 18px; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+  ol { padding-left: 22px; margin: 0; }
+  ol li { margin: 8px 0; }
+  code { background: #0e0c09; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 14px; color: var(--brass-hi); }
+  .ok { color: var(--green); }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 64 32" aria-hidden="true"><path fill="#c9a55c" d="M2 3c9 2 18 8 25 11 2-1 8-1 10 0 7-3 16-9 25-11v26c-9-2-18-8-25-11-2 1-8 1-10 0C20 21 11 27 2 29z"/></svg>
+      Mastering Lounge
+    </a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#screens">Screenshots</a>
+      <a href="#install">Install</a>
+      <a class="btn" href="https://github.com/anishimori123/Mastering-Lounge/releases/latest/download/mastering-lounge.zip">Download</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">The Gentleman's Room &middot; Est. 2026</div>
+      <h1>A mastering studio between YouTube and your speakers.</h1>
+      <p class="lead">Mastering Lounge is a free browser extension for Chrome and Edge. It puts music on YouTube in a real-sounding room,
+        fixes what is clearly off, adds woofer-style bass to small speakers, and lets you car-test any song, all with a true-peak safety limiter at the end.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/anishimori123/Mastering-Lounge/releases/latest/download/mastering-lounge.zip">&#8681; Download the latest version</a>
+        <a class="btn ghost" href="#install">How to install</a>
+      </div>
+      <p class="small">Free &middot; No account &middot; Nothing leaves your computer &middot; <a href="https://github.com/anishimori123/Mastering-Lounge/releases">All versions</a></p>
+    </div>
+    <div class="shot"><img src="images/main-eq.png" width="1280" height="1200" alt="The Mastering Lounge plug-in window: room buttons, Mix knob, meters, analyzer and EQ"></div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>How the sound travels</h2>
+    <p class="intro">Like a studio rack, every song goes through the same stations in the same order. Each one can be switched on or off; none of them turns the others off.</p>
+    <div class="chain">
+      <span>YouTube</span><i>&rarr;</i>
+      <span class="key">Auto Match</span><i>&rarr;</i>
+      <span class="key">Room + Mix</span><i>&rarr;</i>
+      <span class="key">EQ</span><i>&rarr;</i>
+      <span class="key">Bass</span><i>&rarr;</i>
+      <span class="key">Punch</span><i>&rarr;</i>
+      <span class="key">Loudness Match</span><i>&rarr;</i>
+      <span class="key">Pro Limiter</span><i>&rarr;</i>
+      <span class="key">Car Check</span><i>&rarr;</i>
+      <span>Your speakers</span>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Every tool, and why it matters</h2>
+    <p class="intro">What each control does, and how a mastering engineer and a producer would think about it.</p>
+    <div class="features">
+
+      <div class="card">
+        <h3>Rooms: Studio, Club, Hall, Car</h3>
+        <p class="what">Puts the song in a space. Each room has its own tone colour, gentle "glue" compression and a reverb made in code, where the lows ring longer than the highs like a real room.</p>
+        <div class="view"><b>Mastering engineer</b>Space is the last thing a streamed master usually loses. A short, dark room adds depth without washing out the transients.</div>
+        <div class="view"><b>Producer</b>Hear your record in a bar (Club) or a concert hall before it's ever played there.</div>
+      </div>
+
+      <div class="card">
+        <h3>Mix knob</h3>
+        <p class="what">How much room you hear, from 0% (only the original) to 100% (only the room).</p>
+        <div class="view"><b>Mastering engineer</b>Parallel processing: the original stays intact underneath, so you add character without losing punch.</div>
+        <div class="view"><b>Producer</b>Start around 50%. If you notice the effect, it's probably a touch too much.</div>
+      </div>
+
+      <div class="card">
+        <h3>Bypass</h3>
+        <p class="what">Hear the original song in one click. The meters freeze so you're not distracted.</p>
+        <div class="view"><b>Mastering engineer</b>Every decision is an A/B. If it isn't better in bypass comparison, it isn't better.</div>
+        <div class="view"><b>Producer</b>Flip it on a chorus. Does the hook hit harder, or just louder?</div>
+      </div>
+
+      <div class="card">
+        <h3>Loudness Match</h3>
+        <p class="what">Keeps the volume the same with the effect on or off.</p>
+        <div class="view"><b>Mastering engineer</b>Louder always "sounds better" for a few seconds. Level-matched A/B is the only honest comparison.</div>
+        <div class="view"><b>Producer</b>Leave it on, so you judge tone and space, not volume.</div>
+      </div>
+
+      <div class="card">
+        <h3>Respect the Master</h3>
+        <p class="what">Uses less effect on songs that are already loud and dense, and shows how much it backed off.</p>
+        <div class="view"><b>Mastering engineer</b>A modern master with 6 dB of dynamics has no room left to process. Respect the decisions already made.</div>
+        <div class="view"><b>Producer</b>Old soul records get the full room; today's loud rap stays tight.</div>
+      </div>
+
+      <div class="card">
+        <h3>Auto Match <span class="badge">AUTO</span></h3>
+        <p class="what">Listens for 4 seconds, compares the song with a good-master tone curve, and gently fixes only what is clearly off: bass, mud, presence, air, very uneven dynamics and low level. Never more than 4 dB, never turns a song down.</p>
+        <div class="view"><b>Mastering engineer</b>It works like a reference track: deadband, partial correction and slow updates, so a well-mastered song is left (almost) alone.</div>
+        <div class="view"><b>Producer</b>Old uploads and quiet demos stop sounding thin next to new releases.</div>
+      </div>
+
+      <div class="card">
+        <h3>Speaker / Car output</h3>
+        <p class="what">Tells Auto Match where you're listening. CAR aims for a little less deep bass (the cabin adds it) and a little more top (the seats soak it up).</p>
+        <div class="view"><b>Mastering engineer</b>Translation is the job: the same master has to work on earbuds and in a car.</div>
+        <div class="view"><b>Producer</b>Pick CAR before the drive, SPEAKER at the desk.</div>
+      </div>
+
+      <div class="card">
+        <h3>EQ: Bass, Warmth, Presence, Air</h3>
+        <p class="what">Four tone faders, &plusmn;12 dB. The middle two use "proportional Q": small moves are wide and smooth, big moves get focused, like a console EQ.</p>
+        <div class="view"><b>Mastering engineer</b>Broad strokes of 1 to 2 dB. If you need more than 3 dB, the problem is in the mix.</div>
+        <div class="view"><b>Producer</b>A touch of Presence brings the vocal forward; a dip in Warmth clears mud.</div>
+      </div>
+
+      <div class="card">
+        <h3>Punch</h3>
+        <p class="what">A parallel ("New York") compressor that adds a squeezed copy under the original, with Threshold, Ratio, Attack, Release, Makeup and a GR meter.</p>
+        <div class="view"><b>Mastering engineer</b>Parallel compression lifts the body of the drums without flattening the peaks.</div>
+        <div class="view"><b>Producer</b>Slower attack lets the kick and snare snap through. 20 to 40% is the sweet spot.</div>
+      </div>
+
+      <div class="card">
+        <h3>Bass enhancer <span class="badge">PRO</span></h3>
+        <p class="what">Woofer sound without a woofer. Makes the overtones of deep notes so your ear hears bass the speaker can't play, and turns the unplayable sub down a little so the speaker isn't pushed into distortion. Pick TINY, SMALL, MEDIUM or LARGE speakers.</p>
+        <div class="view"><b>Mastering engineer</b>Psychoacoustic bass (the "missing fundamental"): the full overtone series, level-following, with headroom kept in check.</div>
+        <div class="view"><b>Producer</b>Your 808 survives on a phone and on car door speakers. Start with Sub at 20 to 40%.</div>
+      </div>
+
+      <div class="card">
+        <h3>Pro Limiter <span class="badge">PRO</span></h3>
+        <p class="what">The safety net at the end. True-peak (it catches peaks between samples), 3 ms look-ahead, ceiling -1 dBTP, and bit-for-bit untouched when nothing is over.</p>
+        <div class="view"><b>Mastering engineer</b>-1 dBTP is the streaming-safe ceiling: no inter-sample overs after MP3/AAC encoding.</div>
+        <div class="view"><b>Producer</b>The GR meter flickers on loud parts. That's it doing its job quietly.</div>
+      </div>
+
+      <div class="card">
+        <h3>Car Check + Road noise</h3>
+        <p class="what">Hear any song like car speakers in a closed cabin, from the driver's seat (the far speaker is later and quieter). Road noise adds rumble and tyre roar. Works in Bypass too.</p>
+        <div class="view"><b>Mastering engineer</b>The classic "car test", minus the car: cabin bass build-up, door-speaker colour, an off-centre image.</div>
+        <div class="view"><b>Producer</b>If the hook still cuts through with road noise on, it's ready for the highway.</div>
+      </div>
+
+      <div class="card">
+        <h3>Meters and Analyzer</h3>
+        <p class="what">IN/OUT meters, track loudness (LUFS), dynamics (PLR), and a before/after spectrum with your EQ curve.</p>
+        <div class="view"><b>Mastering engineer</b>LUFS shows how loud it really is; PLR shows how squashed it is. Around -14 LUFS is YouTube's normal.</div>
+        <div class="view"><b>Producer</b>See what your ears hear: the gold "after" against the white "before".</div>
+      </div>
+
+      <div class="card">
+        <h3>FLOAT window</h3>
+        <p class="what">Opens the plug-in as a window on the YouTube page that you can drag anywhere. It remembers its place.</p>
+        <div class="view"><b>Producer</b>Keep your controls next to the video while you listen.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap">
+    <h2>Screenshots</h2>
+    <p class="intro">The plug-in window in Edge or Chrome.</p>
+    <div class="gallery">
+      <figure><img src="images/main-eq.png" width="1280" height="1200" alt="Main window with the EQ tab"><figcaption>Main window: Hall room, EQ tab.</figcaption></figure>
+      <figure><img src="images/tab-punch.png" width="1280" height="1200" alt="Punch tab"><figcaption>PUNCH: parallel compression for harder drums.</figcaption></figure>
+      <figure><img src="images/tab-bass.png" width="1280" height="1200" alt="Bass tab"><figcaption>BASS: woofer sound without a woofer.</figcaption></figure>
+      <figure><img src="images/tab-auto.png" width="1280" height="1200" alt="Auto tab"><figcaption>AUTO: what Auto Match fixed in this song.</figcaption></figure>
+      <figure><img src="images/car-check.png" width="1280" height="1200" alt="Car room with Car check on"><figcaption>Car room with CAR CHECK on.</figcaption></figure>
+    </div>
+    <figure class="wide shot"><img src="images/floating-window.png" width="2560" height="1600" alt="The floating plug-in window on a YouTube page"></figure>
+    <p class="small">FLOAT: the plug-in as a movable window on the YouTube page.</p>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install in 2 minutes (free)</h2>
+    <p class="intro">You only do this once. It works on Windows and Mac, in Chrome or Microsoft Edge.</p>
+    <div class="steps">
+      <div class="card">
+        <h3>Chrome</h3>
+        <ol>
+          <li>Click <a href="https://github.com/anishimori123/Mastering-Lounge/releases/latest/download/mastering-lounge.zip">Download</a>. You get <code>mastering-lounge.zip</code> in your Downloads folder.</li>
+          <li>Right-click the ZIP, choose <b>Extract All&hellip;</b>, then <b>Extract</b>. Move the <code>mastering-lounge</code> folder somewhere it can stay, like Documents.</li>
+          <li>In the address bar type <code>chrome://extensions</code> and press Enter.</li>
+          <li>Top right: switch on <b>Developer mode</b>.</li>
+          <li>Click <b>Load unpacked</b> and choose the <code>mastering-lounge</code> folder (the one with <code>manifest.json</code> inside).</li>
+          <li class="ok">Success: a card called Mastering Lounge with a gold bow tie appears.</li>
+          <li>Click the puzzle piece next to the address bar and pin the bow tie.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Edge</h3>
+        <ol>
+          <li>Download and extract, the same as steps 1 and 2 for Chrome.</li>
+          <li>In the address bar type <code>edge://extensions</code> and press Enter.</li>
+          <li>Left side, at the bottom: switch on <b>Developer mode</b>.</li>
+          <li>Click <b>Load unpacked</b> and choose the <code>mastering-lounge</code> folder.</li>
+          <li class="ok">Success: Mastering Lounge appears with a gold bow tie.</li>
+          <li>Click the puzzle piece, then the eye icon, to show the bow tie in the toolbar.</li>
+        </ol>
+        <h3 style="margin-top:22px">Updating</h3>
+        <ol>
+          <li>Download and extract the new ZIP.</li>
+          <li>On the extensions page click <b>Remove</b> on the old card, then <b>Load unpacked</b> with the new folder.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="small" style="margin-top:20px">Then open a YouTube music video, click the bow tie, and press <b>Bypass</b> to compare. Every control is explained in the <a href="https://github.com/anishimori123/Mastering-Lounge/blob/main/docs/USER-GUIDE.md">User Guide</a>.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Mastering Lounge &middot; The Gentleman's Room &middot; Est. 2026</span>
+    <span><a href="https://github.com/anishimori123/Mastering-Lounge">Source on GitHub</a> &middot; <a href="https://github.com/anishimori123/Mastering-Lounge/blob/main/CHANGELOG.md">Changelog</a> &middot; <a href="https://github.com/anishimori123/Mastering-Lounge/blob/main/docs/USER-GUIDE.md">User Guide</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

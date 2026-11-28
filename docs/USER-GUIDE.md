@@ -1,5 +1,7 @@
 # Mastering Lounge: User Guide
 
+Website: https://anishimori123.github.io/Mastering-Lounge/
+
 This guide explains every button, knob, tab, badge and meter in the plug-in window, in plain words.
 You don't need to know anything about audio to use it.
 
@@ -41,6 +43,8 @@ Every station works together. Turning one on never switches another one off.
 
 ## 3. Top bar
 
+![The main window](images/main-eq.png)
+
 | What you see | What it does |
 |---|---|
 | **Status light** | Shows if the Lounge is working. **IN THE LOUNGE** (green): you hear the effect. **WAITING** (yellow): click once on the YouTube video. **NO SOUND**: the video is paused, muted or very quiet. **BYPASSED**: you hear the original. **NO SIGNAL**: this tab is not connected (see the yellow banner). |
@@ -51,6 +55,11 @@ Every station works together. Turning one on never switches another one off.
 ---
 
 ## 4. Rooms and the Mix knob (left side)
+
+The **FLOAT** window on a YouTube page:
+
+![Floating window](images/floating-window.png)
+
 
 | What you see | What it does |
 |---|---|
@@ -66,6 +75,8 @@ Every station works together. Turning one on never switches another one off.
 ---
 
 ## 5. Buttons under the knob
+
+![Car room with CAR CHECK on](images/car-check.png)
 
 | What you see | What it does |
 |---|---|
@@ -121,6 +132,8 @@ wider for small moves and more focused for big moves, like a studio mixing desk.
 
 ### PUNCH tab: harder drums
 
+![PUNCH tab](images/tab-punch.png)
+
 | What you see | What it does |
 |---|---|
 | **Punch** slider | How much squeezed copy is added on top of the original. More = drums hit harder. Start at 20 to 40%. |
@@ -134,6 +147,8 @@ wider for small moves and more focused for big moves, like a studio mixing desk.
 | **RESET** | Back to the starting settings. |
 
 ### BASS tab: woofer sound without a woofer
+
+![BASS tab](images/tab-bass.png)
 
 | What you see | What it does |
 |---|---|
@@ -150,6 +165,8 @@ The Lounge makes those overtones from the song's own bass, and turns the deep ba
 down a little, so the speaker isn't pushed into distortion.
 
 ### AUTO tab: what Auto Match did
+
+![AUTO tab](images/tab-auto.png)
 
 | What you see | What it means |
 |---|---|

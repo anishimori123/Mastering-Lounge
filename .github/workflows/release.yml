@@ -1,0 +1,50 @@
+# Builds the download ZIP and publishes a GitHub Release whenever a version tag (for example v0.15.0) is pushed,
+# or when you start it by hand from the Actions tab. The website's "Download" button always points to the
+# newest release's mastering-lounge.zip.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version from manifest.json
+        id: v
+        run: echo "version=$(jq -r .version manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Check the tag matches manifest.json
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          if [ "${GITHUB_REF_NAME}" != "v${{ steps.v.outputs.version }}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match manifest.json version ${{ steps.v.outputs.version }}"; exit 1
+          fi
+
+      - name: Build mastering-lounge.zip (only the files the browser needs)
+        run: |
+          mkdir -p build/mastering-lounge
+          cp -r manifest.json icons popup src build/mastering-lounge/
+          find build/mastering-lounge -name '*.test.js' -delete
+          cp README.md CHANGELOG.md build/mastering-lounge/
+          (cd build && zip -qr ../mastering-lounge.zip mastering-lounge)
+          unzip -l mastering-lounge.zip | tail -1
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.v.outputs.version }}"
+          NOTES="Download **mastering-lounge.zip** below, extract it, and load the folder in chrome://extensions or edge://extensions. What changed: see CHANGELOG.md."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" mastering-lounge.zip --clobber
+          else
+            gh release create "$TAG" mastering-lounge.zip --title "Mastering Lounge $TAG" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi
