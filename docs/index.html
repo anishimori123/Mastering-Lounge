@@ -47,7 +47,7 @@
   @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } }
   .eyebrow { color: var(--brass); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; font-weight: 600; }
   .eyebrow .maker { text-transform: none; letter-spacing: .04em; font-style: italic; font-weight: 400; font-size: 13px; opacity: .75; white-space: nowrap; }
-  @media (max-width: 600px) { .eyebrow .maker { display: block; margin-top: 4px; } .eyebrow .maker-dot { display: none; } }
+  .eyebrow .maker { display: block; margin-top: 4px; } .eyebrow .maker-dot { display: none; }
   h1 { font: 700 clamp(36px, 6vw, 56px)/1.08 var(--serif); margin: 10px 0 14px; color: var(--brass-hi); }
   .lead { font-size: 18px; color: var(--text); max-width: 34em; }
   .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 10px; }
@@ -62,6 +62,49 @@
   .explain th { color: var(--brass-hi); font-weight: 600; background: var(--panel-2); }
   .explain td:first-child { white-space: nowrap; font-weight: 600; color: var(--text); }
   .explain td { color: var(--muted); }
+  /* Jump menu: a sticky list on the left on wide screens, a scrolling row of chips on smaller ones */
+  .toc { position: sticky; top: 60px; z-index: 4; background: rgba(20,17,13,.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
+  .toc-title { display: none; }
+  .toc-links { display: flex; gap: 8px; overflow-x: auto; padding: 8px 16px; scrollbar-width: none; }
+  .toc-links::-webkit-scrollbar { display: none; }
+  .toc a { flex: none; color: var(--muted); text-decoration: none; font-size: 13px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+  .toc a.star { color: var(--brass-hi); border-color: var(--brass); }
+  .toc a.on { color: #1a1408; background: var(--brass); border-color: var(--brass); }
+  section[id], .hero { scroll-margin-top: 110px; }
+  @media (min-width: 1240px) {
+    body > *:not(header):not(.toc) { margin-left: 230px; }
+    .toc { position: fixed; top: 61px; left: 0; bottom: 0; width: 230px; border-bottom: 0; border-right: 1px solid var(--line); padding: 28px 0 0; background: rgba(20,17,13,.6); overflow-y: auto; }
+    .toc-title { display: block; color: var(--brass); letter-spacing: .18em; text-transform: uppercase; font-size: 11px; font-weight: 600; padding: 0 24px 10px; }
+    .toc-links { flex-direction: column; gap: 2px; padding: 0 12px; overflow: visible; }
+    .toc a { white-space: normal; border: 0; border-left: 2px solid transparent; border-radius: 0 6px 6px 0; padding: 7px 12px; font-size: 14px; }
+    .toc a:hover { color: var(--brass-hi); background: var(--panel); }
+    .toc a.star { border: 0; border-left: 2px solid var(--brass); font-weight: 600; }
+    .toc a.on { color: var(--brass-hi); background: var(--panel-2); border-left-color: var(--brass-hi); }
+    section[id], .hero { scroll-margin-top: 70px; }
+  }
+  .autosteps { list-style: none; padding: 0; margin: 18px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .autosteps li { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .autosteps > li > b { display: block; color: var(--brass-hi); font: 600 18px var(--serif); margin-bottom: 6px; }
+  .autosteps span { color: var(--muted); font-size: 15px; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 8px; }
+  .flow .node { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font-size: 14px; text-align: center; }
+  .flow .node.dim { color: var(--muted); }
+  .flow .node.key, .flow .group { border-color: var(--brass); }
+  .flow .node small, .flow .row small { color: var(--muted); font-size: 12px; }
+  .flow .arrow { color: var(--brass); }
+  .flow .group { border: 1px solid var(--brass); border-radius: 8px; padding: 10px; background: var(--panel-2); }
+  .flow .group-title { color: var(--brass-hi); font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .flow .tap { color: var(--brass); font-size: 12px; margin-bottom: 4px; }
+  .flow .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .flow .row span { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; font-size: 13px; text-align: center; }
+  .why .maker-note { margin: 0; max-width: 760px; border-left: 3px solid var(--brass); padding: 4px 0 4px 20px; font: italic 19px/1.6 var(--serif); color: var(--text); }
+  .why .maker-note footer { border: 0; padding: 0; background: none; margin-top: 10px; color: var(--brass); font: 600 15px var(--sans, inherit); font-style: normal; }
+  section.featured { background: radial-gradient(ellipse at top, rgba(201,165,92,.14), transparent 60%), var(--panel); border-top: 2px solid var(--brass); border-bottom: 2px solid var(--brass); }
+  section.featured h2 { font-size: clamp(28px, 4.5vw, 40px); color: var(--brass-hi); }
+  .ticks { color: var(--muted); padding-left: 20px; }
+  .ticks li { margin: 6px 0; }
+  .ticks b { color: var(--text); }
+  @media (max-width: 600px) { .flow { flex-direction: column; align-items: stretch; } .flow .arrow { transform: rotate(90deg); text-align: center; } }
   .explain tr:last-child td { border-bottom: 0; }
   .kid { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; color: var(--text); max-width: 70ch; }
   h2 { font: 700 clamp(28px, 4vw, 38px)/1.15 var(--serif); color: var(--brass-hi); margin: 0 0 8px; }
@@ -110,6 +153,7 @@
       Mastering Lounge
     </a>
     <nav>
+      <a href="#auto-guide">AUTO</a>
       <a href="#features">Features</a>
       <a href="#screens">Screenshots</a>
       <a href="#install">Install</a>
@@ -118,7 +162,23 @@
   </div>
 </header>
 
-<div class="hero">
+<div class="toc" role="navigation" aria-label="Jump to a section">
+  <div class="toc-title">On this page</div>
+  <div class="toc-links">
+    <a href="#top">Welcome</a>
+    <a href="#why">Why I made this</a>
+    <a href="#auto-guide" class="star">AUTO: the heart</a>
+    <a href="#flow">How the sound travels</a>
+    <a href="#features">Every tool and why it matters</a>
+    <a href="#punch-guide">The PUNCH tab, explained</a>
+    <a href="#screens">Screenshots</a>
+    <a href="#install">Install (free)</a>
+    <a href="#license">License</a>
+  </div>
+</div>
+
+
+<div class="hero" id="top">
   <div class="wrap">
     <div>
       <div class="eyebrow">The Gentleman's Studio &middot; Est. 2026 <span class="maker"><span class="maker-dot">&middot; </span>Engineered by Atsushi Alex Nishimori</span></div>
@@ -136,7 +196,112 @@
   </div>
 </div>
 
-<section>
+<section id="why" class="why">
+  <div class="wrap">
+    <h2>Why I made this</h2>
+    <blockquote class="maker-note">
+      <p>I listen to most of my music on YouTube, on a laptop, on cheap speakers and in the car. I wanted it to feel like a real studio, a club or a car with a proper woofer, without wrecking the mastering the artist and engineer worked hard on.</p>
+      <p>Pro plug-ins like Waves sound amazing, but they're made for studios. They're expensive, complicated, and they don't work in a browser. I didn't want to tweak twenty knobs for every song.</p>
+      <p>So I built the Lounge, with <b>AUTO</b> at its heart: it listens to each song and does the matching for you, gently. Press one button and enjoy the music.</p>
+      <footer>&mdash; Atsushi Alex Nishimori</footer>
+    </blockquote>
+  </div>
+</section>
+
+<section id="auto-guide" class="featured">
+  <div class="wrap">
+    <p class="eyebrow">The heart of the Lounge</p>
+    <h2>AUTO: it listens, then it matches</h2>
+    <p class="intro">Most effects do the same thing to every song. <b>Auto Match listens first.</b> It measures the song you're playing, compares it with the balance of a well-made master, and gently fixes only what is clearly off. A great master is left almost alone. A dull, boomy, old or quiet upload gets a careful touch-up.</p>
+    <p class="kid"><b>In short:</b> Auto Match measures the song for 4 seconds, compares its tone balance and loudness with a well-made master, and makes small, capped corrections only where the gap is clear. A well-mastered song is left almost untouched.<br><b>Example:</b> think of a professional photo retoucher. A well-shot photo is left alone. One that's a little too dark or too yellow gets a light, natural fix, never a heavy filter.</p>
+
+    <h3>How it works, step by step</h3>
+    <ol class="autosteps">
+      <li><b>1 &middot; Listen</b><span>For the first 4 seconds of music, it measures the song's tone balance in 9 bands (63 Hz to 16 kHz), where the top end stops, how loud the song is, and how uneven it is. Silence and ad gaps are skipped.</span></li>
+      <li><b>2 &middot; Compare</b><span>It compares that balance with a "good master" target curve. The middle (500 Hz to 2 kHz) is the reference point, so only the <i>balance</i> counts, not the volume.</span></li>
+      <li><b>3 &middot; Fix gently</b><span>Small differences (under 1.5 dB) are ignored. Of the rest, it corrects only 60%, and never more than 4 dB. Changes glide in over about a second, so you don't hear a jump.</span></li>
+      <li><b>4 &middot; Keep listening</b><span>After that it keeps listening slowly (about a 15-second memory), so one loud chorus doesn't change anything. A new video starts fresh, and so does <b>LISTEN AGAIN</b>.</span></li>
+    </ol>
+
+    <h3>Where it sits in the sound</h3>
+    <div class="flow" role="img" aria-label="Signal flow: YouTube goes into Auto Match's listening tap and its four EQ moves and gentle compressor, then the room, EQ, bass and punch, then Loudness Match, the Auto level lift, the Pro Limiter, and your speakers.">
+      <div class="node">YouTube</div>
+      <div class="arrow">&rarr;</div>
+      <div class="group">
+        <div class="tap">&#128066; listens here (the untouched song)</div>
+        <div class="group-title">Auto Match</div>
+        <div class="row"><span>Bass<br><small>100 Hz shelf</small></span><span>Mud<br><small>300 Hz</small></span><span>Presence<br><small>3 kHz</small></span><span>Air<br><small>9 kHz shelf</small></span><span>Gentle comp<br><small>up to 2:1</small></span></div>
+      </div>
+      <div class="arrow">&rarr;</div>
+      <div class="node dim">Room, EQ, Bass, Punch</div>
+      <div class="arrow">&rarr;</div>
+      <div class="node dim">Loudness Match</div>
+      <div class="arrow">&rarr;</div>
+      <div class="node key">Auto lift<br><small>quiet songs only</small></div>
+      <div class="arrow">&rarr;</div>
+      <div class="node dim">Pro Limiter</div>
+      <div class="arrow">&rarr;</div>
+      <div class="node">Your speakers</div>
+    </div>
+    <p class="small">Auto Match comes <b>first</b>, so it fixes the song itself before the room is added. The Mix knob doesn't change it, and <b>Bypass</b> is always the untouched original.</p>
+
+    <h3>What it measures and what it fixes</h3>
+    <div class="tablewrap"><table class="explain">
+      <tr><th>It checks</th><th>Simple</th><th>Detailed</th></tr>
+      <tr><td>Bass</td><td>Too much boom, or too thin?</td><td>63 + 125 Hz octaves vs target &rarr; low shelf at 100 Hz.</td></tr>
+      <tr><td>Mud</td><td>A cloudy, boxy middle?</td><td>250 Hz octave &rarr; bell at 300 Hz (Q 0.9).</td></tr>
+      <tr><td>Presence</td><td>Can you hear voices and snares clearly?</td><td>4 kHz octave &rarr; bell at 3 kHz (Q 0.8).</td></tr>
+      <tr><td>Air</td><td>Is there sparkle on top, or is it dull?</td><td>8 + 16 kHz octaves &rarr; high shelf at 9 kHz.</td></tr>
+      <tr><td>Top-end cutoff</td><td>Old or low-quality uploads have nothing up top. Boosting nothing only adds hiss, so it holds back.</td><td>Finds the highest frequency within 50 dB of the 4&ndash;8 kHz level. Below 15 kHz, the air boost is capped at +1.5 dB.</td></tr>
+      <tr><td>Unevenness</td><td>Very jumpy songs (old recordings, live tapes) get smoothed a little.</td><td>PLR = peak minus loudness. Over 14 dB, a gentle RMS compressor starts, reaching 2:1 at PLR 20 dB.</td></tr>
+      <tr><td>Loudness</td><td>Quiet songs are lifted. Loud songs are <b>never</b> turned down.</td><td>Lifted toward &minus;14 LUFS (YouTube's normal level), at most +6 dB. Placed after Loudness Match, just before the Pro Limiter.</td></tr>
+    </table></div>
+
+    <h3>SPEAKER or CAR</h3>
+    <div class="tablewrap"><table class="explain">
+      <tr><th>Output</th><th>For</th><th>How the target changes</th></tr>
+      <tr><td>SPEAKER</td><td>Laptop, Bluetooth speakers, headphones</td><td>The plain target curve.</td></tr>
+      <tr><td>CAR</td><td>Listening in the car</td><td>&minus;2 dB at 63 Hz and &minus;1.5 dB at 125 Hz (the closed cabin already adds bass). +1 dB at 8 kHz and +1.5 dB at 16 kHz (seats and carpet soak up the top).</td></tr>
+    </table></div>
+
+    <h3>How it protects the original master</h3>
+    <ul class="ticks">
+      <li><b>Deadband:</b> differences under 1.5 dB are left alone, so a good master stays as it is.</li>
+      <li><b>Partial correction:</b> it moves only 60% of the way to the target, never all the way.</li>
+      <li><b>Hard limits:</b> never more than &plusmn;4 dB of EQ, never more than 2:1 compression, never more than +6 dB of level, and it never turns a song down.</li>
+      <li><b>Whole-song view:</b> it judges the average of the song, not each second, so nothing pumps or jumps between verse and chorus.</li>
+      <li><b>Fair A/B:</b> Loudness Match evens out the tone changes, so pressing Bypass compares sound, not volume. The only exception is the level lift for quiet songs, and the AUTO tab shows how much it is.</li>
+    </ul>
+
+    <h3>The technology</h3>
+    <div class="tablewrap"><table class="explain">
+      <tr><th>Part</th><th>What it is</th></tr>
+      <tr><td>Web Audio API</td><td>The sound engine built into Chrome and Edge. Everything runs inside your browser, on your computer. No sound is uploaded and nothing is sent anywhere.</td></tr>
+      <tr><td>FFT spectrum</td><td>A Web Audio <i>AnalyserNode</i> with a 4096-point FFT (about 11 Hz per step) reads the untouched song about 20 times a second. The readings are averaged as power, then added up into octave bands.</td></tr>
+      <tr><td>LUFS-style loudness</td><td>A simplified K-weighting filter (a +4 dB shelf at 1.5 kHz and a 38 Hz high-pass) gives loudness close to the LUFS scale that YouTube and Spotify use. It is a close estimate, not a certified meter.</td></tr>
+      <tr><td>PLR</td><td>Peak-to-loudness ratio: the loudest peak minus the loudness. A low number means dense and squashed, and a high number means very dynamic.</td></tr>
+      <tr><td>Biquad filters</td><td>The four tone moves are standard shelf and bell filters (the "Audio EQ Cookbook" shapes), with every change gliding in over about 1 second.</td></tr>
+      <tr><td>AudioWorklet compressor</td><td>Our own compressor runs on the browser's audio thread. It has an RMS detector, a soft 8 dB knee, auto release, and a 60 Hz sidechain filter so the bass doesn't pump.</td></tr>
+      <tr><td>Not AI</td><td>There is no machine learning or guessing. It's measurement plus fixed rules, so the same song always gets the same result, and automatic tests check it on every version.</td></tr>
+    </table></div>
+
+    <h3>Tested results</h3>
+    <div class="tablewrap"><table class="explain">
+      <tr><th>Test song</th><th>What Auto Match did</th></tr>
+      <tr><td>Well balanced, normal loudness</td><td>Nothing: 0.0 dB everywhere, 1:1, level 0.</td></tr>
+      <tr><td>Dull (top end 6 dB low)</td><td>Presence +2.1 dB, air +2.8 dB.</td></tr>
+      <tr><td>Boomy (bass 6 dB high)</td><td>Bass &minus;2.7 dB.</td></tr>
+      <tr><td>Nothing above 12 kHz</td><td>Found the cutoff at 12.0 kHz, and added no air (no hiss).</td></tr>
+      <tr><td>Quiet and very uneven</td><td>1.4:1 compression, level +6 dB.</td></tr>
+      <tr><td>Loud</td><td>Never turned down.</td></tr>
+      <tr><td>AUTO MATCH off</td><td>Bit-identical to the original.</td></tr>
+    </table></div>
+
+    <p class="small"><b>Honest limits:</b> the target curve is a starting point that can be tuned by ear. Because it looks at the whole song on purpose, a song with a very different intro and chorus gets one gentle setting for both. Sound-quality reference: we study <a href="https://github.com/Frieve-A/effetune">EffeTune</a> (MIT) for how good browser audio effects are built, and write our own code. See <a href="https://github.com/anishimori123/Mastering-Lounge/blob/main/docs/REFERENCES.md">REFERENCES.md</a>.</p>
+  </div>
+</section>
+
+<section id="flow">
   <div class="wrap">
     <h2>How the sound travels</h2>
     <p class="intro">Like a studio rack, every song goes through the same stations in the same order. Each one can be switched on or off; none of them turns the others off.</p>
@@ -199,6 +364,7 @@
       <div class="card">
         <h3>Auto Match <span class="badge">AUTO</span></h3>
         <p class="what">Listens for 4 seconds, compares the song with a good-master tone curve, and gently fixes only what is clearly off: bass, mud, presence, air, very uneven dynamics and low level. Never more than 4 dB, never turns a song down.</p>
+        <p class="small"><a href="#auto-guide">How Auto Match works, step by step &darr;</a></p>
         <div class="view"><b>Mastering engineer</b>It works like a reference track: deadband, partial correction and slow updates, so a well-mastered song is left (almost) alone.</div>
         <div class="view"><b>Producer</b>Old uploads and quiet demos stop sounding thin next to new releases.</div>
       </div>
@@ -274,7 +440,7 @@
   <div class="wrap">
     <h2>The PUNCH tab, explained</h2>
     <p class="intro">Punch makes a copy of the song, squeezes the copy, and mixes it <i>under</i> the original. The original keeps its sharp hits, and the copy fills in the body, so drums feel bigger.</p>
-    <p class="kid"><b>Like you're 10:</b> two friends sing the same song. One sings normally. The other sings loud parts softer and soft parts louder, so they're always "medium". Together it sounds fuller and stronger, and you still hear the first friend's big moments.</p>
+    <p class="kid"><b>In short:</b> Punch is <i>parallel compression</i>, the "New York" trick used on most modern records. A heavily compressed copy is blended <i>under</i> the untouched original, so the track gains weight and density while its natural peaks and dynamics stay intact. A setting of 20&ndash;40% gives a clear lift without changing the character of the mix.<br><b>Example:</b> think of the "fill light" or "shadows" slider in a photo editor. Dark areas get brighter, so you see more detail, but the highlights stay exactly where they were. Punch does the same for sound: the body of drums, bass and vocals comes up, and the original hits are left as they are.</p>
     <div class="tablewrap"><table class="explain">
       <tr><th>Control</th><th>Simple</th><th>Detailed</th></tr>
       <tr><td>COMP IN</td><td>On/off switch for Punch.</td><td>Bypasses the parallel path. The original keeps its 6 ms alignment, so A/B has no timing jump.</td></tr>
@@ -406,5 +572,23 @@
   </div>
 </footer>
 
+<script>
+// Jump menu: highlight the section you are reading.
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if (!('IntersectionObserver' in window) || !links.length) return;
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      links.forEach(function (a) { a.classList.remove('on'); });
+      var a = byId[e.target.id];
+      if (a) { a.classList.add('on'); if (a.scrollIntoView && window.innerWidth < 1240) a.parentNode.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' }); }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+})();
+</script>
 </body>
 </html>
