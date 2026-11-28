@@ -15,7 +15,7 @@ You don't need to know anything about audio to use it.
 
 1. Open a music video on YouTube and press play.
 2. Click the gold **bow tie** at the top right of the browser (the extension button).
-3. The light at the top should turn **green** and say **IN THE LOUNGE**.
+3. The round lamp at the top should glow **amber** and say **IN THE LOUNGE**.
    If it says **WAITING**, click once on the YouTube video picture.
 4. Pick a room: **Studio**, **Club**, **Hall** or **Car**.
 5. Press **BYPASS** to hear the original, and again to hear the Lounge. That's your before/after.
@@ -49,7 +49,7 @@ Every station works together. Turning one on never switches another one off.
 
 | What you see | What it does |
 |---|---|
-| **Status light** | Shows if the Lounge is working. **IN THE LOUNGE** (green): you hear the effect. **WAITING** (yellow): click once on the YouTube video. **NO SOUND**: the video is paused, muted or very quiet. **BYPASSED**: you hear the original. **NO SIGNAL**: this tab is not connected (see the yellow banner). |
+| **Pilot lamp** | A round vintage lamp that shows if the Lounge is working. **IN THE LOUNGE** (glowing amber): you hear the effect. **WAITING** (dim): click once on the YouTube video. **NO SOUND** (dim): the video is paused, muted or very quiet. **BYPASSED** (dark): you hear the original. **NO SIGNAL**: this tab is not connected (see the yellow banner). |
 | **Preset list** | Your saved setups. Pick one to load it. **(changed)** after the name means you moved something since you loaded it. |
 | **SAVE** | Saves the setup you hear now under a name. See [Your presets](#9-your-presets-save-the-setup-you-liked). |
 | **⋯** | More: Rename, Delete, Export, Import. |
@@ -144,7 +144,7 @@ wider for small moves and more focused for big moves, like a studio mixing desk.
 |---|---|
 | **Punch** slider | How much squeezed copy is added on top of the original. More = drums hit harder. Start at 20 to 40%. |
 | **COMP IN** | Turns Punch on or off. |
-| **GR** meter | How much the squeezed copy is being squeezed right now. |
+| **GR** needle meter | A backlit needle meter, like on a vintage studio compressor. The needle rests at **0** on the right and swings left when the squeezed copy is being squeezed. The number beside it shows the same in dB. The red part (10 to 20) means very hard squeezing. |
 | **Threshold** | Above this level the squeezing starts. Lower = more squeezing. |
 | **Ratio** | How hard it squeezes. 2:1 is gentle, 8:1 is strong. |
 | **Attack** | How fast it grabs a hit. Slower lets more of the drum "snap" through. |
