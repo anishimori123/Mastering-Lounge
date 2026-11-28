@@ -223,6 +223,54 @@
   }
   requestAnimationFrame(drawVu);
 
+  // ---------- BASS: vintage needle for the added overtone layer ----------
+  // Rests on the left at -40 dB and swings right as BASS adds more. Same face as the Punch needle,
+  // with green (gentle, up to -18 dB), amber (clearly heard, to -10 dB) and red (very loud) zones.
+  let bvTarget = -40, bvNeedle = -40, bvLast = 0;
+  const BV_MIN = -40;
+  const bvPos = (db) => (Math.min(0, Math.max(BV_MIN, db)) - BV_MIN) / -BV_MIN; // 0 = left, 1 = right
+  function drawBassVu(ts) {
+    requestAnimationFrame(drawBassVu);
+    const c = $('bassVu');
+    if (!c || c.closest('section').hidden) { bvLast = 0; return; }
+    const dt = bvLast ? Math.min(0.1, (ts - bvLast) / 1000) : 0.016; bvLast = ts;
+    const tau = bvTarget > bvNeedle ? 0.15 : 0.5; // a little slower than Punch: bass notes are long
+    bvNeedle += (bvTarget - bvNeedle) * (1 - Math.exp(-dt / tau));
+    const g = c.getContext('2d'), W = c.width, H = c.height, s = W / 220;
+    g.setTransform(s, 0, 0, s, 0, 0);
+    const w = 220, h = H / s;
+    const face = g.createRadialGradient(w / 2, h * 0.75, 6, w / 2, h * 0.55, w * 0.62);
+    face.addColorStop(0, '#fff4d6'); face.addColorStop(0.6, '#f1dca8'); face.addColorStop(1, '#cfae6e');
+    g.fillStyle = face; g.fillRect(0, 0, w, h);
+    const cx = w / 2, cy = h + 30, R = 112;
+    const at = (db) => VU_A0 + (VU_A1 - VU_A0) * bvPos(db);
+    // Zones: thin black line for the whole scale, colour bands under it
+    g.lineWidth = 1.3; g.strokeStyle = '#1d150b';
+    g.beginPath(); g.arc(cx, cy, R - 30, VU_A0, VU_A1); g.stroke();
+    for (const [from, to, col] of [[-40, -18, '#2f8a57'], [-18, -10, '#c98a12'], [-10, 0, '#c3311d']]) {
+      g.lineWidth = 4; g.strokeStyle = col; g.beginPath(); g.arc(cx, cy, R - 27, at(from), at(to)); g.stroke();
+    }
+    g.font = '600 10px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const v of [-40, -35, -30, -25, -20, -15, -10, -5, 0]) {
+      const a = at(v), major = v % 10 === 0, col = v > -10 ? '#c3311d' : v > -18 ? '#a86f0a' : '#1d150b';
+      g.strokeStyle = v >= -10 ? '#c3311d' : '#1d150b'; g.lineWidth = major ? 1.5 : 1;
+      g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 30), cy + Math.sin(a) * (R - 30));
+      g.lineTo(cx + Math.cos(a) * (R - (major ? 21 : 25)), cy + Math.sin(a) * (R - (major ? 21 : 25))); g.stroke();
+      if (major) { g.fillStyle = v >= -10 ? '#c3311d' : col; g.fillText(String(-v), cx + Math.cos(a) * (R - 12), cy + Math.sin(a) * (R - 12)); }
+    }
+    g.fillStyle = '#3a2c17'; g.font = 'italic 600 9px Georgia, "Times New Roman", serif'; g.fillText('Mastering Lounge', cx, h * 0.62);
+    g.fillStyle = '#1d150b'; g.font = 'italic 700 12px Georgia, "Times New Roman", serif'; g.textAlign = 'right'; g.fillText('BASS', w - 10, h - 11);
+    g.font = '600 7px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'left'; g.fillText('-dB', 10, h - 10);
+    const a = at(bvNeedle), x2 = cx + Math.cos(a) * (R - 19), y2 = cy + Math.sin(a) * (R - 19);
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(60,40,10,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + 3, cy); g.lineTo(x2 + 3, y2 + 2); g.stroke();
+    g.strokeStyle = '#111'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x2, y2); g.stroke();
+    const glass = g.createLinearGradient(0, 0, 0, h); glass.addColorStop(0, 'rgba(255,255,255,.28)'); glass.addColorStop(0.35, 'rgba(255,255,255,0)');
+    g.fillStyle = glass; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, h - 3);
+  }
+  requestAnimationFrame(drawBassVu);
+
   // ---------- Smart hints: is a meter in the red too often? ----------
   // Looks at the last 10 seconds (200 readings, one every 50 ms). If the GR needle sat in the red
   // (10 dB or more) for over half of that time, or the Pro Limiter had to pull the output down by
@@ -274,6 +322,8 @@
       fill.className = 'bm-fill' + (layer > -10 ? ' red' : layer > -18 ? ' amber' : '');
       $('rBassLayer').textContent = Math.round(layer) + ' dB';
     }
+    bvTarget = layer === null ? BV_MIN : layer;
+    $('rBassVu').textContent = layer === null ? (s.bassOn ? '\u2013' : 'off') : Math.round(layer) + ' dB';
     const f = m && typeof m.bassFull === 'number' ? m.bassFull : null;
     const own = $('rBassOwn');
     own.textContent = f === null ? 'listening\u2026' : (f > 1 ? 'Full' : f < -3 ? 'Thin' : 'Normal');
