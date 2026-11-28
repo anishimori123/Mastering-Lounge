@@ -23,7 +23,7 @@
  *   effects/reverb/room-reverb    the room itself
  *   effects/eq/user-eq            your 4 faders
  *   effects/dynamics/punch        parallel compression
- *   effects/dynamics/limiter      the safety net (-1 dBFS)
+ *   effects/dynamics/limiter      the safety net: Pro true-peak limiter, -1 dBTP (basic one as fallback)
  *   effects/monitor/car-check     hear it like car speakers (works in bypass too)
  *
  *   Meters read the input (before anything) and the signal before Loudness Match, so the engine can:
@@ -105,7 +105,7 @@
       this.punchBus = this.punch.output;
 
       this.matchGain = gain(ctx, 1);
-      this.limiter = E.limiter.create(ctx);
+      this.limiter = E.limiter.create(ctx, { pro: true });
       this.chainOut = gain(ctx, 1);
       this.punchBus.connect(this.matchGain).connect(this.limiter.input);
       this.limiter.output.connect(this.chainOut).connect(this.monitor.input);
@@ -134,6 +134,9 @@
       this.applyPreset(this.settings.preset, true);
       this.applyGains(true);
       this.applyCarCheck(true);
+
+      // Resolves when every effect that loads extra code (the Pro Limiter) is ready, or fell back.
+      this.ready = this.limiter.ready;
     }
 
     applyCarCheck(instant) {
@@ -276,6 +279,7 @@
         backoff: Math.round((this.settings.respect ? this.backoff : 0) * 100),
         matchDb: fin(this.settings.match ? this.matchDb : 0),
         limiterGr: fin(this.limiter.reduction),
+        limiterMode: this.limiter.mode, // 'pro', 'basic' or 'loading'
         effectiveMix: Math.round(this.effectiveMix * 100),
         punchGr: fin(this.punch.reduction),
         effectivePunch: Math.round((this.effectivePunch || 0) * 100),

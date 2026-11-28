@@ -20,7 +20,7 @@ YouTube video ─┬─ Bypass (untouched original) ─────────�
                ├─ Dry ──────────────────────────────────────────┐                   │
                └─ Room colour ─ Glue Comp ─┬─ direct ───────────┤                   │
                                            └─ Pre-delay ─ Room ─┘                   │
-       Mix (dry/wet) ─ Your EQ ─ Punch ─ Loudness Match ─ Limiter ─ Safety clip ─ speakers
+       Mix (dry/wet) ─ Your EQ ─ Punch ─ Loudness Match ─ Pro Limiter ─ speakers
 ```
 
 | Control | What it does |
@@ -37,7 +37,7 @@ YouTube video ─┬─ Bypass (untouched original) ─────────�
 | **FLOAT** | Opens the plug-in as a window on the YouTube page. Drag it by its top bar. **–** shrinks it, **✕** closes it (the sound keeps working). It remembers where you put it. |
 | **Loudness Match** | Keeps the volume the same with the effect on or off, so you judge the *sound*, not "louder = better". |
 | **Respect the Master** | Measures the track. If it is already loud and dense (a modern loud master), it uses less room and less punch (at most half less). You see how much as "Back-off" and "actual mix". Turn it off for the full effect. |
-| **Limiter GR** | A safety limiter at the end stops clipping (distortion from going over 0 dB). The bar shows how hard it is working. Normally it barely moves. |
+| **Limiter GR** | The **Pro Limiter** at the end stops clipping (distortion from going over the top). It also catches the hidden peaks *between* samples that distort in car stereos and cheap speakers. The bar shows how hard it is working; normally it barely moves. The gold **PRO** badge means the Pro Limiter is running; a grey **BASIC** badge means this page didn't allow it, and the simpler backup limiter is protecting you instead. |
 | **IN / OUT meters** | Peak level going in and coming out. |
 | **Track loudness / PLR** | An estimate of loudness (LUFS) and dynamics (PLR = peak minus loudness; small number = squashed track). |
 
@@ -56,7 +56,7 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge-main` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.5.0) with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.6.0) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?
@@ -94,6 +94,7 @@ Your settings are remembered for next time.
 | Yellow banner "Click once on the YouTube video" | The browser only allows sound effects after you click on the page. Click once on the video picture. |
 | "I can't hear much difference" | Choose **Hall**, turn **Mix** up to 70-100%, and turn **Respect the Master** off. Then try **Bypass**. Very loud pop songs get less effect on purpose while Respect the Master is on. |
 | The video has no sound at all | Reload the page (**F5**). If it still happens, turn off other audio/equalizer extensions: only one extension can take a video's sound at a time. |
+| The badge next to **Limiter GR** says **BASIC** (grey) | The sound is still protected, by the simpler backup limiter. Press **F5** on the YouTube tab once. If it still says BASIC, please tell us: this browser or page is blocking the Pro Limiter. |
 | You changed the files | On `chrome://extensions`, click the round **reload arrow** on the Mastering Lounge card, then reload the YouTube tab. |
 
 To remove it: on `chrome://extensions`, click **Remove** on the Mastering Lounge card.
@@ -130,7 +131,8 @@ popup/                   the plug-in window (toolbar pop-up and floating window)
 tests/                   test runner, shared helpers and engine tests
 ```
 
-The final safety ceiling is -1 dBFS (a little headroom for compressed audio and cheap converters).
+The final safety ceiling is -1 dBTP (true peak), a little headroom for compressed audio and cheap converters.
+Effects that need their own audio-thread code (AudioWorklet, like the Pro Limiter) load it through `src/core/worklet.js`; those files must stay in `web_accessible_resources`.
 
 Run the tests (needs [Node.js](https://nodejs.org), free):
 
@@ -140,7 +142,7 @@ npx playwright install chromium
 node tests/run-tests.js
 ```
 
-Success looks like `All 21 tests passed` at the end. To test one effect only, add its name,
+Success looks like `All 26 tests passed` at the end. To test one effect only, add its name,
 for example `node tests/run-tests.js limiter`.
 
 Changelogs: the master [CHANGELOG.md](CHANGELOG.md) lists every release. Each effect folder also keeps

@@ -324,6 +324,15 @@
         const gr = Math.min(0, m.limiterGr || 0);
         $('rGr').textContent = gr.toFixed(1) + ' dB';
         $('mGr').style.width = Math.min(100, (-gr / 12) * 100) + '%';
+        // Which limiter is running: PRO (true-peak, -1 dBTP) or BASIC (fallback if this page blocks it)
+        const lm = $('limMode');
+        if (lm && m.limiterMode && lm.dataset.mode !== m.limiterMode) {
+          lm.dataset.mode = m.limiterMode;
+          lm.textContent = m.limiterMode === 'pro' ? 'PRO' : m.limiterMode === 'basic' ? 'BASIC' : '...';
+          lm.title = m.limiterMode === 'pro'
+            ? 'Pro Limiter: true-peak, look-ahead, ceiling -1 dBTP'
+            : m.limiterMode === 'basic' ? 'Basic limiter (this page did not allow the Pro Limiter)' : 'Loading the Pro Limiter';
+        }
         const pgr = Math.min(0, m.punchGr || 0);
         $('rPunchGr').textContent = pgr.toFixed(1) + ' dB';
         $('mPunchGr').style.width = Math.min(100, (-pgr / 20) * 100) + '%';

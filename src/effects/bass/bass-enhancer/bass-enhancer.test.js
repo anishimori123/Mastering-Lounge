@@ -12,6 +12,7 @@ MLTest.add('Bass Enhancer', async (t) => {
     const amp = ctx.createGain(); amp.gain.value = 0.3;
     const input = ctx.createGain(); osc.connect(amp).connect(input);
     const eng = new ML.LoungeEngine(ctx, input, ctx.destination);
+    await eng.ready;
     eng.setSettings({ enabled: true, preset, mix: 100, match: false, respect: false, punchOn: false });
     eng.currentPreset = null; eng.applyPreset(preset, true);
     osc.start();

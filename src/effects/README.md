@@ -10,7 +10,7 @@ and a CHANGELOG (its own history).
 | EQ | [user-eq](eq/user-eq/) | Your 4 faders: Bass, Warmth, Presence, Air |
 | Dynamics | [compressor](dynamics/compressor/) | The basic compressor the others are built from |
 | Dynamics | [punch](dynamics/punch/) | Parallel ("New York") compression |
-| Dynamics | [limiter](dynamics/limiter/) | The safety net at the end (-1 dBFS) |
+| Dynamics | [limiter](dynamics/limiter/) | Pro true-peak limiter at the end (-1 dBTP), basic one as fallback |
 | Dynamics | [multiband](dynamics/multiband/) | 3-band compressor (Car room) |
 | Reverb | [room-reverb](reverb/room-reverb/) | Studio, Club, Hall and Car rooms |
 | Bass | [bass-enhancer](bass/bass-enhancer/) | "Woofer sound without a woofer" (psychoacoustic bass) |

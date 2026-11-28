@@ -36,8 +36,23 @@ async function main() {
 
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  await page.setContent('<html><body></body></html>');
+  // AudioWorklet needs a secure (https) page, like YouTube.
+  await page.route('https://ml.test/**', (route) => route.fulfill({ contentType: 'text/html', body: '<html><body></body></html>' }));
+  await page.goto('https://ml.test/');
   for (const f of audioFiles) await page.addScriptTag({ path: path.join(ROOT, f) });
+  // AudioWorklet files: hand their code to the page directly (the test browser does not route worklet requests).
+  const workletFiles = {};
+  for (const e of fs.readdirSync(path.join(ROOT, 'src'), { recursive: true })) {
+    if (String(e).endsWith('-worklet.js')) {
+      const rel = 'src/' + String(e).split(path.sep).join('/');
+      workletFiles[rel] = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    }
+  }
+  await page.evaluate((files) => {
+    for (const [p, code] of Object.entries(files)) {
+      window.MasteringLounge.core.worklet.files[p] = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+    }
+  }, workletFiles);
   await page.addScriptTag({ path: path.join(__dirname, 'helpers.js') });
   for (const t of tests) await page.addScriptTag({ path: t });
 
