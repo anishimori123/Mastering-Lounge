@@ -123,4 +123,4 @@ node tests/run-engine-tests.js
 
 Success looks like `All tests passed` at the end.
 
-See [CHANGELOG.md](CHANGELOG.md) for the history of changes.
+See [CHANGELOG.md](CHANGELOG.md) for the history of changes, and [docs/REFERENCES.md](docs/REFERENCES.md) for the projects we use as sound-quality references (mainly EffeTune).
