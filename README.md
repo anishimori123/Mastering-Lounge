@@ -13,6 +13,8 @@ Click **FLOAT** and it becomes a window you can drag anywhere on the YouTube pag
 
 ![The floating plug-in window on a YouTube page](docs/floating-window.png)
 
+**New here? Read the [User Guide](docs/USER-GUIDE.md): every button, knob, tab and meter explained in plain words.**
+
 ## What's inside (the signal chain)
 
 ```
@@ -59,7 +61,7 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge-main` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.14.0) with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.14.1) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?
@@ -78,6 +80,8 @@ Same steps, with two small differences:
 4. Your YouTube tabs connect by themselves. If the window says to reload, click its **Reload YouTube tab** button.
 
 ## Use it
+
+Every control is explained in the [User Guide](docs/USER-GUIDE.md).
 
 1. Open any video on **youtube.com** (YouTube Music works too) and press play.
 2. Click the **gold bow tie** in your toolbar. The plug-in window opens.
