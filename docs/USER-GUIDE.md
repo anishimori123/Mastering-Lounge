@@ -222,6 +222,9 @@ Click **SAVE** and keep the same name to update it (the button says **REPLACE**)
 
 Presets are kept by your browser. If you are signed in to Chrome or Edge with sync on, they follow you to your other computers.
 
+**Updating the extension keeps your presets**, as long as you don't click **Remove** on the extension card (Remove deletes them).
+To update: paste the new files into your existing folder and click the reload ↻ arrow on the card. Exporting a backup first is a good habit.
+
 ---
 
 ## 10. Words you may see

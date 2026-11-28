@@ -72,7 +72,7 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.17.1) with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.17.2) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?
@@ -85,10 +85,17 @@ Same steps, with two small differences:
 
 ### Updating to a new version
 
-1. Download the ZIP again and extract it (steps 1 to 3).
-2. On `chrome://extensions` (or `edge://extensions`), click **Remove** on the old Mastering Lounge card.
-3. Click **Load unpacked** and pick the new folder (steps 6 and 7).
-4. Your YouTube tabs connect by themselves. If the window says to reload, click its **Reload YouTube tab** button.
+Your saved presets and settings stay. Just follow these steps:
+
+1. *(Optional backup)* In the plug-in window click **⋯** → **Export all presets to a file**.
+2. Download the new ZIP and extract it.
+3. Open the new folder, select everything inside it (Ctrl+A), copy it (Ctrl+C), then paste it (Ctrl+V) into your **existing** Mastering Lounge folder. When Windows asks, choose **Replace the files in the destination**.
+4. On `chrome://extensions` (or `edge://extensions`), click the round **reload ↻** arrow on the Mastering Lounge card.
+5. Your YouTube tabs connect by themselves. If the window says to reload, click its **Reload YouTube tab** button.
+
+> **Never click Remove** on the Mastering Lounge card to update. Remove deletes the extension's saved presets and settings.
+> From version 0.17.2 the extension has a fixed ID, so even loading it from a different folder keeps your settings, as long as you don't click Remove.
+> If something is ever missing, use **⋯** → **Import presets from a file** with your backup.
 
 ## Use it
 
