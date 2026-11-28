@@ -1,0 +1,48 @@
+# Counts the REAL downloads of mastering-lounge.zip and updates the "real downloads" badge.
+#
+# GitHub counts every download of a release file, including our own test downloads. So this job takes
+# the total of all releases and subtracts the starting point written in stats/downloads-baseline.json
+# (the test downloads before counting started). The result goes to docs/downloads.json, which the
+# badge in the README and on the website reads (through shields.io). No personal data is involved:
+# GitHub only gives a number.
+#
+# Runs every 6 hours, and any time you start it by hand from the Actions tab ("Run workflow").
+name: Count downloads
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: count-downloads
+  cancel-in-progress: false
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the real downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TOTAL=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" --jq '[.[].assets[] | select(.name == "mastering-lounge.zip") | .download_count] | add // 0' | awk '{s+=$1} END {print s+0}')
+          BASE=$(jq -r '.baseline' stats/downloads-baseline.json)
+          REAL=$(( TOTAL - BASE )); if [ "$REAL" -lt 0 ]; then REAL=0; fi
+          echo "All downloads: $TOTAL, test downloads before counting: $BASE, real downloads: $REAL"
+          jq -n --arg m "$REAL" '{schemaVersion: 1, label: "real downloads", message: $m, color: "c9a45c"}' > docs/downloads.json
+          cat docs/downloads.json
+
+      - name: Save the new number (only if it changed)
+        run: |
+          if git diff --quiet -- docs/downloads.json; then echo "No change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/downloads.json
+          git commit -m "Update real download count"
+          git push

@@ -2,9 +2,9 @@
 
 *The Gentleman's Room for your music.* · © 2026 Atsushi Alex Nishimori · [License](LICENSE)
 
-[![Total downloads](https://img.shields.io/github/downloads/anishimori123/Mastering-Lounge/total?label=downloads&color=c9a45c&style=flat-square)](https://github.com/anishimori123/Mastering-Lounge/releases) [![Latest version](https://img.shields.io/github/v/release/anishimori123/Mastering-Lounge?label=latest%20version&color=46c3ae&style=flat-square)](https://github.com/anishimori123/Mastering-Lounge/releases/latest)
+[![Real downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fanishimori123%2FMastering-Lounge%2Fmain%2Fdocs%2Fdownloads.json&style=flat-square)](https://github.com/anishimori123/Mastering-Lounge/releases) [![Latest version](https://img.shields.io/github/v/release/anishimori123/Mastering-Lounge?label=latest%20version&color=46c3ae&style=flat-square)](https://github.com/anishimori123/Mastering-Lounge/releases/latest)
 
-*The **downloads** badge counts every time someone downloaded `mastering-lounge.zip`, from every version added together. It updates by itself (it can lag up to about an hour). It counts downloads, not people: if one person downloads twice, it counts 2. No personal data is collected.*
+*The **real downloads** badge counts how many times other people downloaded `mastering-lounge.zip`, all versions added together. Our own test downloads from before counting started are taken off (the number is in [stats/downloads-baseline.json](stats/downloads-baseline.json)). It updates by itself every 6 hours. It counts downloads, not people: one person downloading twice counts 2. No personal data is collected. To try the extension yourself without adding to the count, use your local folder or the green **Code → Download ZIP** button, not the Download button on the website.*
 
 > ### 🌐 Website: **https://anishimori123.github.io/Mastering-Lounge/**
 > The easiest place to start. On the website you can:
