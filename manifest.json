@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Mastering Lounge",
   "short_name": "Lounge",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "A gentleman's room for your music: Studio, Club and Hall rooms for YouTube audio, with loudness match and a safety limiter.",
   "author": "Atsushi Alex Nishimori",
   "icons": {

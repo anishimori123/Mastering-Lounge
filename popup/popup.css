@@ -202,7 +202,7 @@ body {
 .legend { display: inline-flex; align-items: center; gap: 5px; letter-spacing: 0; }
 .sw { display: inline-block; width: 10px; height: 3px; margin-left: 6px; }
 .sw.before { background: #8d8a84; }
-.sw.after { background: var(--brass); height: 7px; opacity: .8; }
+.sw.after { background: #46c3ae; height: 7px; opacity: .85; }
 .sw.eqc { background: var(--blue); }
 #spectrum { display: block; width: 280px; height: 150px; margin: 0 10px; background: #0f0e0d; border: 1px solid #000; border-radius: 2px; }
 
