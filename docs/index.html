@@ -54,6 +54,14 @@
 
   /* Sections */
   section { padding: 56px 0; border-top: 1px solid var(--line); }
+  .tablewrap { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; }
+  .explain { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15px; }
+  .explain th, .explain td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .explain th { color: var(--brass-hi); font-weight: 600; background: var(--panel-2); }
+  .explain td:first-child { white-space: nowrap; font-weight: 600; color: var(--text); }
+  .explain td { color: var(--muted); }
+  .explain tr:last-child td { border-bottom: 0; }
+  .kid { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; color: var(--text); max-width: 70ch; }
   h2 { font: 700 clamp(28px, 4vw, 38px)/1.15 var(--serif); color: var(--brass-hi); margin: 0 0 8px; }
   h3 { font: 600 22px var(--serif); color: var(--brass-hi); margin: 0 0 6px; }
   .intro { color: var(--muted); max-width: 46em; margin: 0 0 28px; }
@@ -212,6 +220,7 @@
         <p class="what">A parallel ("New York") compressor that adds a squeezed copy under the original, with Threshold, Ratio, Attack, Release, Makeup and a GR meter.</p>
         <div class="view"><b>Mastering engineer</b>Parallel compression lifts the body of the drums without flattening the peaks.</div>
         <div class="view"><b>Producer</b>Slower attack lets the kick and snare snap through. 20 to 40% is the sweet spot.</div>
+        <p class="small"><a href="#punch-guide">Every Punch control, explained &darr;</a></p>
       </div>
 
       <div class="card">
@@ -256,6 +265,56 @@
       </div>
 
     </div>
+  </div>
+</section>
+
+<section id="punch-guide">
+  <div class="wrap">
+    <h2>The PUNCH tab, explained</h2>
+    <p class="intro">Punch makes a copy of the song, squeezes the copy, and mixes it <i>under</i> the original. The original keeps its sharp hits, and the copy fills in the body, so drums feel bigger.</p>
+    <p class="kid"><b>Like you're 10:</b> two friends sing the same song. One sings normally. The other sings loud parts softer and soft parts louder, so they're always "medium". Together it sounds fuller and stronger, and you still hear the first friend's big moments.</p>
+    <div class="tablewrap"><table class="explain">
+      <tr><th>Control</th><th>Simple</th><th>Detailed</th></tr>
+      <tr><td>COMP IN</td><td>On/off switch for Punch.</td><td>Bypasses the parallel path. The original keeps its 6 ms alignment, so A/B has no timing jump.</td></tr>
+      <tr><td>Punch 0&ndash;100%</td><td>How much squeezed copy you hear. More = harder drums.</td><td>Wet level under the untouched dry signal. 20&ndash;40% is the sweet spot. Above ~60% you hear pumping.</td></tr>
+      <tr><td>GR bar</td><td>Jumps with every squeezed hit. The white line remembers the biggest one.</td><td>Instant gain reduction (0&ndash;20 dB) with a 1 s peak hold. It should move with the beat.</td></tr>
+      <tr><td>GR needle</td><td>Smooth needle, rests at 0, swings left when squeezing. Red = very hard.</td><td>Same GR with meter ballistics (~0.1 s up, ~0.35 s down) on a VU-style spread scale.</td></tr>
+      <tr><td>Threshold dB</td><td>The line the sound must cross before squeezing starts. Lower = squeezes more.</td><td>Peak detection, hard knee. Lower it until hits show 6&ndash;15 dB GR. Start &minus;24 dB.</td></tr>
+      <tr><td>Ratio</td><td>How hard it squeezes. 2:1 = gentle hug, 10:1 = strong squeeze.</td><td>At 4:1, 8 dB over becomes 2 dB over. Parallel: 4:1&ndash;10:1.</td></tr>
+      <tr><td>Attack ms</td><td><b>More ms = slower grab</b>: the drum's click gets through (more snap). <b>Fewer ms = faster grab</b>: the hit gets flattened (smoother).</td><td>10&ndash;30 ms keeps kick/snare transients and squeezes the tail. 1&ndash;5 ms for a thick, glued copy.</td></tr>
+      <tr><td>Release ms</td><td><b>More ms = holds on longer</b> (smooth, but too long never lets go). <b>Fewer ms = lets go sooner</b> (bouncy, but too short can wobble the bass).</td><td>Recover just before the next hit: 100&ndash;250 ms at 120 BPM (one beat = 500 ms), 80&ndash;150 ms for fast songs.</td></tr>
+      <tr><td>Makeup dB</td><td>Volume knob for the squeezed copy only. <b>+dB = louder</b>, &minus;dB = quieter. +6 dB &asymp; twice the signal.</td><td>Post-compressor gain on the wet path. Set it near the usual GR (needle at ~6 dB &rarr; try +6 dB). Loudness Match keeps A/B fair and the Pro Limiter catches overs.</td></tr>
+      <tr><td>RESET</td><td>Back to the start.</td><td>Punch 30%, &minus;24 dB, 4:1, 25 ms, 150 ms, 0 dB.</td></tr>
+    </table></div>
+    <h3>Downsides of overdoing it</h3>
+    <p class="kid"><b>Simple:</b> heavy squeezing alone doesn't ruin the song, because Punch never touches the original, only the copy. It goes wrong when a heavily squeezed copy is also turned up loud. Think of seasoning: a pinch makes food better, a whole jar covers the real taste.</p>
+    <div class="tablewrap"><table class="explain">
+      <tr><th>What goes wrong</th><th>Simple</th><th>Detailed</th></tr>
+      <tr><td>Flat, lifeless</td><td>Loud and quiet parts end up the same.</td><td>PLR / crest factor shrinks. Watch Dynamics (PLR) with Punch on and off.</td></tr>
+      <tr><td>Pumping</td><td>The music "breathes", and cymbals swell after each kick.</td><td>Wet gain recovering between hits raises tails, reverb and noise in rhythm. Worse with short Release and high Punch.</td></tr>
+      <tr><td>Less snap</td><td>Hits feel softer, not harder.</td><td>A fast Attack (&lt;5 ms) on a loud copy smears transients and masks the original's.</td></tr>
+      <tr><td>Crackle</td><td>Rough buzz on bass and kick.</td><td>A very short Release (&lt;50 ms) follows single bass waves and distorts.</td></tr>
+      <tr><td>Tired ears</td><td>Exciting at first, tiring later.</td><td>Constant high density with no rest.</td></tr>
+      <tr><td>Double squeezing</td><td>YouTube songs are already squeezed when made.</td><td>Most masters are already heavily compressed and limited. Respect the Master lowers Punch on dense tracks.</td></tr>
+    </table></div>
+    <div class="tablewrap"><table class="explain">
+      <tr><th>GR on the needle</th><th>With Punch 20&ndash;40%</th><th>With Punch 60&ndash;100%</th></tr>
+      <tr><td>1&ndash;3 dB</td><td>Very subtle thickening</td><td>Still fine</td></tr>
+      <tr><td>3&ndash;8 dB</td><td>Sweet spot: clear, natural punch</td><td>Noticeable, so check with COMP IN</td></tr>
+      <tr><td>8&ndash;15 dB (red from 10)</td><td>Normal "New York" style, strong</td><td>Risky: pumping, flat, tiring</td></tr>
+      <tr><td>Over 15 dB</td><td>Very heavy, an effect sound</td><td>Usually too much</td></tr>
+    </table></div>
+    <p class="small"><b>Judge fairly:</b> keep Loudness Match on, flip COMP IN (or BYPASS) for a few seconds each, and ask: do the drums feel bigger and does the song still breathe? If it only sounds louder or flatter, lower Punch first.</p>
+    <h3>Starting points</h3>
+    <div class="tablewrap"><table class="explain">
+      <tr><th>Listening on</th><th>Punch</th><th>Threshold</th><th>Ratio</th><th>Attack</th><th>Release</th></tr>
+      <tr><td>Laptop, phone, small Bluetooth</td><td>35&ndash;45%</td><td>&minus;28 dB</td><td>6:1</td><td>20 ms</td><td>120 ms</td></tr>
+      <tr><td>PC / bookshelf speakers</td><td>25&ndash;35%</td><td>&minus;24 dB</td><td>4:1</td><td>25 ms</td><td>150 ms</td></tr>
+      <tr><td>Car</td><td>20&ndash;30%</td><td>&minus;24 dB</td><td>4:1</td><td>30 ms</td><td>200 ms</td></tr>
+      <tr><td>Headphones</td><td>15&ndash;25%</td><td>&minus;22 dB</td><td>3:1</td><td>30 ms</td><td>180 ms</td></tr>
+      <tr><td>Already loud modern master</td><td>10&ndash;20%</td><td>&minus;18 dB</td><td>3:1</td><td>30 ms</td><td>150 ms</td></tr>
+    </table></div>
+    <p class="small">Hover over any Punch control in the plug-in to see this help there too. Full details are in the <a href="https://github.com/anishimori123/Mastering-Lounge/blob/main/docs/USER-GUIDE.md#punch-tab-harder-drums">User Guide</a>.</p>
   </div>
 </section>
 

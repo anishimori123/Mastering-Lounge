@@ -242,12 +242,22 @@
   $('punch').addEventListener('dblclick', () => save({ punch: ML.DEFAULT_SETTINGS.punch }));
   $('punchOn').addEventListener('click', () => save({ punchOn: !settings.punchOn }));
   const compInputs = {};
+  // Hover help: a simple line first, then the engineer's detail.
+  const COMP_TIPS = {
+    compThreshold: 'Threshold: the line the sound must cross before squeezing starts. Lower = squeezes more often.\nDetail: peak detection, hard knee. Lower it until the GR bar shows about 6 to 15 dB on drum hits. Start: -24 dB.',
+    compRatio: 'Ratio: how hard it squeezes once over the line. 2:1 = a gentle hug, 10:1 = a strong squeeze.\nDetail: at 4:1, 8 dB over becomes 2 dB over (6 dB GR). For parallel use 4:1 to 10:1. Start: 4:1.',
+    compAttack: 'Attack (ms = milliseconds): how fast it grabs a hit. More ms = slower grab, so the drum\'s "click" gets through (more snap). Fewer ms = faster grab, which flattens the hit (smoother).\nDetail: 10 to 30 ms keeps kick and snare transients, then squeezes the tail. Under 5 ms sounds thicker and smoother. Start: 25 ms.',
+    compRelease: 'Release (ms = milliseconds): how long it keeps squeezing after a hit. More ms = holds on longer (smooth, but too long never lets go). Fewer ms = lets go sooner (bouncy, but too short can wobble the bass).\nDetail: let GR fall back just before the next hit (100 to 250 ms at 120 BPM). Too fast can distort bass; too slow never lets go. Start: 150 ms.',
+    compMakeup: 'Makeup (dB): a volume knob for the squeezed copy only. +dB = louder, -dB = quieter, 0 = no change. +6 dB is about twice the signal. Tip: set it near the number the GR needle usually shows.\nDetail: gain on the parallel path, works together with Punch. Loudness Match keeps A/B fair and the Pro Limiter catches overs. Start: 0 dB.'
+  };
   Object.keys(ML.COMP_RANGES).forEach((key) => {
     const r = ML.COMP_RANGES[key];
     const label = document.createElement('span'); label.textContent = r.label;
+    label.title = COMP_TIPS[key] || '';
     const input = document.createElement('input');
     Object.assign(input, { type: 'range', min: r.min, max: r.max, step: r.step });
     input.setAttribute('aria-label', r.label);
+    input.title = COMP_TIPS[key] || '';
     const val = document.createElement('b'); val.id = 'cv-' + key;
     input.addEventListener('input', () => save({ [key]: Number(input.value) }));
     input.addEventListener('dblclick', () => save({ [key]: ML.DEFAULT_SETTINGS[key] }));
