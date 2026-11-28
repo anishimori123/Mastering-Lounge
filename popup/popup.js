@@ -30,18 +30,27 @@
     const a = (angleDeg - 90) * Math.PI / 180;
     return [60 + r * Math.cos(a), 60 + r * Math.sin(a)];
   }
-  function arcPath(from, to, r) {
-    const [x1, y1] = polar(from, r), [x2, y2] = polar(to, r);
-    const large = to - from > 180 ? 1 : 0;
-    return `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2}`;
+  // Printed 0-10 scale around the knob, and the ridged (knurled) edge of the black cap.
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const svgEl = (tag, attrs) => { const el = document.createElementNS(SVGNS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; };
+  for (let i = 0; i <= 20; i++) {
+    const angle = MIN_ANGLE + (MAX_ANGLE - MIN_ANGLE) * i / 20, major = i % 2 === 0;
+    const [x1, y1] = polar(angle, 37), [x2, y2] = polar(angle, major ? 42 : 40);
+    $('knobScale').appendChild(svgEl('line', { x1, y1, x2, y2, class: major ? '' : 'minor' }));
+    if (major) {
+      const [tx, ty] = polar(angle, 50);
+      const t = svgEl('text', { x: tx, y: ty }); t.textContent = String(i / 2);
+      $('knobScale').appendChild(t);
+    }
   }
-  $('knobTrack').setAttribute('d', arcPath(MIN_ANGLE, MAX_ANGLE, 50));
+  $('knobRidges').appendChild(svgEl('circle', { cx: 60, cy: 60, r: 33.5 }));
+  for (let i = 0; i < 40; i++) {
+    const [x1, y1] = polar(i * 9, 29.5), [x2, y2] = polar(i * 9, 33.5);
+    $('knobRidges').appendChild(svgEl('line', { x1, y1, x2, y2 }));
+  }
   function drawKnob(mix) {
     const angle = MIN_ANGLE + (MAX_ANGLE - MIN_ANGLE) * (mix / 100);
-    $('knobArc').setAttribute('d', mix > 0 ? arcPath(MIN_ANGLE, angle, 50) : '');
-    const [x, y] = polar(angle, 30);
-    $('knobPointer').setAttribute('x2', x);
-    $('knobPointer').setAttribute('y2', y);
+    $('knobRot').setAttribute('transform', `rotate(${angle} 60 60)`);
     $('mixVal').textContent = Math.round(mix) + '%';
     knob.setAttribute('aria-valuenow', Math.round(mix));
   }
@@ -311,12 +320,29 @@
     if (v === null || v === undefined) return '–';
     return (v > 0 ? '+' : '') + v.toFixed(1) + (unit ? ' ' + unit : '');
   }
+  // The printed dB scale next to the bars: 0 to -60, a tick every 5 dB, a number every 10 dB.
+  for (let d = 0; d >= -60; d -= 5) {
+    const y = (-d / 60 * 100) + '%';
+    const tick = document.createElement('i');
+    tick.className = d % 10 === 0 ? 'major' : 'minor'; tick.style.top = y;
+    $('mScale').appendChild(tick);
+    if (d % 10 === 0) { const n = document.createElement('span'); n.textContent = String(d); n.style.top = y; $('mScale').appendChild(n); }
+  }
+  const peakHold = {};
   function meter(fillId, valId, key, db) {
     const pct = dbToPct(db);
     // Fast up, slow down - like a real peak meter.
     shown[key] = pct > shown[key] ? pct : shown[key] * 0.85 + pct * 0.15;
     $(fillId).style.height = shown[key] + '%';
     $(valId).textContent = db === null || db === undefined || db < -60 ? '-inf' : db.toFixed(1);
+    // Peak hold line: stays at the highest point for 1.5 s, then falls slowly.
+    const ph = peakHold[key] || (peakHold[key] = { pct: 0, until: 0 });
+    const now = performance.now();
+    if (pct >= ph.pct) { ph.pct = pct; ph.until = now + 1500; }
+    else if (now > ph.until) ph.pct = Math.max(pct, ph.pct - 1.5);
+    const peakEl = $(fillId === 'mIn' ? 'pIn' : 'pOut');
+    peakEl.style.bottom = 'calc(' + ph.pct + '% - 1px)';
+    peakEl.style.opacity = ph.pct > 0.5 ? '1' : '0';
   }
   function setStatus(text, cls) {
     const el = $('status');
