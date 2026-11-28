@@ -57,7 +57,7 @@
     },
     car: {
       label: 'Car',
-      blurb: 'Windows up, system on. Deep tight sub, clean mids, vocals on top.',
+      blurb: 'Makes small car speakers sound big: bass you feel, clear vocals, wide top.',
       ir: { seconds: 0.35, preDelay: 0.002, damping: 0.7, early: 16, earlySpread: 0.008, width: 0.45 },
       send: 0.9, // short, close cabin reflections (about 9 dB under the direct sound)
       revHighpass: 200,
@@ -65,7 +65,8 @@
       // Tight sub: clean up rumble under 28 Hz, boost 40-70 Hz, take mud out at 250 Hz, lift vocals at 3 kHz.
       eq: { hpFreq: 28, lowFreq: 65, lowGain: 5.0, midFreq: 250, midGain: -2.5, midQ: 1.0,
         mid2Freq: 3000, mid2Gain: 1.5, mid2Q: 0.9, highFreq: 10000, highGain: 0.5 },
-      comp: { threshold: -22, ratio: 3, attack: 0.02, release: 0.15, knee: 6 }
+      comp: { threshold: -22, ratio: 3, attack: 0.02, release: 0.15, knee: 6 },
+      enhancer: true // bass harmonics, 3-band compression, exciter, mono bass + wider stereo
     }
   };
 
@@ -229,10 +230,10 @@
     reset() { this.ms = []; this.peaks = []; }
   }
 
-  // Safety clipper curve: perfectly clean below -0.9 dBFS, then rounds off to a hard ceiling.
+  // Safety clipper curve: perfectly clean below -1.9 dBFS, then rounds off to a hard ceiling.
   function makeClipCurve() {
     const n = 4096, curve = new Float32Array(n);
-    const knee = 0.9, room = 0.08; // ceiling = 0.98 (about -0.18 dBFS)
+    const knee = 0.8, room = 0.091; // ceiling = 0.891 (-1.0 dBFS), a little headroom for MP3/AAC and cheap DACs
     for (let i = 0; i < n; i++) {
       const x = (i / (n - 1)) * 2 - 1;
       const ax = Math.abs(x);
@@ -284,8 +285,20 @@
       input.connect(this.eqHP).connect(this.eqLow).connect(this.eqMid).connect(this.eqMid2).connect(this.eqHigh)
         .connect(this.comp);
 
+      // --- Car "wow" enhancer (only for the Car room) ---
+      this.enhStraight = g(1);
+      this.enhOn = g(0);
+      this.postComp = g(1);
+      // Undo Chrome's hidden compressor make-up gain, so the room colour is not just "louder".
+      this.compTrim = g(1);
+      this.comp.connect(this.compTrim);
+      this.compTrim.connect(this.enhStraight).connect(this.postComp);
+      const enh = this.buildCarEnhancer();
+      this.compTrim.connect(enh.input);
+      enh.output.connect(this.enhOn).connect(this.postComp);
+
       this.wetBus = g(1);
-      this.comp.connect(this.wetBus); // direct sound
+      this.postComp.connect(this.wetBus); // direct sound
 
       // --- the room (convolution reverb) ---
       this.preDelay = ctx.createDelay(0.2);
@@ -294,7 +307,7 @@
       this.revHP = ctx.createBiquadFilter(); this.revHP.type = 'highpass'; this.revHP.Q.value = 0.7;
       this.revLP = ctx.createBiquadFilter(); this.revLP.type = 'lowpass'; this.revLP.Q.value = 0.5;
       this.sendGain = g(0);
-      this.comp.connect(this.preDelay).connect(this.room).connect(this.revHP).connect(this.revLP)
+      this.postComp.connect(this.preDelay).connect(this.room).connect(this.revHP).connect(this.revLP)
         .connect(this.sendGain).connect(this.wetBus);
 
       this.wetGain = g(0);
@@ -332,7 +345,7 @@
 
       this.matchGain = g(1);
       this.limiter = ctx.createDynamicsCompressor();
-      this.limiter.threshold.value = -1.5;
+      this.limiter.threshold.value = -2.5;
       this.limiter.knee.value = 0;
       this.limiter.ratio.value = 20;
       this.limiter.attack.value = 0.001;
@@ -340,7 +353,7 @@
       // Chrome adds automatic "make-up gain" to every compressor: (1 / gain at 0 dBFS) ^ 0.6.
       // For this limiter that is 0.6 * (1.5 - 1.5 / 20) dB = +0.855 dB. Undo it, so the
       // limiter only ever turns things down.
-      this.limiterTrim = g(dbToGain(-autoMakeupDb(-1.5, 20)));
+      this.limiterTrim = g(dbToGain(-autoMakeupDb(-2.5, 20)));
       this.clipper = ctx.createWaveShaper();
       this.clipper.curve = makeClipCurve();
       // No oversampling on purpose: its filters can overshoot past the ceiling.
@@ -375,6 +388,88 @@
       this.applyPreset(this.settings.preset, true);
       this.applyGains(true);
       this.applyCarCheck(true);
+    }
+
+    /**
+     * Car "wow" enhancer: makes small, cheap car speakers sound bigger. Our own simple version of
+     * the ideas behind expensive plug-ins (bass harmonics like MaxxBass, multiband compression,
+     * exciter, stereo widening with mono bass).
+     *
+     *   in ─┬─ high-pass 40 Hz (cheap speakers can't play deeper; it only makes them distort) ─┐
+     *       └─ 40-120 Hz ─ drive ─ harmonics ─ keep 100-400 Hz ─────────────────────────────────┤
+     *                                                                                          sum
+     *   sum ─┬─ LOW  (<150 Hz)   ─ comp ─ MONO ─────────────────────────────┐
+     *        ├─ MID  (150-4k Hz) ─ comp ─┬─ width ───────────────────────────┤ out
+     *        └─ HIGH (>4 kHz)    ─ comp ─┘  + exciter (3 kHz+ sparkle) ──────┘
+     */
+    buildCarEnhancer() {
+      const ctx = this.ctx;
+      const g = (v) => { const n = ctx.createGain(); n.gain.value = v; return n; };
+      const f = (type, freq, q) => {
+        const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = freq; n.Q.value = q || 0.7071; return n;
+      };
+      // Linkwitz-Riley crossover filter (two Butterworth filters in a row): bands add back up flat.
+      const lr = (type, freq, from) => { const a = f(type, freq), b = f(type, freq); from.connect(a).connect(b); return b; };
+      const shaper = (fn) => {
+        const n = 2048, c = new Float32Array(n);
+        for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; c[i] = fn(x); }
+        const w = ctx.createWaveShaper(); w.curve = c; return w;
+      };
+      const band = (from, thr, ratio, attack, release, makeupDb) => {
+        const c = ctx.createDynamicsCompressor();
+        c.threshold.value = thr; c.ratio.value = ratio; c.attack.value = attack; c.release.value = release; c.knee.value = 6;
+        const trim = g(dbToGain(-autoMakeupDb(thr, ratio) + makeupDb));
+        from.connect(c).connect(trim);
+        return trim;
+      };
+
+      const inp = g(1), out = g(1);
+
+      // 1) Psychoacoustic bass: your ear "hears" the deep note from its harmonics.
+      const deep = lr('highpass', 40, inp);
+      const bassBand = lr('lowpass', 120, lr('highpass', 40, inp));
+      const drive = g(2);
+      // Full-wave "rectifier" |x|: turns a 50 Hz note into 100, 200, 300 Hz... with NO 50 Hz left in it,
+      // so it adds harmonics without simply boosting the bass. (Its offset is removed by the 100 Hz filter.)
+      const harmonics = shaper((x) => Math.abs(x));
+      bassBand.connect(drive).connect(harmonics);
+      const harmBand = lr('lowpass', 400, lr('highpass', 100, harmonics));
+      this.harmGain = g(dbToGain(-6)); // harmonics about as loud as the bass note itself
+      harmBand.connect(this.harmGain);
+      const sum = g(1);
+      deep.connect(sum); this.harmGain.connect(sum);
+
+      // 2) Three bands, each with its own compressor: bass hits without burying the vocal.
+      const low = band(lr('lowpass', 150, sum), -20, 3, 0.03, 0.12, 1.5);
+      const midHigh = lr('highpass', 150, sum);
+      const mid = band(lr('lowpass', 4000, midHigh), -18, 2, 0.015, 0.15, 0);
+      const high = band(lr('highpass', 4000, midHigh), -24, 2, 0.005, 0.1, 0.5);
+
+      // 3) Bass in mono: stays solid and centred (cheap speakers and the cabin smear stereo bass).
+      const lowMono = g(1);
+      lowMono.channelCount = 1; lowMono.channelCountMode = 'explicit'; lowMono.channelInterpretation = 'speakers';
+      low.connect(lowMono).connect(out);
+
+      // 4) Mids and highs a bit wider (mid/side: width 1.25).
+      const mh = g(1);
+      mid.connect(mh); high.connect(mh);
+      const split = ctx.createChannelSplitter(2), merge = ctx.createChannelMerger(2);
+      const w = 1.25, a = (1 + w) / 2, b = (1 - w) / 2;
+      mh.connect(split);
+      const lL = g(a), rL = g(b), rR = g(a), lR = g(b);
+      split.connect(lL, 0).connect(merge, 0, 0); split.connect(rL, 1).connect(merge, 0, 0);
+      split.connect(rR, 1).connect(merge, 0, 1); split.connect(lR, 0).connect(merge, 0, 1);
+      merge.connect(out);
+
+      // 5) Exciter: a little gentle saturation above 3 kHz adds presence and sparkle.
+      const exDrive = g(2);
+      lr('highpass', 3000, mh).connect(exDrive);
+      const excite = shaper((x) => Math.tanh(3 * x));
+      exDrive.connect(excite);
+      const exGain = g(dbToGain(-18));
+      lr('highpass', 3000, excite).connect(exGain).connect(out); // keep only the new top sparkle
+
+      return { input: inp, output: out };
     }
 
     /**
@@ -421,9 +516,9 @@
       node.connect(this.carLevel);
       // Its own safety limiter, because the cabin bass boost comes after the main limiter.
       const carLim = ctx.createDynamicsCompressor();
-      carLim.threshold.value = -1.5; carLim.knee.value = 0; carLim.ratio.value = 20;
+      carLim.threshold.value = -2.5; carLim.knee.value = 0; carLim.ratio.value = 20;
       carLim.attack.value = 0.001; carLim.release.value = 0.12;
-      const carTrim = g(dbToGain(-autoMakeupDb(-1.5, 20)));
+      const carTrim = g(dbToGain(-autoMakeupDb(-2.5, 20)));
       const carOut = g(1);
       this.carLevel.connect(carLim).connect(carTrim).connect(carOut);
 
@@ -498,12 +593,19 @@
       set(this.eqLow.frequency, p.eq.lowFreq); set(this.eqLow.gain, p.eq.lowGain);
       set(this.eqMid.frequency, p.eq.midFreq); set(this.eqMid.gain, p.eq.midGain); set(this.eqMid.Q, p.eq.midQ);
       set(this.eqHigh.frequency, p.eq.highFreq); set(this.eqHigh.gain, p.eq.highGain);
+      // The Car room adds the "wow" enhancer. Its band compressors look ahead another 6 ms,
+      // so the dry path waits 6 ms longer to stay lined up.
+      const enh = !!p.enhancer;
+      set(this.enhOn.gain, enh ? 1 : 0);
+      set(this.enhStraight.gain, enh ? 0 : 1);
+      set(this.dryDelay.delayTime, COMPRESSOR_LOOKAHEAD * (enh ? 2 : 1));
       // Optional extras (only the Car room uses them; 10 Hz high-pass and 0 dB = off)
       set(this.eqHP.frequency, p.eq.hpFreq || 10);
       set(this.eqMid2.frequency, p.eq.mid2Freq || 1000); set(this.eqMid2.Q, p.eq.mid2Q || 1);
       set(this.eqMid2.gain, p.eq.mid2Gain || 0);
       set(this.comp.threshold, p.comp.threshold); set(this.comp.ratio, p.comp.ratio);
       set(this.comp.attack, p.comp.attack); set(this.comp.release, p.comp.release); set(this.comp.knee, p.comp.knee);
+      set(this.compTrim.gain, dbToGain(-autoMakeupDb(p.comp.threshold, p.comp.ratio)));
       set(this.revHP.frequency, p.revHighpass); set(this.revLP.frequency, p.revLowpass);
       set(this.preDelay.delayTime, p.ir.preDelay);
 

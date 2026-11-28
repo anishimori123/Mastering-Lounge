@@ -134,6 +134,31 @@ async function main() {
       check('Road noise is audible but quiet', sn.rmsDb > -60 && sn.rmsDb < -30, `noise level ${sn.rmsDb.toFixed(1)} dBFS`);
     }
 
+    // 3e) Car room "wow" bass: a 50 Hz note gains a strong 100 Hz harmonic, so small speakers can "play" it.
+    {
+      const goertzel = (d, f, from) => {
+        const w = 2 * Math.PI * f / SR; let re = 0, im = 0;
+        for (let i = from; i < d.length; i++) { re += d[i] * Math.cos(w * i); im += d[i] * Math.sin(w * i); }
+        return Math.sqrt(re * re + im * im);
+      };
+      async function sine50(preset) {
+        const ctx = new OfflineAudioContext(2, SR * 2, SR);
+        const osc = ctx.createOscillator(); osc.frequency.value = 50;
+        const amp = ctx.createGain(); amp.gain.value = 0.3;
+        const input = ctx.createGain(); osc.connect(amp).connect(input);
+        const eng = new LoungeEngine(ctx, input, ctx.destination);
+        eng.setSettings({ enabled: true, preset, mix: 100, match: false, respect: false, punchOn: false });
+        eng.currentPreset = null; eng.applyPreset(preset, true);
+        osc.start();
+        const r = (await ctx.startRendering()).getChannelData(0);
+        return goertzel(r, 100, SR) / goertzel(r, 50, SR);
+      }
+      const studio = await sine50('studio'), car = await sine50('car');
+      const db = (v) => (20 * Math.log10(v)).toFixed(1);
+      check('Car room adds bass harmonics (100 Hz from a 50 Hz note)', car > studio * 10 && car > 0.3,
+        `100 Hz vs 50 Hz: studio ${db(studio)} dB, car ${db(car)} dB`);
+    }
+
     // 4) Limiter + clipper: a +6 dBFS signal never goes over 0 dBFS.
     {
       const { rendered } = await render({ enabled: true, preset: 'club', mix: 100, match: false, respect: false }, { gain: 4 }, 2);
