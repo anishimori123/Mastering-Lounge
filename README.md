@@ -26,7 +26,7 @@ YouTube video ─┬─ Bypass (untouched original) ─────────�
 | Control | What it does |
 |---|---|
 | **Studio / Club / Hall / Car** | Picks the room. Each one has its own EQ colour, gentle "glue" compression and reverb. The rooms are made by the extension itself (no downloaded sound files). |
-| **Car** (room) | Windows up, system on: deep tight sub (40-70 Hz), less mud at 250 Hz, vocals lifted at 3 kHz, a short cabin sound and punchy compression. |
+| **Car** (room) | Makes a cheap car (or laptop, or earbuds) sound "wow". Inside: **bass harmonics** (the trick behind plug-ins like Waves MaxxBass: your ear hears the deep note from its overtones, so small speakers seem to play bass they can't), the real deep sub under 40 Hz removed so cheap speakers don't distort, a **3-band compressor** so the bass hits without burying the vocal, bass kept in **mono** and mids/highs slightly **wider**, a light **exciter** for sparkle, vocal lift at 3 kHz, and a short cabin sound. |
 | **Car check** | The producer's "drive around the block" test, without the car. It makes your speakers or headphones sound like car speakers in a closed car: cabin bass build-up, door-speaker colour, dull tweeters, narrower stereo. It also works with **Bypass**, so you can car-test the original song. **Road noise** adds quiet highway rumble. A real car is still the final test, but this catches most problems early. |
 | **Mix knob** | 0% = original sound, 100% = full room sound. Drag up/down. Hold **Ctrl** while dragging for fine moves. **Alt+click** or double-click resets it to 35%. Arrow keys and mouse wheel work too. |
 | **Bypass** | Instantly hear the original, untouched sound. Click again to come back. While bypassed, the meters stop and a blue **BYPASSED** sign covers them. |
@@ -56,7 +56,7 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge-main` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.3.0) with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.4.0) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?
@@ -115,6 +115,8 @@ Files:
 - `src/background.js` - connects YouTube tabs that were already open when you install or update.
 - `popup/` - the plug-in window (used both as the toolbar pop-up and inside the floating window).
 - `tests/run-engine-tests.js` - automatic checks of the audio engine.
+
+The final safety ceiling is -1 dBFS (a little headroom for compressed audio and cheap converters).
 
 Run the tests (needs [Node.js](https://nodejs.org), free):
 
