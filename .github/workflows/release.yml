@@ -33,7 +33,8 @@ jobs:
           mkdir -p build/mastering-lounge
           cp -r manifest.json icons popup src build/mastering-lounge/
           find build/mastering-lounge -name '*.test.js' -delete
-          cp README.md CHANGELOG.md build/mastering-lounge/
+          cp LICENSE README.md CHANGELOG.md build/mastering-lounge/
+          test -f build/mastering-lounge/LICENSE
           (cd build && zip -qr ../mastering-lounge.zip mastering-lounge)
           unzip -l mastering-lounge.zip | tail -1
 

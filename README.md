@@ -1,6 +1,6 @@
 # Mastering Lounge
 
-*The Gentleman's Room for your music.*
+*The Gentleman's Room for your music.* · © 2026 Atsushi Dupuri Nishimori · [License](LICENSE)
 
 > ### 🌐 Website: **https://anishimori123.github.io/Mastering-Lounge/**
 > The easiest place to start. On the website you can:
@@ -67,7 +67,7 @@ You only do this once.
    Three new buttons appear on the left.
 6. Click **Load unpacked**.
 7. Find the `mastering-lounge` folder, click it once (open it if there is a folder with the same name inside, so that you can see a file called `manifest.json`), then click **Select Folder**.
-8. Success looks like this: a card called **Mastering Lounge** (version 0.15.1) with a gold bow tie appears on the page.
+8. Success looks like this: a card called **Mastering Lounge** (version 0.15.2) with a gold bow tie appears on the page.
 9. Pin it so it is easy to reach: click the **puzzle piece** icon to the right of the address bar, then click the **pin** next to **Mastering Lounge**. A gold bow tie appears in your toolbar.
 
 ### Using Microsoft Edge instead?
@@ -165,3 +165,11 @@ Changelogs: the master [CHANGELOG.md](CHANGELOG.md) lists every release. Each ef
 its own `CHANGELOG.md`, and the master entry links to the effects it changed.
 
 See [docs/REFERENCES.md](docs/REFERENCES.md) for the projects we use as sound-quality references (mainly EffeTune).
+
+## License
+
+**Copyright © 2026 Atsushi Dupuri Nishimori. All rights reserved.**
+
+You may download and use Mastering Lounge for free, for your own listening. You may not copy, change, re-upload,
+redistribute or sell its code, design, images or documentation without written permission from the author.
+The full text is in [LICENSE](LICENSE).

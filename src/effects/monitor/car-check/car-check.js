@@ -1,3 +1,4 @@
+/* Mastering Lounge - Copyright © 2026 Atsushi Dupuri Nishimori. All rights reserved. See LICENSE. */
 /*
  * Effect: Car Check (a monitor, like switching to the car speakers in a studio)
  * Category: Monitor

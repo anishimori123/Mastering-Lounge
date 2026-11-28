@@ -1,3 +1,4 @@
+/* Mastering Lounge - Copyright © 2026 Atsushi Dupuri Nishimori. All rights reserved. See LICENSE. */
 /*
  * Mastering Lounge - Bass Enhancer harmonic engine (runs on the audio thread as an AudioWorklet)
  *
