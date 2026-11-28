@@ -85,7 +85,7 @@ The **FLOAT** window on a YouTube page:
 |---|---|
 | **LOUDNESS MATCH** | Keeps the volume the same with the effect on or off. Our ears think "louder = better", so this keeps the comparison fair. Leave it on. |
 | **RESPECT THE MASTER** | On songs that are already loud and packed (most modern pop and rap), it uses less effect, so the original mastering isn't ruined. |
-| **🚗 CAR CHECK** | Makes your speakers or headphones sound like a car: car speakers, cabin bass, narrower stereo, and you sit in the **driver's seat** (the far speaker arrives a little later and quieter). Works with **Bypass** too, so you can car-test the original song. A listening test, not an effect to keep on. |
+| **CAR CHECK** | Makes your speakers or headphones sound like a car: car speakers, cabin bass, narrower stereo, and you sit in the **driver's seat** (the far speaker arrives a little later and quieter). Works with **Bypass** too, so you can car-test the original song. A listening test, not an effect to keep on. |
 | **ROAD NOISE** | Adds quiet highway rumble and tyre roar, only while Car check is on. It shows if the vocals still come through while driving. |
 | **AUTO MATCH** | Listens to the song for 4 seconds, then gently fixes what is clearly off (see the AUTO tab below). |
 | **SPEAKER / CAR** | Tells Auto Match where you're listening. **SPEAKER** = laptop, Bluetooth speaker, headphones, PC speakers. **CAR** = in the car: it aims for a little less deep bass (a closed car already adds bass) and a little more top (the seats soak up the highs). It only changes Auto Match, nothing else. |
@@ -112,7 +112,7 @@ A picture of the sound, from deep bass (left) to high treble (right).
 | Line | What it shows |
 |---|---|
 | **Before** (white) | The original song. |
-| **After** (gold fill) | What you hear now. |
+| **After** (teal fill, the same colour as the IN/OUT meters) | What you hear now. |
 | **Your EQ** (blue) | The shape of your EQ faders. |
 
 ---

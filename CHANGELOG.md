@@ -9,17 +9,17 @@ This is the master log. Each effect in `src/effects/` also keeps its own CHANGEL
 ```mermaid
 xychart-beta
     title "Automatic tests passing"
-    x-axis ["0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2", "0.15.3", "0.16.0"]
+    x-axis ["0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2", "0.15.3", "0.16.0", "0.16.1"]
     y-axis "Tests" 0 --> 80
-    line [21, 26, 32, 41, 46, 51, 55, 60, 63, 66, 68, 68, 68, 68, 68, 68, 68]
+    line [21, 26, 32, 41, 46, 51, 55, 60, 63, 66, 68, 68, 68, 68, 68, 68, 68, 68]
 ```
 
 ```mermaid
 xychart-beta
     title "Total hours worked"
-    x-axis ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2", "0.15.3", "0.16.0"]
+    x-axis ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2", "0.15.3", "0.16.0", "0.16.1"]
     y-axis "Hours" 0 --> 12
-    line [1.0, 2.5, 3.2, 3.8, 3.8, 4.6, 5.6, 6.4, 7.2, 8.2, 8.7, 9.0, 9.4, 9.7, 10.0, 10.3, 10.5, 10.9, 11.0, 11.2, 11.3, 11.6]
+    line [1.0, 2.5, 3.2, 3.8, 3.8, 4.6, 5.6, 6.4, 7.2, 8.2, 8.7, 9.0, 9.4, 9.7, 10.0, 10.3, 10.5, 10.9, 11.0, 11.2, 11.3, 11.6, 11.7]
 ```
 
 Top: how many automatic sound checks pass (they were first counted in 0.5.0, when each effect got its own tests).
@@ -29,6 +29,7 @@ Bottom: total working time so far, adding up the "Time spent" column. Both chart
 
 | Version | Date | Time spent | What changed | Why |
 |---|---|---|---|---|
+| 0.16.1 | 2026-11-28 | ~5 min (built with Claude) | **Analyzer in teal.** The moving "After" area in the analyzer (what you hear) is now the same teal-blue as the IN/OUT meters, so the whole window feels like one console. The white "Before" line and the blue "Your EQ" line stay easy to tell apart. The **CAR CHECK** button no longer has the car icon (text only). New screenshots. No sound changes. | Asked for: matching analyzer colour and a cleaner Car check button. |
 | 0.16.0 | 2026-11-28 | ~20 min (built with Claude) | **New look for the main controls.** The **MIX knob** is now a black console knob with a ridged edge, a white pointer line and a printed 0 to 10 scale. The **IN/OUT meters** now sit side by side in a dark recessed panel: teal segmented bars, a dB scale from 0 to -60 (a tick every 5 dB), and a white peak-hold line. Dragging, mouse wheel, double-click/Alt+click reset and the Bypass dimming work as before. New screenshots. No sound changes. | Asked for: a classic hardware-console look for the knob and meters. |
 | 0.15.3 | 2026-11-28 | ~5 min (built with Claude) | Copyright holder's name corrected to **Atsushi Alex Nishimori** everywhere (LICENSE, file headers, manifest author, website, README, User Guide). No sound changes. | The name in 0.15.2 was not the right one ("Alex" is the author's nickname). |
 | 0.15.2 | 2026-11-28 | ~10 min (built with Claude) | **License:** new LICENSE file, "Copyright © 2026 Atsushi Alex Nishimori. All rights reserved." Free to use for your own listening; no copying, changing, redistributing or selling without written permission. The LICENSE is inside the download ZIP, every source file has a one-line copyright header, and the README, User Guide and website show the copyright and a License section. No sound changes. | Asked for: make the ownership clear for future legal purposes. |

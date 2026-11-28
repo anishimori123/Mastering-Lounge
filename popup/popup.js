@@ -284,13 +284,13 @@
       const n = lastSpectrum.before.length;
       const y = (db) => H - (Math.max(DB_BOTTOM, Math.min(DB_TOP, db)) - DB_BOTTOM) / (DB_TOP - DB_BOTTOM) * H;
       const x = (i) => (i + 0.5) / n * W;
-      // After: brass filled area (what you hear)
+      // After: teal filled area (what you hear), the same colour as the IN/OUT meters
       if (settings.enabled) {
         g.beginPath(); g.moveTo(0, H);
         lastSpectrum.after.forEach((db, i) => g.lineTo(x(i), y(db)));
         g.lineTo(W, H); g.closePath();
         const grad = g.createLinearGradient(0, 0, 0, H);
-        grad.addColorStop(0, 'rgba(232,201,135,0.85)'); grad.addColorStop(1, 'rgba(201,164,92,0.15)');
+        grad.addColorStop(0, 'rgba(70,195,174,0.85)'); grad.addColorStop(1, 'rgba(47,156,140,0.12)');
         g.fillStyle = grad; g.fill();
       }
       // Before: grey line (the original)
