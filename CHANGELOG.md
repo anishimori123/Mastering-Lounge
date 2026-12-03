@@ -15,17 +15,17 @@ This is the master log. Each effect in `src/effects/` also keeps its own CHANGEL
 ```mermaid
 xychart-beta
     title "Automatic tests passing"
-    x-axis ["0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2", "0.15.3", "0.16.0", "0.16.1", "0.17.0", "0.17.1", "0.17.2", "0.17.3", "0.17.4", "0.17.5", "0.17.6", "0.17.7"]
-    y-axis "Tests" 0 --> 80
-    line [21, 26, 32, 41, 46, 51, 55, 60, 63, 66, 68, 68, 68, 68, 68, 68, 68, 68, 75, 75, 75, 75, 75, 75, 80, 80]
+    x-axis ["0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2", "0.15.3", "0.16.0", "0.16.1", "0.17.0", "0.17.1", "0.17.2", "0.17.3", "0.17.4", "0.17.5", "0.17.6", "0.17.7", "0.18.0"]
+    y-axis "Tests" 0 --> 90
+    line [21, 26, 32, 41, 46, 51, 55, 60, 63, 66, 68, 68, 68, 68, 68, 68, 68, 68, 75, 75, 75, 75, 75, 75, 80, 80, 86]
 ```
 
 ```mermaid
 xychart-beta
     title "Total hours worked"
-    x-axis ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2", "0.15.3", "0.16.0", "0.16.1", "0.17.0", "0.17.1", "0.17.2", "0.17.3", "0.17.4", "0.17.5", "0.17.6", "0.17.7"]
-    y-axis "Hours" 0 --> 18
-    line [1.0, 2.5, 3.2, 3.8, 3.8, 4.6, 5.6, 6.4, 7.2, 8.2, 8.7, 9.0, 9.4, 9.7, 10.0, 10.3, 10.5, 10.9, 11.0, 11.2, 11.3, 11.6, 11.7, 12.3, 12.9, 13.2, 13.6, 13.9, 14.1, 15.9, 16.2]
+    x-axis ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.13.0", "0.14.0", "0.14.1", "0.15.0", "0.15.1", "0.15.2", "0.15.3", "0.16.0", "0.16.1", "0.17.0", "0.17.1", "0.17.2", "0.17.3", "0.17.4", "0.17.5", "0.17.6", "0.17.7", "0.18.0"]
+    y-axis "Hours" 0 --> 20
+    line [1.0, 2.5, 3.2, 3.8, 3.8, 4.6, 5.6, 6.4, 7.2, 8.2, 8.7, 9.0, 9.4, 9.7, 10.0, 10.3, 10.5, 10.9, 11.0, 11.2, 11.3, 11.6, 11.7, 12.3, 12.9, 13.2, 13.6, 13.9, 14.1, 15.9, 16.2, 17.7]
 ```
 
 Top: how many automatic sound checks pass (they were first counted in 0.5.0, when each effect got its own tests).
@@ -35,6 +35,7 @@ Bottom: total working time so far, adding up the "Time spent" column. Both chart
 
 | Version | Date | Time spent | What changed | Why |
 |---|---|---|---|---|
+| 0.18.0 | 2026-12-03 | ~1.5 h (research + build, with Claude) | **Firefox for Android (phone) version.** New `tools/build-firefox.js` makes a Firefox build and the zip to upload to Mozilla for signing (Chrome build unchanged). New **LIGHT engine** (`src/light-engine.js`) for phones: the same rooms, your EQ faders, BASS, PUNCH and the safety limiter, built only from the browser's own fast parts (no reverb, no Auto Match, no analyzer), about 10x less work than the full engine in the tests. Phones use it by default; a **LIGHT/FULL** button (phones only) lets you try the full engine. The plug-in window now finds your YouTube tab when Firefox opens it as its own page, fits a phone screen, and shows an **Allow on YouTube** button if Firefox has not given permission yet. The floating window shrinks to fit a phone. 6 new tests (86 total). | Asked for: Lounge sound on YouTube on my Pixel. Chrome on Android has no extensions; Firefox does. The full engine made the sound choppy on the Pixel. |
 | 0.17.7 (website 3) | 2026-11-28 | ~5 min (built with Claude) | **Shorter maker's note.** *Why I made this* is now four sentences instead of three paragraphs: a passion for sound and listening my way, cheap speakers are fine because the app adds a spark, the sound is engineered from my years as a DJ and producing mixtapes, a different flavor with an engineered AUTO at its heart, and an invitation to try it and send feedback (links to the Feedback section). The extension itself did not change. | Asked for: the note was too long; say it in my own words. |
 | 0.17.7 (website 2) | 2026-11-28 | ~15 min (built with Claude) | **A livelier top picture.** The first screenshot on the website now shows the plug-in in action on the PUNCH tab: a song playing in the Club room, the GR needle swung to about 8 dB, the IN/OUT meters lit, the analyzer showing the music's shape and the EQ curve, and a saved preset called *Friday night club*. The picture is captured from the real plug-in playing a short made-up dance track (kick, snare, hats, bass, chords, melody) instead of plain noise, so the analyzer no longer looks flat. The gallery further down keeps the EQ-tab picture. The extension itself did not change. | Asked for: the top screenshot is what most visitors see first, so make it exciting instead of a flat, stale-looking wave. |
 | 0.17.7 (website) | 2026-11-28 | ~10 min (built with Claude) | **Fresh screenshots.** All 7 pictures on the website (and the 2 in the README) now show the current plug-in, v0.17.7: *The Gentleman's Studio* motto, the BASS tab with its ADDED meter, vintage BASS needle and *Song's own bass* readout, the PUNCH tab with its GR bar and needle, the AUTO tab, Car Check, the presets menu and the floating window. The extension itself did not change. | Asked for: make sure the website screenshots match the current app. |

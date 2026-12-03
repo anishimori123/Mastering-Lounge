@@ -49,14 +49,21 @@ jobs:
           echo "ZIP is version $V, has the LICENSE and no test files."
           sha256sum mastering-lounge.zip
 
+      - name: Build the Firefox zip (desktop + Android, to upload to Mozilla for signing)
+        run: |
+          node tools/build-firefox.js
+          cp "dist/mastering-lounge-firefox-${{ steps.v.outputs.version }}.zip" .
+          unzip -p "mastering-lounge-firefox-${{ steps.v.outputs.version }}.zip" manifest.json | jq -e '.browser_specific_settings.gecko_android' >/dev/null
+
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v${{ steps.v.outputs.version }}"
-          NOTES="Download **mastering-lounge.zip** below, extract it, and load the folder in chrome://extensions or edge://extensions. What changed: see CHANGELOG.md."
+          FF="mastering-lounge-firefox-${{ steps.v.outputs.version }}.zip"
+          NOTES="Download **mastering-lounge.zip** below, extract it, and load the folder in chrome://extensions or edge://extensions. For Firefox on Android, see the README (Use it on your Android phone). What changed: see CHANGELOG.md."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" mastering-lounge.zip --clobber
+            gh release upload "$TAG" mastering-lounge.zip "$FF" --clobber
           else
-            gh release create "$TAG" mastering-lounge.zip --title "Mastering Lounge $TAG" --notes "$NOTES" --target "$GITHUB_SHA"
+            gh release create "$TAG" mastering-lounge.zip "$FF" --title "Mastering Lounge $TAG" --notes "$NOTES" --target "$GITHUB_SHA"
           fi

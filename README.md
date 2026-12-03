@@ -131,6 +131,47 @@ To remove it: on `chrome://extensions`, click **Remove** on the Mastering Lounge
 - It works in Chrome (and Chrome-based browsers like Edge or Brave) on Windows, Mac and Linux.
 - The effect adds a tiny delay (a few milliseconds) to the sound. You should not notice it.
 
+## Use it on your Android phone (Firefox, free)
+
+Chrome on Android can't run extensions, but **Firefox for Android** can. The phone version uses a
+**LIGHT engine** (the same rooms, EQ, BASS, PUNCH and limiter, but no reverb, no Auto Match and no analyzer),
+because the full engine is too heavy for a phone and the sound gets choppy.
+
+Good to know before you start:
+
+- **Screen off:** YouTube stops playing in phone browsers when the screen locks, **unless you have YouTube Premium**
+  (and even then, test it: nobody has confirmed it in Firefox yet). Don't use add-ons that trick YouTube into playing in the background: that goes around a Premium feature.
+- **Driving:** set it up before you drive. Don't watch video while driving.
+- **Cost:** everything here is free.
+
+### Step A: get the add-on signed by Mozilla (on your Windows PC, one time per version)
+
+Firefox only installs add-ons that Mozilla has checked and signed. "Signed" means Mozilla puts a stamp on the file.
+"Unlisted" means only you get it; it does not appear in the public add-on store.
+
+1. Get the file `mastering-lounge-firefox-0.18.0.zip` (from the release, or make it yourself: `node tools/build-firefox.js`, it lands in the `dist` folder).
+2. Open [addons.mozilla.org/developers](https://addons.mozilla.org/developers/) and sign in (or make a free Mozilla account). Type your password only on Mozilla's page.
+3. Click **Submit a New Add-on**.
+4. Choose **On your own** (this is "unlisted"). Click **Continue**.
+5. Click **Select a file…** and pick the zip. Tick both **Firefox** and **Firefox for Android**. Wait for the green "validated" message, then **Continue**.
+6. When it asks about source code, choose **No** (our code is not minified or compiled). Click **Continue**, then **Submit Version**.
+7. After a few minutes, refresh the page. Click the **.xpi** file link to download the signed add-on. Success: you have a file ending in `.xpi`.
+
+> Every upload needs a **new version number** (Mozilla refuses the same number twice). Each new Lounge version has one.
+
+### Step B: install it on the phone
+
+1. Put the `.xpi` file on your phone (for example: upload it to Google Drive on the PC, then download it on the phone).
+2. Install **Firefox** from the Play Store, then open it.
+3. Tap **⋮** (top or bottom right) → **Settings** → **About Firefox**.
+4. Tap the **Firefox logo 5 times quickly**. Success: a small message says the debug menu is enabled.
+5. Go back to **Settings**. Tap **Install extension from file** and pick the `.xpi` file. Tap **Add**.
+6. Open `m.youtube.com` in Firefox, sign in, play a video, and **tap the video once** (the browser only starts sound after a tap).
+7. Tap **⋮** → **Extensions** → **Mastering Lounge**. If you see **Allow on YouTube**, tap it. Pick a room, for example **Car**.
+8. Tap **FLOAT** to put the plug-in window on the YouTube page, so you can change it while you listen.
+
+If the sound is choppy, close other apps. If it is perfectly smooth and you want the whole Lounge, tap **LIGHT** to switch to **FULL** (YouTube reloads once). If FULL is choppy, switch back.
+
 ## For developers
 
 The code is organised like a plug-in maker's: **one folder per effect**, so each effect can be
@@ -151,10 +192,12 @@ src/
     chains/              car-enhancer (the Car room's "wow")
     monitor/             car-check
   engine.js              the patch bay: connects the effects, runs Loudness Match and Respect the Master
+  light-engine.js        the LIGHT engine for phones (only the browser's own fast parts)
   content.js             runs on YouTube, connects the video to the engine, draws the floating window
   background.js          connects YouTube tabs that were already open when you install or update
 popup/                   the plug-in window (toolbar pop-up and floating window)
 tests/                   test runner, shared helpers and engine tests
+tools/build-firefox.js   makes the Firefox (desktop + Android) build and its zip in dist/
 ```
 
 The final safety ceiling is -1 dBTP (true peak), a little headroom for compressed audio and cheap converters.
@@ -168,7 +211,7 @@ npx playwright install chromium
 node tests/run-tests.js
 ```
 
-Success looks like `All 68 tests passed` at the end. To test one effect only, add its name,
+Success looks like `All 86 tests passed` at the end. To test one effect only, add its name,
 for example `node tests/run-tests.js limiter`.
 
 Changelogs: the master [CHANGELOG.md](CHANGELOG.md) lists every release. Each effect folder also keeps

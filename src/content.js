@@ -28,11 +28,20 @@
   let attachedCount = 0;
   let lastVideo = null; // the video that played most recently
 
+  // Phones get the LIGHT engine (src/light-engine.js): the full one makes the sound choppy there.
+  // Saved as "phoneEngine": 'light' (default) or 'full'. It is read once, when the sound starts,
+  // so changing it needs one reload of the YouTube page.
+  const PHONE = ML.isPhone && ML.isPhone();
+  let phoneEngine = 'light';
+  const useLight = () => PHONE && phoneEngine !== 'full' && !!ML.LightEngine;
+
   function ensureContext() {
     if (!ctx) {
       ctx = new AudioContext();
       inputBus = ctx.createGain();
-      engine = new ML.LoungeEngine(ctx, inputBus, ctx.destination);
+      engine = useLight()
+        ? new ML.LightEngine(ctx, inputBus, ctx.destination)
+        : new ML.LoungeEngine(ctx, inputBus, ctx.destination);
       engine.setSettings(settings);
     }
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
@@ -102,6 +111,7 @@
   });
 
   chrome.storage.local.get(null, (stored) => {
+    if (stored && stored.phoneEngine === 'full') phoneEngine = 'full';
     const m = ML.migrateSettings(stored);
     settings = m.settings;
     if (m.changed) chrome.storage.local.set(settings);
@@ -121,7 +131,16 @@
   let panel = null; // { host, frame, iframe, body }
   let panelState = { open: false, min: false, x: null, y: null };
 
+  // On a phone the window is wider than the screen, so shrink it to fit (touches still work).
+  function fitPanel() {
+    const scale = Math.min(1, (window.innerWidth - 8) / PANEL_W);
+    panel.frame.style.transform = scale < 1 ? `scale(${scale})` : '';
+    panel.frame.style.transformOrigin = 'top left';
+    panel.scale = scale;
+  }
+
   function clampPos() {
+    fitPanel();
     const r = panel.frame.getBoundingClientRect();
     const maxX = Math.max(0, window.innerWidth - Math.min(r.width, window.innerWidth));
     const maxY = Math.max(0, window.innerHeight - 32);
@@ -189,7 +208,7 @@
     // The plug-in page inside tells us how tall it is.
     window.addEventListener('message', (e) => {
       if (e.source === iframe.contentWindow && e.data && typeof e.data.mlHeight === 'number') {
-        iframe.style.height = Math.min(e.data.mlHeight, window.innerHeight - 40) + 'px';
+        iframe.style.height = Math.min(e.data.mlHeight, (window.innerHeight - 40) / (panel.scale || 1)) + 'px';
       }
     });
     window.addEventListener('resize', () => { if (panel && panelState.open) clampPos(); });
@@ -203,7 +222,7 @@
     if (show) {
       if (!panel) buildPanel();
       panel.host.style.display = '';
-      if (panelState.x === null) { panelState.x = window.innerWidth - PANEL_W - 24; panelState.y = 80; }
+      if (panelState.x === null) { panelState.x = Math.max(4, window.innerWidth - PANEL_W - 24); panelState.y = 80; }
       panel.frame.classList.toggle('min', !!panelState.min);
       clampPos();
     } else if (panel) {
@@ -241,6 +260,8 @@
       hasVideo: !!document.querySelector('video'),
       playing: !!(video && !video.paused && !video.ended),
       attached: attachedCount > 0,
+      phone: PHONE,
+      engine: engine ? (engine.light ? 'light' : 'full') : (useLight() ? 'light' : 'full'),
       audioState: ctx ? ctx.state : 'not-started',
       meters: engine && attachedCount > 0 ? engine.getMeters() : null,
       spectrum: msg.spectrum && engine && attachedCount > 0 ? engine.getSpectrum(48) : null

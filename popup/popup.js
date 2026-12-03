@@ -588,6 +588,7 @@
         setStatus('Needs one reload of the YouTube tab.', 'warn');
         return;
       }
+      $('engine').hidden = !res.phone;
       const m = res.meters;
       if (m && !settings.enabled) {
         // Bypassed: the plug-in is out of the signal path, so its meters stop.
@@ -656,7 +657,8 @@
       } else {
         setLed('on', 'IN THE LOUNGE'); banner('', false);
         setStatus('Working: you are hearing the ' + (ML.PRESETS[settings.preset] || ML.PRESETS.studio).label + ' room' +
-          (settings.carCheck ? ' through the car speakers' : '') + '. Press Bypass to compare.', 'ok');
+          (settings.carCheck && !(m && m.light) ? ' through the car speakers' : '') +
+          (m && m.light ? ' (LIGHT engine for phones: no reverb or Auto Match)' : '') + '. Press Bypass to compare.', 'ok');
       }
     });
   }
@@ -799,11 +801,54 @@
     render();
     refreshPresets();
   });
+  const YT_RE = /^https:\/\/(www|music|m)\.youtube\.com\//;
+  const YT_URLS = ['https://www.youtube.com/*', 'https://music.youtube.com/*', 'https://m.youtube.com/*'];
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    tabId = tabs && tabs[0] ? tabs[0].id : null;
-    tabIsYouTube = !!(tabs && tabs[0] && /^https:\/\/(www|music|m)\.youtube\.com\//.test(tabs[0].url || ''));
-    poll();
-    setInterval(poll, 50);
+    const start = () => { poll(); setInterval(poll, 50); };
+    const t = tabs && tabs[0];
+    tabId = t ? t.id : null;
+    tabIsYouTube = !!(t && YT_RE.test(t.url || ''));
+    // Firefox on Android opens this window as its own tab, so the "active tab" is this window itself.
+    // Then use the YouTube tab that was used most recently.
+    if (!tabIsYouTube && !IN_PANEL && t && /^(moz|chrome)-extension:/.test(t.url || '')) {
+      chrome.tabs.query({ url: YT_URLS }, (yt) => {
+        if (yt && yt.length) {
+          yt.sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+          tabId = yt[0].id; tabIsYouTube = true;
+        }
+        start();
+      });
+      return;
+    }
+    start();
   });
+
+  // ---------- phone engine (LIGHT / FULL) ----------
+  let phoneEngine = 'light';
+  chrome.storage.local.get('phoneEngine', (r) => {
+    phoneEngine = r && r.phoneEngine === 'full' ? 'full' : 'light';
+    $('engine').textContent = phoneEngine === 'full' ? 'FULL' : 'LIGHT';
+  });
+  $('engine').addEventListener('click', () => {
+    phoneEngine = phoneEngine === 'full' ? 'light' : 'full';
+    chrome.storage.local.set({ phoneEngine });
+    $('engine').textContent = phoneEngine === 'full' ? 'FULL' : 'LIGHT';
+    if (tabId !== null) chrome.tabs.reload(tabId);
+    banner('Switching to the ' + phoneEngine.toUpperCase() + ' engine: YouTube reloads. Press play again.', false);
+  });
+
+  // ---------- Firefox: the user must allow the Lounge on YouTube ----------
+  if (chrome.permissions && chrome.permissions.contains) {
+    const want = { origins: YT_URLS };
+    const check = () => chrome.permissions.contains(want, (ok) => { $('permBanner').hidden = !!ok; });
+    check();
+    $('permBtn').addEventListener('click', () => {
+      // Must be called straight from the tap, or the browser refuses.
+      chrome.permissions.request(want, (ok) => {
+        $('permBanner').hidden = !!ok;
+        if (ok && tabId !== null) chrome.tabs.reload(tabId);
+      });
+    });
+  }
   render();
 })();
