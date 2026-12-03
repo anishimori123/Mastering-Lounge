@@ -31,7 +31,7 @@ async function main() {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
   // Everything the content script loads, except content.js (it needs a real YouTube page).
   const audioFiles = manifest.content_scripts[0].js.filter((f) => !f.endsWith('content.js'));
-  let tests = [path.join(__dirname, 'engine.test.js'), path.join(__dirname, 'user-presets.test.js')].concat(findTests(path.join(ROOT, 'src', 'effects')));
+  let tests = [path.join(__dirname, 'engine.test.js'), path.join(__dirname, 'light-engine.test.js'), path.join(__dirname, 'user-presets.test.js')].concat(findTests(path.join(ROOT, 'src', 'effects')));
   if (filter) tests = tests.filter((t) => t.includes(filter));
 
   const browser = await chromium.launch();

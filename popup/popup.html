@@ -3,11 +3,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- On a phone (Firefox for Android opens this as a page), fit the 640 px plug-in to the screen. -->
+  <meta name="viewport" content="width=660">
   <title>Mastering Lounge</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="plugin">
+    <div id="permBanner" class="banner" hidden>
+      <span>Firefox needs your OK before the Lounge can work on YouTube.</span>
+      <button id="permBtn" class="pt-btn">Allow on YouTube</button>
+    </div>
     <div id="banner" class="banner" hidden>
       <span id="bannerText"></span>
       <button id="bannerBtn" class="pt-btn" hidden>Reload YouTube tab</button>
@@ -38,6 +44,7 @@
         <input id="upFile" type="file" accept=".json,application/json" hidden>
       </div>
       <span class="led-wrap" title="The pilot lamp glows amber when sound is going through the Lounge. Dim = waiting for sound. Dark = bypassed or not connected."><span id="led" class="led"></span><span id="ledText">NO SIGNAL</span></span>
+      <button id="engine" class="pt-btn" hidden title="Phone engine: LIGHT is gentle on the phone's processor (no reverb, no Auto Match). FULL is the whole Lounge, but may sound choppy on a phone. Tap to switch (YouTube reloads once).">LIGHT</button>
       <button id="float" class="pt-btn" title="Open as a window you can drag around on the YouTube page">FLOAT</button>
       <button id="bypass" class="pt-btn bypass" title="Bypass: hear the original sound (A/B compare)" aria-pressed="false">BYPASS</button>
     </header>
